@@ -1,0 +1,5 @@
+dataset_kind,contract,delivery_monday,forecast_id,forecast_utc,quote_utc,decision_utc,model_eur_mwh,bid_eur_mwh,ask_eur_mwh,cost_eur_mwh,settled_utc,final_eur_mwh
+synthetic,EEX_NO2_BASE_WEEK,2026-03-23,example-one,2026-03-20T09:55:00Z,2026-03-20T09:59:00Z,2026-03-20T10:00:00Z,55,50,52,0.40,2026-03-30T13:00:00Z,56
+synthetic,EEX_NO2_BASE_WEEK,2026-10-19,example-two,2026-10-16T09:55:00Z,2026-10-16T09:59:00Z,2026-10-16T10:00:00Z,41,45,47,0.40,2026-10-26T13:00:00Z,49
+synthetic,EEX_NO2_BASE_WEEK,2026-11-02,example-three,2026-10-30T09:55:00Z,2026-10-30T09:59:00Z,2026-10-30T10:00:00Z,0,-1,1,0.40,2026-11-09T13:00:00Z,-2
+synthetic,EEX_NO2_BASE_WEEK,2026-12-07,example-open,2026-12-04T09:55:00Z,2026-12-04T09:59:00Z,2026-12-04T10:00:00Z,50,47,48,0.40,,

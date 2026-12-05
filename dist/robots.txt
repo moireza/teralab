@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kraftobservatoriet-no2.moireza.chatgpt.site/sitemap.xml

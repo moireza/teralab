@@ -1,0 +1,70 @@
+# Norway Power Observatory
+
+Created by **Mohammad Allahdadi, PhD in Finance**. An English-language public research site for Norwegian electricity forecasts, reservoirs, physical markets and reproducible financial simulations.
+
+[Open the observatory](https://kraftobservatoriet-no2.moireza.chatgpt.site/)
+
+## Run the entire site
+
+Python 3.11 or later builds all HTML using only the standard library. The full released observations and models' test outputs are bundled. Start from the directory containing this file.
+
+```sh
+python3 scripts/build_site.py
+python3 scripts/package_release.py
+python3 -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000/`. The catalogue, graphs and calculators run without an API key. The optional latest-provider buttons fetch public data when the reader chooses to refresh. All numeric quote and scenario inputs stay in the browser. No orders are sent.
+
+The archive contains the editable source and a ready-to-serve `dist` directory. `package_release.py` recreates the source download, downloadable Git bundle and read-only Git clone endpoint using standard Git. Set `OBSERVATORY_URL` before building when hosting on a different domain. The HTML and asset URLs assume the root of a domain.
+
+## Clone the public code
+
+```sh
+git clone https://kraftobservatoriet-no2.moireza.chatgpt.site/source.git norway-power-observatory
+```
+
+Alternatively, download `norway-power-observatory.bundle` from the catalogue and use `git clone norway-power-observatory.bundle norway-power-observatory`. The commit uses an `.invalid` address to avoid publishing a personal email address.
+
+## What the release measures
+
+- Native NO2 auctions span 4,357 complete Oslo delivery days. Four price models were trained once on the same 669-day training sample. The historical holdout contains 365 eligible days between 1 December 2025 and 5 December 2026. All 8,760 physical hours are retained.
+- A frozen forecast for 7 December 2026 starts the prospective register. Historical simulations and forecasts timestamped at issue have separate archives. Each later outcome keeps the original record intact.
+- Temperature, wind and rain have five point forecasts and explicit observation sources. The separate official seven-day MET Norway outlook preserves its issue time. On-demand provider observations never replace the original verification data.
+- Reservoir stocks include 1,665 weekly periods for five zones and a separate national series. NVE estimates stored TWh using fill and capacity. Measurement and publication dates, hydrological reference years and grid or metering scope are documented.
+- The flexible-load book is a retrospective experiment with one MWh per eligible delivery day. Futures tools use user-supplied, hypothetical executable quotes and contract specifications. Forecast accuracy alone does not measure futures returns.
+
+## Reproduce a calculation
+
+| Module | Entry point or instructions |
+| --- | --- |
+| Fit four price models and reproduce the holdout | [Price methods and dependencies](research/price/PRICE-RESEARCH.md) |
+| Issue future prices or score an existing receipt | [Append-only publisher](research/price/forward_ledger.py) |
+| Rebuild the forecast calibration and weather ledger | [Weather research](research/weather/WEATHER.md) |
+| Evaluate load scheduling | [Flexible demand methods](research/flex/FLEXIBLE-LOAD.md) |
+| Refresh metering, reservoirs and hydrology | [Market data](research/market/MARKET-DATA.md) |
+| Test whether reservoir inputs improve LEAR | [Reservoir ablation](research/storage/README.md) |
+| Rebuild the NVE midweek inflow score | [Inflow parser and ledger generator](research/hydrology/inflow_nowcasts.py) |
+| Retrieve the official power balance and physical flow | [System data](research/system/README.md) |
+| Reconstruct historical day-ahead area references | [Settlement data](research/settlement/esett-reference.md) |
+| Test a dated private futures quote | [Quote timing and settlement rules](research/futures/market-method.md) |
+| Rebuild and verify the English Excel file | [Workbook source](research/workbook/README.md) |
+
+```sh
+python3 research/weather/weather_model.py --input-dir research/weather --output-dir /tmp/observatory-weather
+python3 research/flex/flex_backtest.py --forecasts dist/data/price-hourly-ledger.csv.gz --physical research/flex/flex-settlement-input.csv.gz --output /tmp/observatory-flex
+python3 research/workbook/build_workbook.py --output /tmp/Power-Observatory.xlsx
+python3 research/workbook/verify_release.py /tmp/Power-Observatory.xlsx
+```
+
+The price replay uses Python 3.12 and the pinned scientific packages in its own method note. Weather, finance and market downloads identify their own review periods. The main website build does not retrain the models.
+
+## Dated forward releases
+
+After installing the pinned price packages, run `python3 scripts/update_forecasts.py` after 14.00 Oslo time. It requests a forecast for the delivery day two dates ahead and scores open forecasts whose auctions are available. It skips already-issued files, refuses backdating, and preserves hashes linking outcomes to original forecasts. A pending or failed source stays unresolved. Keep the data folder under version control and publish the resulting register with the rest of the site.
+
+The included GitHub Actions example runs at 19.15 UTC if enabled in a repository with write permissions. Future archive scoring requires that an operator deploy such a run. The published December research snapshot and first prospective record were generated directly. A schedule in this source package does not itself establish ongoing hosted execution.
+
+## Code and data rights
+
+Original code is released under the [Apache License 2.0](LICENSE). Third-party research libraries retain upstream licences. Observations, release tables, fonts and photographs retain their own terms. [Attribution and source rights](NOTICE.md) and the site data catalogue identify the sources. [Dataset manifest](dist/data/manifest.json) contains SHA-256 checksums for the public data files. No proprietary market quote feed is included.

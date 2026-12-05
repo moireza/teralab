@@ -1,0 +1,7 @@
+counterparty,weekEnding,importGwh,exportGwh,netExportGwh,intervals,expectedIntervals
+Denmark,2026-11-29,27.5265,98.5182,70.9917,672,672
+Finland,2026-11-29,0.0123,6.5617,6.5495,672,672
+Germany,2026-11-29,36.672,80.4385,43.7665,672,672
+Netherlands,2026-11-29,34.213,38.456,4.243,672,672
+Sweden,2026-11-29,187.3257,20.2865,-167.0393,672,672
+United Kingdom,2026-11-29,26.752,88.76,62.008,672,672

@@ -1,0 +1,35 @@
+name: Publish prospective NO2 forecasts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 19 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: no2-forward-ledger
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: research/price/requirements-price.txt
+      - name: Install model runtime
+        run: |
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r research/price/requirements-price.txt
+      - name: Issue and score immutable records
+        run: python scripts/update_forecasts.py
+      - name: Preserve eligible new records even when another release is delayed
+        if: always()
+        run: |
+          git add dist/data/forward dist/data/manifest.json dist/forecasts/index.html dist/sitemap.xml
+          if ! git diff --cached --quiet; then
+            git -c user.name='Forecast publisher' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update dated public forecast register'
+            git push
+          fi

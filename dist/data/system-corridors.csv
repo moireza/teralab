@@ -1,0 +1,4 @@
+country,interconnector,direction,value,unit,period,source_url
+Great Britain,North Sea Link,Export from Norway,9.8,TWh,2025,https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/kraftmarkedsaret/kraftsmarkedsaret-2025_rev.pdf#page=11
+Denmark,Skagerrak 1–4,Export from Norway,8.3,TWh,2025,https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/kraftmarkedsaret/kraftsmarkedsaret-2025_rev.pdf#page=11
+Germany,NordLink,Export from Norway,8.0,TWh,2025,https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/kraftmarkedsaret/kraftsmarkedsaret-2025_rev.pdf#page=11

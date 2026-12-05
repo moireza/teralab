@@ -1,0 +1,32 @@
+{
+  "start_local_inclusive": "2026-11-28",
+  "end_local_exclusive": "2026-12-05",
+  "timezone": "Europe/Copenhagen",
+  "interconnector": "Skagerrak",
+  "from": "NO2",
+  "to": "DK1",
+  "interval_minutes": 5,
+  "rows": 2016,
+  "intervals_expected": 2016,
+  "intervals_missing": 0,
+  "last": {
+    "interval_start_utc": "2026-12-04T22:55:00Z",
+    "interval_start_local": "2026-12-04T23:55:00+01:00",
+    "net_export_no2_to_dk1_mw": 1133.98999
+  },
+  "min_mw": -1140.0,
+  "max_mw": 1138.76001,
+  "mean_observed_mw": 311.87,
+  "net_energy_estimate_mwh": 52394.079,
+  "source": "Energinet, Electricity Production and Exchange 5 min Realtime",
+  "attribution": "Source: Energinet (www.energidataservice.dk). Calculated summary, original 5-minute MW values selected for DK1.",
+  "source_url": "https://www.energidataservice.dk/tso-electricity/ElectricityProdex5MinRealtime",
+  "metadata_url": "https://api.energidataservice.dk/meta/Dataset/ElectricityProdex5MinRealtime",
+  "query_url": "https://api.energidataservice.dk/dataset/ElectricityProdex5MinRealtime?start=2026-11-28&end=2026-12-05&limit=0&filter=%7B%22PriceArea%22%3A%5B%22DK1%22%5D%7D&columns=Minutes5UTC%2CMinutes5DK%2CPriceArea%2CExchangeNorway&sort=Minutes5UTC+asc",
+  "terms_url": "https://www.energidataservice.dk/terms-and-conditions",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "sign": "Positive values are imports to Denmark from Norway. Negative values are imports to Norway.",
+  "measurement": "Energinet's upscaled operational SCADA readings in MW at five-minute resolution. Values can contain uncorrected errors.",
+  "derivation": "Energy estimate sums the five-minute readings multiplied by 5/60 hours. It is provided only when all expected intervals have readings. The mean is over observed intervals."
+}

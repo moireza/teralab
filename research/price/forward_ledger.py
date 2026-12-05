@@ -1,0 +1,214 @@
+"""Issue timestamped NO2 forecasts or append realized auction scores, without overwriting history."""
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+from urllib.parse import urlencode
+
+import numpy as np
+import pandas as pd
+
+from prepare_price_data import PRICE_CREDIT, get_json, weather
+from run_price_models import AREA, IDS, SPLIT, local_hours, market_days, train_models
+
+HERE = Path(__file__).resolve().parent
+WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_new(path, payload):
+    """Atomically publish a complete file exactly once, including under concurrent runs."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        tmp = Path(temporary.name)
+        try:
+            os.fchmod(temporary.fileno(), 0o644)
+            temporary.write(
+                (json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+            )
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    try:
+        os.link(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def auction_prices(first, last):
+    query = urlencode({"bzn": "NO2", "start": first.isoformat(), "end": last.isoformat()})
+    endpoint = "https://api.energy-charts.info/v2/price?" + query
+    data = get_json(endpoint)
+    if data.get("bidding_zone") != "NO2" or "MWh" not in data.get("unit", ""):
+        raise ValueError("Unexpected market or unit.")
+    if "CC BY 4.0" not in data.get("license", "") or PRICE_CREDIT not in data["license"]:
+        raise ValueError("Review the changed data licence before publishing.")
+    starts = pd.to_datetime([r["timestamp"] for r in data["data"]], utc=True)
+    values = pd.Series([r["values"]["day_ahead_price"] for r in data["data"]], index=starts, dtype=float)
+    if not values.index.is_unique:
+        raise ValueError("Duplicate auction interval.")
+    hours = pd.date_range(
+        pd.Timestamp(first, tz=AREA),
+        pd.Timestamp(last, tz=AREA) + pd.DateOffset(days=1),
+        freq="h",
+        inclusive="left",
+    ).tz_convert("UTC")
+    expected = pd.date_range(hours[0], hours[-1] + pd.Timedelta(hours=1), freq="15min", inclusive="left")
+    quarters = values.reindex(expected)
+    if not np.isfinite(quarters).all():
+        raise ValueError(
+            "A required NO2 auction interval is missing. Retry after the upstream publication."
+        )
+    meta = {
+        "url": endpoint,
+        "sourceGeneratedAt": data.get("generated_at"),
+        "license": data["license"],
+        "quarters": len(quarters),
+        "lastDeliveryDate": last.isoformat(),
+        "sha256": sha256(quarters.to_csv().encode()),
+    }
+    return quarters.resample("h").mean().rename("price"), meta
+
+
+def checked_deadline(target, now):
+    cutoff = pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=1) + pd.Timedelta(hours=12)
+    if now >= cutoff:
+        raise ValueError(
+            f"The auction cutoff {cutoff.isoformat()} has passed. Historical predictions belong in a backtest."
+        )
+    if now < pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=2) + pd.Timedelta(hours=12):
+        raise ValueError("The most recent required delivery-day auction has not yet cleared.")
+    if now <= local_hours(target)[-1].tz_convert("UTC") - pd.Timedelta(hours=72):
+        raise ValueError("The most recent required 72-hour weather issue is in the future.")
+    return cutoff
+
+
+def issue(target, args):
+    archive = args.archive.resolve()
+    destination = archive / f"{target}.forecast.json"
+    if destination.exists():
+        print(f"Already issued {destination}")
+        return
+    checked_deadline(target, pd.Timestamp.now(tz="UTC"))
+    start = target - dt.timedelta(days=7)
+    previous = target - dt.timedelta(days=1)
+    price, meta = auction_prices(start, previous)
+    args.cache.mkdir(exist_ok=True, parents=True)
+    wx = weather(
+        (pd.Timestamp(start) - pd.Timedelta(days=1), pd.Timestamp(target), args.weather_base, args.cache)
+    )
+    recent = pd.concat([price, wx], axis=1)
+    recent = recent.loc[
+        (recent.index >= local_hours(start)[0]) & (recent.index <= local_hours(target)[-1])
+    ]
+    frozen = pd.read_csv(args.inputs, index_col=0, parse_dates=True)
+    frozen = frozen.loc[frozen.index < pd.Timestamp(SPLIT, tz=AREA)]
+    inputs = pd.concat([frozen, recent]).sort_index()
+    if not inputs.index.is_unique:
+        raise ValueError("Forecast period overlaps the frozen training period.")
+    dates, prices, w, weights, truth, coverage = market_days(inputs)
+    valid = np.isfinite(truth)
+    selected = np.array(
+        [
+            i
+            for i in range(7, len(dates))
+            if dates[i] >= pd.Timestamp("2024-02-01")
+            and valid[i - 7 : i].all()
+            and coverage[i] >= 0.9
+            and ((valid[i] and dates[i] < pd.Timestamp(SPLIT)) or dates[i].date() == target)
+        ]
+    )
+    train = dates[selected] < pd.Timestamp(SPLIT)
+    future = np.flatnonzero(dates[selected].date == target)
+    if len(future) != 1 or valid[selected[future[0]]]:
+        raise ValueError("Target has insufficient data or is already part of the price archive.")
+    estimates, _ = train_models(dates, selected, prices, w, weights, truth, train, True)
+    j = future[0]
+    origin = pd.Timestamp.now(tz="UTC")
+    cutoff = checked_deadline(target, origin)
+    preds = {model: round(float(estimates[model][j]), 4) for model in [*IDS, "ensemble"]}
+    preds["persistence"] = round(float(truth[selected[j] - 1]), 4)
+    preds["baseline"] = round(float(truth[selected[j] - 7]), 4)
+    out = {
+        "origin": origin.isoformat(),
+        "target": target.isoformat(),
+        "unit": "EUR/MWh",
+        "zone": "NO2",
+        "retrospective": False,
+        "models": preds,
+        "actual": None,
+        "auctionCutoff": cutoff.isoformat(),
+        "trainingStart": dates[selected[train][0]].date().isoformat(),
+        "trainingEnd": dates[selected[train][-1]].date().isoformat(),
+        "trainingInputSHA256": sha256(args.inputs.read_bytes()),
+        "recentWindowSHA256": sha256(recent.to_csv().encode()),
+        "priceSource": meta,
+        "weatherSource": "DWD ICON-EU via Open-Meteo · 72-hour lead",
+        "weatherRunUpperBoundUTC": (
+            local_hours(target)[-1].tz_convert("UTC") - pd.Timedelta(hours=72)
+        ).isoformat(),
+    }
+    try:
+        write_new(destination, out)
+    except FileExistsError:
+        print(f"A concurrent run published {destination} first")
+        return
+    print(f"Issued {destination}")
+
+
+def score(target, args):
+    original = args.archive / f"{target}.forecast.json"
+    destination = args.archive / f"{target}.score.json"
+    if destination.exists():
+        print(f"Already scored {destination}")
+        return
+    raw = original.read_bytes()
+    issue_record = json.loads(raw)
+    if issue_record["target"] != target.isoformat() or issue_record.get("retrospective") is not False:
+        raise ValueError("The original forecast is not a valid prospective record.")
+    if pd.Timestamp.now(tz="UTC") < pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=1) + pd.Timedelta(
+        hours=14
+    ):
+        raise ValueError("Scoring waits until 14.00 Oslo time on the auction day.")
+    checked_deadline(target, pd.Timestamp(issue_record["origin"]))
+    price, meta = auction_prices(target, target)
+    actual = float(price.mean())
+    payload = {
+        "target": target.isoformat(),
+        "zone": "NO2",
+        "unit": "EUR/MWh",
+        "scoredAt": pd.Timestamp.now(tz="UTC").isoformat(),
+        "forecastSHA256": sha256(raw),
+        "actual": round(actual, 4),
+        "priceSource": meta,
+        "absoluteErrors": {
+            m: round(abs(float(v) - actual), 4) for m, v in issue_record["models"].items()
+        },
+    }
+    try:
+        write_new(destination, payload)
+    except FileExistsError:
+        print(f"A concurrent run scored {destination} first")
+        return
+    print(f"Scored {destination}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action", choices=["issue", "score"])
+    p.add_argument("target", type=dt.date.fromisoformat)
+    p.add_argument("--inputs", type=Path, default=HERE / "delivery_inputs.csv.gz")
+    p.add_argument("--archive", type=Path, default=Path("forward"))
+    p.add_argument("--cache", type=Path, default=Path("cache"))
+    p.add_argument("--weather-base", default=os.environ.get("WEATHER_API_BASE", WEATHER))
+    args = p.parse_args()
+    (issue if args.action == "issue" else score)(args.target, args)

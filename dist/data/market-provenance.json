@@ -1,0 +1,209 @@
+{
+  "snapshot": "2026-12-05",
+  "note": "API revisions can change future re-downloads. Original PDF publications remain linked.",
+  "files": [
+    {
+      "id": "reservoir",
+      "url": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligData",
+      "sha256": "c589d4c2678832358c11209c00ed57bfc50a40aa68901da5ed66ae04a6078001"
+    },
+    {
+      "id": "seasonalReferences",
+      "url": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligDataMinMaxMedian",
+      "sha256": "b3b7d2ec228d798df2f2e99d7ef776ac819f719df47a38fb96fb434c032c1dd3"
+    },
+    {
+      "id": "power",
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
+      "sha256": "78faeb18393b0bd002f4d0228739113d48cdd7591bc2bf5fdf797a97677e65c1"
+    },
+    {
+      "id": "demand",
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
+      "sha256": "c600216b6c9356b77a264ac517fc8a7c6dcc60e6c787c788d4e9b62c45c12abf"
+    },
+    {
+      "id": "exchange",
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
+      "sha256": "1b5bca57392cda8238441b0a213080e648b733823e40917fad9c787aa8012e17"
+    },
+    {
+      "id": "norgespris",
+      "url": "https://data.elhub.no/download/norgespris_count_per_mba_consumption_group/norgespris_count_per_mba_consumption_group-all-en-0000-00-00.csv",
+      "sha256": "d026b4c51b9546b472b6fef1e1ffdf5401484474ca4874fb990724ede462cbcf"
+    },
+    {
+      "id": "datacentre",
+      "url": "https://data.elhub.no/download/consumption_datacenter_per_mba_day/consumption_datacenter_per_mba_day-all-en-0000-00-00.csv",
+      "sha256": "3bf401e3d019edb3eeff836f7877b8a75b8255c672a5a22d8dd1cf69f518ec26"
+    },
+    {
+      "id": "gridloss",
+      "url": "https://data.elhub.no/download/gridloss_per_hour_mba/gridloss_per_hour_mba-all-en-0000-00-00.csv",
+      "sha256": "58ca4023b222b13c2717a849443908750ee7de654486b9f6e672a18dbde948ea"
+    },
+    {
+      "id": "eurostat_NO",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=NO&sinceTimePeriod=2025-01&lang=EN",
+      "sha256": "83a69018236be706c353d4bbd35a172610a55423e9eeb5549dbc9e377318a9a1"
+    },
+    {
+      "id": "eurostat_SE",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=SE&sinceTimePeriod=2025-01&lang=EN",
+      "sha256": "2d088e11666088ba5e7b0deeb27209d97551d78e31dc0337ca43808b7d0afe73"
+    },
+    {
+      "id": "eurostat_FI",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=FI&sinceTimePeriod=2025-01&lang=EN",
+      "sha256": "2215792175c3becb0bb0a3b498d384b5bafc1faa6a71dd553cc79cf345cde5ff"
+    },
+    {
+      "id": "eurostat_DK",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=DK&sinceTimePeriod=2025-01&lang=EN",
+      "sha256": "34408956cf799b0a7367588997e7891efca5193c5812d860192986d09a9f1242"
+    },
+    {
+      "id": "physicalFlow",
+      "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-11-23&end=2026-11-29",
+      "sha256": "91593ebc338cf056b4fd19e40322eb1ca1c8033498de9cc5f774667771f447d1"
+    }
+  ],
+  "reports": [
+    {
+      "week": "2026-W35",
+      "published": "2026-09-01",
+      "source": "https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf",
+      "sha256": "bcfe2ef3b0f61dd1a99427cc638cd963166ef43547c86363d0415b6cb661096b"
+    },
+    {
+      "week": "2026-W36",
+      "published": "2026-09-09",
+      "source": "https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf",
+      "sha256": "de262aa8e6aa77ffcb9e3bae7e0dbe87297dff4dae97f3c17d1e76146dbb0521"
+    },
+    {
+      "week": "2026-W37",
+      "published": "2026-09-16",
+      "source": "https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf",
+      "sha256": "59bee279d6ba8dbd9dfd188641366eab9b32fb87524e29bbdabb30c067ffdfbf"
+    },
+    {
+      "week": "2026-W38",
+      "published": "2026-09-23",
+      "source": "https://www.nve.no/media/20397/2026_38_kraftsituasjonen.pdf",
+      "sha256": "78be25176970ee357a9c8c5f6a623943ceea357f27beee527c403d880fb0b04e"
+    },
+    {
+      "week": "2026-W39",
+      "published": "2026-09-30",
+      "source": "https://www.nve.no/media/20429/2026_39_kraftsituasjonen_oppdatert.pdf",
+      "sha256": "a7c06eca19f047bbd7b0604df49f118cc3ff58d54153c46e115cd4c4b98df08e"
+    },
+    {
+      "week": "2026-W40",
+      "published": "2026-10-07",
+      "source": "https://www.nve.no/media/20434/2026_40_kraftsituasjonen.pdf",
+      "sha256": "43772fddbbb4358f111fa78b3c293c59a5329524a0de5030cd97a186bc741e08"
+    },
+    {
+      "week": "2026-W41",
+      "published": "2026-10-14",
+      "source": "https://www.nve.no/media/20442/2026_41_kraftsituasjonen.pdf",
+      "sha256": "1a796f71b8733d6d881651cab16f533e08b13160540d9eb5c561636b1e3498a5"
+    },
+    {
+      "week": "2026-W42",
+      "published": "2026-10-21",
+      "source": "https://www.nve.no/media/20487/2026_42_kraftsituasjonen.pdf",
+      "sha256": "e7ba209aa034cfd716a685df03288a5fce34d4cb0c1c41b23ee254f25c8a16ad"
+    },
+    {
+      "week": "2026-W43",
+      "published": "2026-10-28",
+      "source": "https://www.nve.no/media/20506/2026_43_kraftsituasjonen.pdf",
+      "sha256": "60b423db6cecd14ff55bb42b958ea17dc512d16a55f36f56488434ca41b42dda"
+    },
+    {
+      "week": "2026-W44",
+      "published": "2026-11-03",
+      "source": "https://www.nve.no/media/20518/2026_44_kraftsituasjonen.pdf",
+      "sha256": "f2b7e5b5884d02927ae8fc2cf52334611a9bf1a99171d85d93b15f64aba8b12b"
+    },
+    {
+      "week": "2026-W45",
+      "published": "2026-11-11",
+      "source": "https://www.nve.no/media/20531/2026__45_kraftsituasjonen.pdf",
+      "sha256": "67623f52cef118cc9191d08d290f9c93789385cba947971ac586eac6b60fd680"
+    },
+    {
+      "week": "2026-W46",
+      "published": "2026-11-18",
+      "source": "https://www.nve.no/media/20550/2026_46_kraftsituasjonen.pdf",
+      "sha256": "4fb09afad8d9a9d5a71de815d9d662afff0973ae26981537ccb4111fcd13ac46"
+    },
+    {
+      "week": "2026-W47",
+      "published": "2026-11-25",
+      "source": "https://www.nve.no/media/20570/2026_47_kraftsituasjonen.pdf",
+      "sha256": "4f105e37ac3484976efd94100a1500ae7af1dea8c3fed7dc5ce1a3db1c61605d"
+    },
+    {
+      "week": "2026-W48",
+      "published": "2026-12-02",
+      "source": "https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf",
+      "sha256": "62a12cfea99c030e62cd09a4a398747101498d9d433a9a7d6fd5c40fbfa6b956"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "energy-by-sector.csv",
+      "bytes": 70657,
+      "sha256": "f3d8f452398058d4e2a395c493def1e6793935a9bab04c818aae6987ad51ceaa"
+    },
+    {
+      "file": "energy-daily.csv",
+      "bytes": 14136,
+      "sha256": "4355835b6488201399d662eaa1aeafad575d33f8d4faef02a90bb44eee925719"
+    },
+    {
+      "file": "hydrology-evaluation.csv",
+      "bytes": 14853,
+      "sha256": "45297dbe4130a54673776da333153c04f982f89895bf60ab39e8dd57c02e7d4e"
+    },
+    {
+      "file": "hydrology-reports.csv",
+      "bytes": 15346,
+      "sha256": "6d8ac7ea9d67036bfeddddf5dab998f6bbfc8051b38767cf2af977c2fc321220"
+    },
+    {
+      "file": "market.json",
+      "bytes": 148430,
+      "sha256": "b8ac673fa68897527c304fa8b005d4a30422f40e4e2b4240136cc56c0a79b7d3"
+    },
+    {
+      "file": "metered-exchange.csv",
+      "bytes": 1279,
+      "sha256": "eeb5585f30d0e8d8158d7d9e4cc78368f6b0f92ffc3b01c1b37b2875c6b37e63"
+    },
+    {
+      "file": "nordic-generation.csv",
+      "bytes": 5715,
+      "sha256": "04059843c0ec624a93371d5475ee9ec54735c6dbc3a13eda41d1f8a6cb29371e"
+    },
+    {
+      "file": "norgespris.csv",
+      "bytes": 156421,
+      "sha256": "8c1b9e246e11bb09ff59dbd19c4a7b1b7b8954e28273c6c82cda6a7e1e0e1dc1"
+    },
+    {
+      "file": "physical-exchange.csv",
+      "bytes": 399,
+      "sha256": "1baa071e5d503fd42cff9df496cd51863a8e47bd068e6284162457325e59a9ef"
+    },
+    {
+      "file": "reservoirs.csv",
+      "bytes": 806731,
+      "sha256": "24c74817848b1ef684c42c21e16eec1119ee5e531e46196ce7aaa5e0079ba858"
+    }
+  ]
+}

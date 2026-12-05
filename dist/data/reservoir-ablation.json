@@ -1,0 +1,91 @@
+{
+  "title": "Do delayed reservoir figures improve NO2 day-ahead price forecasts?",
+  "area": "NO2",
+  "candidate": "LEAR",
+  "unit": "EUR/MWh",
+  "studyType": "Exploratory paired holdout comparison",
+  "researcher": "Mohammad Allahdadi",
+  "features": [
+    "fill_percent",
+    "one_week_change_pp",
+    "four_week_change_pp"
+  ],
+  "period": {
+    "trainStart": "2024-02-01",
+    "trainEnd": "2025-11-30",
+    "trainDays": 669,
+    "testStart": "2025-12-01",
+    "testEnd": "2026-12-05",
+    "days": 365,
+    "scheduledDays": 370
+  },
+  "baseline": {
+    "name": "LEAR with price, calendar and weather",
+    "mae": 11.772663,
+    "rmse": 17.703388,
+    "meanError": -1.570785,
+    "medianAbsoluteError": 8.320753
+  },
+  "withReservoir": {
+    "name": "Same LEAR plus NO2 reservoir level and changes",
+    "mae": 11.688648,
+    "rmse": 17.606093,
+    "meanError": -0.686888,
+    "medianAbsoluteError": 8.054979
+  },
+  "deltaMae": 0.084015,
+  "changePct": 0.713646,
+  "gainDefinition": "Baseline absolute error minus reservoir-model absolute error. A positive number means lower error with storage.",
+  "wins": 191,
+  "losses": 174,
+  "ties": 0,
+  "meanGainCI95": [
+    -0.096985,
+    0.256187
+  ],
+  "intervalMethod": "Percentile bootstrap of the paired absolute-error difference, 4,000 resamples with seven-day consecutive blocks, seed 171. Blocks do not bridge the five missing dates.",
+  "availabilityRule": "At 10.00 Europe/Oslo on D minus one, use the latest NO2 weekly Sunday close whose 14 full subsequent calendar days have elapsed. If the preceding bulletin scheduled its release later, honor that date. The fill changes use the published level one and four weeks earlier.",
+  "ageDaysAtDecision": [
+    15,
+    21
+  ],
+  "sources": {
+    "nve": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligData",
+    "nveMethods": "https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/",
+    "nveSchedule": "https://webfileservice.nve.no/API/PublishedFiles/Download/64edbe40-b965-4c90-a114-88162ffff454/201903383/3435075",
+    "nveLicense": "https://api.nve.no/doc/magasinstatistikk",
+    "price": "https://api.energy-charts.info/",
+    "weather": "https://open-meteo.com/en/docs/previous-runs-api"
+  },
+  "examples": [
+    {
+      "label": "Largest error reduction",
+      "date": "2026-06-30",
+      "actual": 131.698958,
+      "withoutReservoir": 109.615211,
+      "withReservoir": 114.220651,
+      "errorReduction": 4.60544
+    },
+    {
+      "label": "Largest error increase",
+      "date": "2026-06-28",
+      "actual": 80.130729,
+      "withoutReservoir": 86.819051,
+      "withReservoir": 91.197343,
+      "errorReduction": -4.378292
+    }
+  ],
+  "limitations": [
+    "An archive reconstructed after delivery may contain revisions. Original receipt timestamps for individual reservoir observations are unavailable.",
+    "The original chronological price holdout was previously examined to select LEAR for this follow-up. The paired comparison is exploratory.",
+    "The comparison estimates error on the daily mean NO2 spot price. It does not measure futures mispricing, executed returns or the value of a full hydrological model."
+  ],
+  "files": {
+    "daily": "reservoir-ablation-daily.csv",
+    "study": "reservoir-ablation-study.zip"
+  },
+  "inputSha256": {
+    "delivery_inputs.csv.gz": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
+    "no2-reservoir-input.csv": "5e98310ff4f857845410e5a6bf885fe86b97a3ce3cc3eb63193407f50eedc0c8"
+  }
+}

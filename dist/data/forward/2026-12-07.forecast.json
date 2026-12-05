@@ -1,0 +1,28 @@
+{
+  "origin": "2026-12-05T22:21:41Z",
+  "target": "2026-12-07",
+  "retrospective": false,
+  "unit": "EUR/MWh",
+  "models": {
+    "lear": 231.1869,
+    "xgboost": 256.9635,
+    "lightgbm": 250.5879,
+    "nbeatsx": 245.987,
+    "ensemble": 246.1813,
+    "baseline": 210.0508,
+    "persistence": 228.1827
+  },
+  "lastPublishedDeliveryDate": "2026-12-06",
+  "lastPriceAuctionDate": "2026-12-05",
+  "weatherRunUpperBoundUTC": "2026-12-04T22:00:00+00:00",
+  "method": "Frozen before the 6 December auction. The 6 December price curve was already published in full on 5 December; no 7 December price was retrieved. Forecast weather is drawn from 72-hour fixed-lead archives.",
+  "actual": null,
+  "sourceInputSHA256": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
+  "empiricalInterval90": {
+    "lower": 204.7302,
+    "upper": 287.6324,
+    "calibrationDays": 90,
+    "calibrationStart": "2026-09-07",
+    "calibrationEnd": "2026-12-05"
+  }
+}
