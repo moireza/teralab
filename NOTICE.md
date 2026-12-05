@@ -8,7 +8,8 @@ Norway Power Observatory was created by Mohammad Allahdadi. The project code and
 | Regional metering, grid losses and Norgespris | Elhub | [Data catalogue, CC BY 4.0](https://elhub.no/data-og-innsikt/datakatalog) |
 | Native NO2 spot prices | Bundesnetzagentur / SMARD.de via Fraunhofer ISE Energy-Charts | [CC BY 4.0](https://www.smard.de/en/datennutzung) |
 | Cross-border physical flows | The sources listed by Fraunhofer ISE Energy-Charts | Dataset attribution in `dist/data/market.json` and `dist/data/market-provenance.json` |
-| Historical all-zone settlement-derived day-ahead references | eSett | [CC0](https://opendata.esett.com/terms) |
+| Norwegian imbalance settlement prices, volumes, and historical area-price references | eSett | [CC0](https://opendata.esett.com/terms) |
+| ECMWF AIFS Single point predictions | ECMWF, via Open-Meteo | [ECMWF open data](https://www.ecmwf.int/en/forecasts/datasets/open-data) and [ECMWF forecast API](https://open-meteo.com/en/docs/ecmwf-api) |
 | Dated MET Norway official weather outlook | Norwegian Meteorological Institute | [MET Norway data licensing](https://api.met.no/doc/License) |
 | MET Nordic and DWD ICON-EU fixed-lead archives | MET Norway, DWD, Open-Meteo | [Historical runs](https://open-meteo.com/en/docs/previous-runs-api), [CC BY 4.0 data and API access conditions](https://open-meteo.com/en/terms) |
 | Airport observations | Meteostat, national observing services, NOAA and DWD | [Meteostat attribution](https://meteostat.net/docs/license) |

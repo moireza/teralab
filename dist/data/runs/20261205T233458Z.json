@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-12-05T23:34:58+00:00",
+  "operator": "manual",
+  "startedAt": "2026-12-05T23:33:46+00:00",
+  "status": "complete",
+  "steps": [
+    {
+      "status": "already-issued",
+      "step": "Issue NO2 2026-12-07"
+    },
+    {
+      "status": "already-issued",
+      "step": "Shadow CatBoost 2026-12-07"
+    },
+    {
+      "status": "ok",
+      "step": "Update five weather stations"
+    },
+    {
+      "status": "ok",
+      "step": "Update five balancing areas"
+    }
+  ],
+  "target": "2026-12-07"
+}

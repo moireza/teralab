@@ -355,6 +355,7 @@ def market_page(m, zone, overview=False):
         + ui.href("Area clearing prices", "/market/prices/")
         + " &nbsp; "
         + ui.href("National and Nordic system", "/market/system/")
+        + " &nbsp; " + ui.href("Balancing prices", "/market/balancing/")
         + "</div></div>",
         navigation(
             [

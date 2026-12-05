@@ -59,11 +59,11 @@ python3 research/workbook/verify_release.py /tmp/Power-Observatory.xlsx
 
 The price replay uses Python 3.12 and the pinned scientific packages in its own method note. Weather, finance and market downloads identify their own review periods. The main website build does not retrain the models.
 
-## Dated forward releases
+## Daily publication and prospective evidence
 
-After installing the pinned price packages, run `python3 scripts/update_forecasts.py` after 14.00 Oslo time. It requests a forecast for the delivery day two dates ahead and scores open forecasts whose auctions are available. It skips already-issued files, refuses backdating, and preserves hashes linking outcomes to original forecasts. A pending or failed source stays unresolved. Keep the data folder under version control and publish the resulting register with the rest of the site.
+The production dashboard gives priority to the matched forward record and discloses missing targets. Launch a daily run after the afternoon auction with `python3 scripts/update_forecasts.py`. The model writer and run health, archived inputs and failed-source handling are documented in [Daily operations](research/price/OPERATIONS.md). The schedule is set in Oslo time. Native Site publication and an optional GitHub Actions mirror can run the same code. A fresh forecast is issued once. An outcome later links to the original hash.
 
-The included GitHub Actions example runs at 19.15 UTC if enabled in a repository with write permissions. Future archive scoring requires that an operator deploy such a run. The published December research snapshot and first prospective record were generated directly. A schedule in this source package does not itself establish ongoing hosted execution.
+Five Norwegian areas have a nightly weather register and eSett balancing panel. Temperatures and winds are verified independently at airport stations. Balancing prices and volumes retain their distinct release dates. The probability benchmark and each future issue are downloadable. Market quote tests for futures remain user-supplied unless an eligible source provides public executable prices and depth.
 
 ## Code and data rights
 

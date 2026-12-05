@@ -1,6 +1,7 @@
 """Issue timestamped NO2 forecasts or append realized auction scores, without overwriting history."""
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import json
@@ -8,6 +9,7 @@ import os
 import tempfile
 from pathlib import Path
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -79,14 +81,19 @@ def auction_prices(first, last):
     return quarters.resample("h").mean().rename("price"), meta
 
 
+def oslo_time(delivery, days_before, hour):
+    day = delivery - dt.timedelta(days=days_before)
+    return pd.Timestamp(dt.datetime.combine(day, dt.time(hour), tzinfo=ZoneInfo(AREA)))
+
+
 def checked_deadline(target, now):
-    cutoff = pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=1) + pd.Timedelta(hours=12)
+    cutoff = oslo_time(target, 1, 12)
     if now >= cutoff:
         raise ValueError(
             f"The auction cutoff {cutoff.isoformat()} has passed. Historical predictions belong in a backtest."
         )
-    if now < pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=2) + pd.Timedelta(hours=12):
-        raise ValueError("The most recent required delivery-day auction has not yet cleared.")
+    if now < oslo_time(target, 2, 14):
+        raise ValueError("Wait until 14.00 Oslo time after the required previous auction.")
     if now <= local_hours(target)[-1].tz_convert("UTC") - pd.Timedelta(hours=72):
         raise ValueError("The most recent required 72-hour weather issue is in the future.")
     return cutoff
@@ -131,21 +138,50 @@ def issue(target, args):
     future = np.flatnonzero(dates[selected].date == target)
     if len(future) != 1 or valid[selected[future[0]]]:
         raise ValueError("Target has insufficient data or is already part of the price archive.")
-    estimates, _ = train_models(dates, selected, prices, w, weights, truth, train, True)
+    estimates, hourly = train_models(dates, selected, prices, w, weights, truth, train, True)
     j = future[0]
     origin = pd.Timestamp.now(tz="UTC")
     cutoff = checked_deadline(target, origin)
     preds = {model: round(float(estimates[model][j]), 4) for model in [*IDS, "ensemble"]}
     preds["persistence"] = round(float(truth[selected[j] - 1]), 4)
     preds["baseline"] = round(float(truth[selected[j] - 7]), 4)
+    # Expand fixed clock slots to physical Oslo delivery hours. Both repeated hours
+    # share one model value. The nonexistent spring hour is absent.
+    local = local_hours(target)
+    hourly_rows = [{"startUTC": stamp.tz_convert("UTC").isoformat(),
+                    **{model: round(float(hourly[model][j, stamp.hour]), 4) for model in [*IDS, "ensemble"]}}
+                   for stamp in local]
+    historical = HERE.parents[1] / "dist/data/price-ledger.csv"
+    residuals = {}
+    if historical.exists():
+        with historical.open() as file:
+            for row in csv.DictReader(file):
+                if row["date"] < target.isoformat():
+                    residuals[row["date"]] = abs(float(row["actual"]) - float(row["ensemble"]))
+    late = set()
+    for scored in archive.glob("*.score.json"):
+        result = json.loads(scored.read_text())
+        if result["target"] < target.isoformat() and pd.Timestamp(result["scoredAt"]) < origin:
+            residuals[result["target"]] = result["absoluteErrors"]["ensemble"]
+            late.add(result["target"])
+    basis = sorted(residuals)[-90:]
+    interval = None
+    if len(basis) == 90:
+        radius = sorted(residuals[k] for k in basis)[81]
+        interval = {"lower": round(preds["ensemble"] - radius, 4), "upper": round(preds["ensemble"] + radius, 4),
+                    "calibrationDays": len(basis), "forwardDays": sum(k in late for k in basis),
+                    "calibrationStart": basis[0], "calibrationEnd": basis[-1]}
     out = {
         "origin": origin.isoformat(),
         "target": target.isoformat(),
         "unit": "EUR/MWh",
         "zone": "NO2",
         "retrospective": False,
+        "modelVersion": "no2-four-model-2026-12-v1",
         "models": preds,
         "actual": None,
+        "hourly": hourly_rows,
+        "empiricalInterval90": interval,
         "auctionCutoff": cutoff.isoformat(),
         "trainingStart": dates[selected[train][0]].date().isoformat(),
         "trainingEnd": dates[selected[train][-1]].date().isoformat(),
@@ -175,9 +211,7 @@ def score(target, args):
     issue_record = json.loads(raw)
     if issue_record["target"] != target.isoformat() or issue_record.get("retrospective") is not False:
         raise ValueError("The original forecast is not a valid prospective record.")
-    if pd.Timestamp.now(tz="UTC") < pd.Timestamp(target, tz=AREA) - pd.DateOffset(days=1) + pd.Timedelta(
-        hours=14
-    ):
+    if pd.Timestamp.now(tz="UTC") < oslo_time(target, 1, 14):
         raise ValueError("Scoring waits until 14.00 Oslo time on the auction day.")
     checked_deadline(target, pd.Timestamp(issue_record["origin"]))
     price, meta = auction_prices(target, target)
@@ -189,6 +223,7 @@ def score(target, args):
         "scoredAt": pd.Timestamp.now(tz="UTC").isoformat(),
         "forecastSHA256": sha256(raw),
         "actual": round(actual, 4),
+        "intervalCovered": (issue_record["empiricalInterval90"]["lower"] <= actual <= issue_record["empiricalInterval90"]["upper"]) if issue_record.get("empiricalInterval90") else None,
         "priceSource": meta,
         "absoluteErrors": {
             m: round(abs(float(v) - actual), 4) for m, v in issue_record["models"].items()

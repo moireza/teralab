@@ -1,0 +1,21 @@
+{
+  "finishedAt": "2026-12-05T23:32:14+00:00",
+  "operator": "manual",
+  "startedAt": "2026-12-05T23:31:09+00:00",
+  "status": "partial",
+  "steps": [
+    {
+      "status": "already-issued",
+      "step": "Issue NO2 2026-12-07"
+    },
+    {
+      "status": "failed",
+      "step": "Update five weather stations"
+    },
+    {
+      "status": "ok",
+      "step": "Update five balancing areas"
+    }
+  ],
+  "target": "2026-12-07"
+}

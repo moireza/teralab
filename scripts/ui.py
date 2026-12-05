@@ -14,7 +14,7 @@ BRAND="Norway Power Observatory"
 OWNER="Mohammad Allahdadi"
 ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
 DARKBLUE="#2545ad"; GREEN="#24765d"; CORAL="#cf513e"; GREY="#737d72"
-NAV=[("Market","/market/"),("Weather","/weather/"),("Models","/models/"),("Tools","/tools/"),("Data","/data/")]
+NAV=[("Market","/market/"),("Weather","/weather/"),("Models","/models/"),("Tools","/tools/"),("Products","/products/"),("Data","/data/")]
 def e(v):return escape(str(v),quote=True)
 def snum(v,d=1):
     if v is None:return "Unavailable"

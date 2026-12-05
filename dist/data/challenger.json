@@ -1,0 +1,147 @@
+{
+  "title": "A fifth open model for the NO2 day-ahead price",
+  "area": "NO2",
+  "unit": "EUR/MWh",
+  "model": {
+    "name": "MLForecast with CatBoost",
+    "id": "mlforecast_catboost",
+    "mlforecast": "1.1.0",
+    "catboost": "1.2.10",
+    "lags": [
+      1,
+      2,
+      3
+    ],
+    "parameters": {
+      "iterations": 550,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 5,
+      "random_seed": 171,
+      "thread_count": 2,
+      "loss_function": "RMSE",
+      "border_count": 128,
+      "verbose": false,
+      "allow_writing_files": false,
+      "task_type": "CPU"
+    }
+  },
+  "period": {
+    "trainStart": "2024-02-01",
+    "trainEnd": "2025-11-30",
+    "trainDays": 669,
+    "testStart": "2025-12-01",
+    "testEnd": "2026-12-05",
+    "days": 365,
+    "scheduledDays": 370,
+    "deliveryHours": 8760
+  },
+  "metrics": {
+    "challenger": {
+      "mae": 12.336075546442569,
+      "rmse": 18.09614102619842,
+      "bias": -0.19020584628126205,
+      "medianAbsoluteError": 8.932215141294904
+    },
+    "ensemble": {
+      "mae": 11.103940038217193,
+      "rmse": 16.863197621447398,
+      "bias": -0.6560848704586071,
+      "medianAbsoluteError": 7.79921250000001
+    },
+    "lear": {
+      "mae": 11.772661978856464,
+      "rmse": 17.703386324823246,
+      "bias": -1.5707807608695663,
+      "medianAbsoluteError": 8.320766666666685
+    },
+    "persistence": {
+      "mae": 16.612048329859043,
+      "rmse": 24.863645724132397,
+      "bias": -0.4456435502283104,
+      "medianAbsoluteError": 11.168437499999982
+    },
+    "weekly": {
+      "mae": 25.927256609589037,
+      "rmse": 36.00434192249723,
+      "bias": -2.655551655251142,
+      "medianAbsoluteError": 18.75
+    }
+  },
+  "comparisons": {
+    "ensemble": {
+      "maeReduction": -1.2321355082253769,
+      "percentReduction": -11.09638114024978,
+      "wins": 154,
+      "losses": 211,
+      "ties": 0,
+      "meanGainCI95": [
+        -1.861135223263386,
+        -0.7343758278761691
+      ]
+    },
+    "lear": {
+      "maeReduction": -0.5634135675861071,
+      "percentReduction": -4.785778854417038,
+      "wins": 167,
+      "losses": 198,
+      "ties": 0,
+      "meanGainCI95": [
+        -1.4103188582539385,
+        -0.028511091424307505
+      ]
+    },
+    "persistence": {
+      "maeReduction": 4.2759727834164725,
+      "percentReduction": 25.74018988212729,
+      "wins": 233,
+      "losses": 132,
+      "ties": 0,
+      "meanGainCI95": [
+        2.624859996718466,
+        5.206013355396279
+      ]
+    },
+    "weekly": {
+      "maeReduction": 13.59118106314647,
+      "percentReduction": 52.42043640714327,
+      "wins": 265,
+      "losses": 100,
+      "ties": 0,
+      "meanGainCI95": [
+        10.05097158222254,
+        17.160132080105527
+      ]
+    }
+  },
+  "runtime": {
+    "inputAndFeatureSeconds": 1.4829857949989673,
+    "fitSeconds": 5.26678317599908,
+    "medianForecastSeconds": 0.009358254999824567,
+    "p95ForecastSeconds": 0.010534719400675387,
+    "allForecastSeconds": 3.631388144000084,
+    "cpuThreadLimit": 2,
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scope": "Offline timing on this machine. Each one-day call constructs its recent context, runs MLForecast prediction and aggregates all 24 clock estimates. Download time is excluded."
+  },
+  "type": "Historical replay",
+  "informationSet": "10.00 Europe/Oslo one day before delivery. Previous cleared daily curves, known calendar and 72-hour fixed-lead archived ICON-EU forecasts for Kristiansand and Tonstad.",
+  "interpretation": "Negative MAE reduction means the challenger made larger errors. The challenger specification was fixed for this replay after the original four-model holdout results had been seen. It is exploratory.",
+  "intervalMethod": "Paired block bootstrap of comparator minus challenger absolute error. 4,000 draws, blocks of seven consecutive observed days, seed 171. Blocks respect the April weather gap.",
+  "sources": {
+    "mlforecast": "https://github.com/Nixtla/mlforecast",
+    "catboost": "https://github.com/catboost/catboost",
+    "method": "https://nixtlaverse.nixtla.io/mlforecast/forecast.html",
+    "weather": "https://open-meteo.com/en/docs/previous-runs-api",
+    "price": "https://api.energy-charts.info/"
+  },
+  "files": {
+    "daily": "challenger-daily.csv",
+    "study": "challenger-study.zip"
+  },
+  "inputSha256": {
+    "delivery_inputs.csv.gz": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
+    "incumbent-ledger.csv": "be665c0b93595f67fa4bd6226ce0124d509e52b99abe2357a381e8c99dbd75ce"
+  }
+}

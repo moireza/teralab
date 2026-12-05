@@ -102,3 +102,13 @@
     for (const el of [model,outcome,count]) el.addEventListener('change',renderLedger); renderLedger();
   }
 })();
+(() => {
+  const mark = document.querySelector('[data-desk-checked]');
+  if (!mark) return;
+  const checked = Date.parse(mark.dataset.deskChecked);
+  if (!Number.isFinite(checked) || Date.now() - checked < 30 * 3600000) return;
+  const note = document.createElement('p');
+  note.className = 'notice';
+  note.textContent = 'The most recent published check is over 30 hours old. Review the run receipts for the last reported status.';
+  mark.after(note);
+})();

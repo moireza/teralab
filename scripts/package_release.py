@@ -33,6 +33,10 @@ def package():
     for record in sorted((DIST/'data/forward').glob('*.json')):
         fields=json.loads(record.read_text());candidate=fields.get('scoredAt',fields.get('origin',stamp))
         if datetime.fromisoformat(candidate)>datetime.fromisoformat(stamp):stamp=candidate
+    runs=sorted((DIST/'data/runs').glob('*.json'))
+    if runs:
+        last=json.loads(runs[-1].read_text())['finishedAt']
+        if datetime.fromisoformat(last)>datetime.fromisoformat(stamp):stamp=last
     epoch=datetime.fromisoformat(stamp).astimezone(timezone.utc)
     paths=source_files()
     with tempfile.TemporaryDirectory() as directory:
@@ -47,7 +51,16 @@ def package():
         env={**os.environ,'GIT_AUTHOR_NAME':'Mohammad Allahdadi','GIT_COMMITTER_NAME':'Mohammad Allahdadi','GIT_AUTHOR_EMAIL':'opensource@norway-power-observatory.invalid','GIT_COMMITTER_EMAIL':'opensource@norway-power-observatory.invalid','GIT_AUTHOR_DATE':stamp,'GIT_COMMITTER_DATE':stamp,'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':os.devnull}
         def git(*args):
             return subprocess.run(['git',*args],cwd=repo,env=env,check=True,capture_output=True,text=True).stdout.strip()
-        git('init','-b','main');git('add','--all');git('commit','-m','Publish the open Norwegian power research release');git('repack','-a','-d');git('update-server-info');git('bundle','create',str(bundle),'--all');git('bundle','verify',str(bundle))
+        git('init','-b','main')
+        if GIT_BUNDLE.exists():
+            git('fetch',str(GIT_BUNDLE),'refs/heads/main:refs/heads/main','--update-head-ok')
+        git('add','--all')
+        if git('status','--porcelain'):
+            git('commit','-m','Publish the open Norwegian power research release')
+        git('repack','-a','-d')
+        git('update-server-info')
+        git('bundle','create',str(bundle),'--all')
+        git('bundle','verify',str(bundle))
         static=tmp/'source.git';static.mkdir()
         for name in ('HEAD','info/refs','objects/info/packs'):
             p=static/name;p.parent.mkdir(parents=True,exist_ok=True);copy2(repo/'.git'/name,p)
