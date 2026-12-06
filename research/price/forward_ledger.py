@@ -159,7 +159,7 @@ def issue(target, args):
                 if row["date"] < target.isoformat():
                     residuals[row["date"]] = abs(float(row["actual"]) - float(row["ensemble"]))
     late = set()
-    for scored in archive.glob("*.score.json"):
+    for scored in archive.glob("????-??-??.score.json"):
         result = json.loads(scored.read_text())
         if result["target"] < target.isoformat() and pd.Timestamp(result["scoredAt"]) < origin:
             residuals[result["target"]] = result["absoluteErrors"]["ensemble"]

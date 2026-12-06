@@ -15,17 +15,17 @@
     {
       "id": "power",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "9be7b00dcd8e8953b3dd6a3902f2e3bbe3fab1813fecbebba6072bb0bdeff865"
+      "sha256": "40a83cb09a2d4d274bebd85dab87fadbec6d300aed078239ccfc1898723be7ae"
     },
     {
       "id": "demand",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "e59101e77da315d0a96b525b660fd3dcf981650798bdb87c23f6e533d947c52f"
+      "sha256": "3d356a461943780820c6c39ff7c35c4e053d4a4c0228e775a4521c4f8fce4e97"
     },
     {
       "id": "exchange",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "e7f951fa0eb367737224fb512bd0323f3ca7c329d07335d9299c94fa5929ffe4"
+      "sha256": "dd8f45ec06f365c75fce0b32afaec58af6015c9f43b9e96c084ef5974219ebc5"
     },
     {
       "id": "norgespris",
@@ -65,7 +65,7 @@
     {
       "id": "physicalFlow",
       "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-11-23&end=2026-11-29",
-      "sha256": "18eb18f14d979425f5f7e04ecf5f35f60c9df07d59b4f29fdabddcdfbfb1870d"
+      "sha256": "b264b59fe44feb1f27bf3941b57d8b2666e3bf3a55086b75b2ddb4b7202a28f9"
     }
   ],
   "reports": [
@@ -157,13 +157,13 @@
   "outputs": [
     {
       "file": "energy-by-sector.csv",
-      "bytes": 70657,
-      "sha256": "f3d8f452398058d4e2a395c493def1e6793935a9bab04c818aae6987ad51ceaa"
+      "bytes": 70650,
+      "sha256": "77c08256058017297ff48288540ace0acbed480883b4fa86dc1d6c23a82d0ff1"
     },
     {
       "file": "energy-daily.csv",
-      "bytes": 14171,
-      "sha256": "bcef19d710c5f5b57c6353b0ec0b7c3af8282ac69b6f6d4e38bfc92c350bbf23"
+      "bytes": 14140,
+      "sha256": "6fcb100a1f5610134567c952e780fc0236efcb00f623ad941f0acee4e10e1d43"
     },
     {
       "file": "hydrology-evaluation.csv",
@@ -177,8 +177,8 @@
     },
     {
       "file": "market.json",
-      "bytes": 148457,
-      "sha256": "d05bf9bf168bd50220837e075c285b99f3d4885c3d77a0964d5994b5e52e4d8f"
+      "bytes": 148437,
+      "sha256": "62681d4284a1170b32aeab3e5229ad97a8cb0c04ec0c7903f53f53355a2839c5"
     },
     {
       "file": "metered-exchange.csv",

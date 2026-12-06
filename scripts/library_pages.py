@@ -28,7 +28,8 @@ def dated_forecast(release):
     summary += (" The auction result is pending." if observed is None else
                 f" The auction cleared at {snum(observed, 2)} EUR/MWh.")
     source = read("forward/" + delivery + ".forecast.json")
-    metrics = [("Issued", stamp), ("Previous cleared day", day(source["lastPublishedDeliveryDate"])),
+    last_cleared = source.get("lastPublishedDeliveryDate") or source["priceSource"]["lastDeliveryDate"]
+    metrics = [("Issued", stamp), ("Previous cleared day", day(last_cleared)),
                ("Previous-day price", snum(release["models"]["persistence"], 2) + " EUR/MWh")]
     if observed is not None:
         metrics.append(("Absolute error", snum(abs(observed - value), 2) + " EUR/MWh"))
