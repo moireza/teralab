@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-05",
+  "snapshot": "2026-12-06",
   "note": "API revisions can change future re-downloads. Original PDF publications remain linked.",
   "files": [
     {
@@ -14,33 +14,33 @@
     },
     {
       "id": "power",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
-      "sha256": "78faeb18393b0bd002f4d0228739113d48cdd7591bc2bf5fdf797a97677e65c1"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
+      "sha256": "15527f6c0e96df555c126dfb9858f9afc28ae2747e68b6895c36a1e71a729dc6"
     },
     {
       "id": "demand",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
-      "sha256": "c600216b6c9356b77a264ac517fc8a7c6dcc60e6c787c788d4e9b62c45c12abf"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
+      "sha256": "06662c51b431d90a578cdb8899741680ac775190ce2e1be7cd884cfd08e5f58d"
     },
     {
       "id": "exchange",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-07&endDate=2026-12-05",
-      "sha256": "1b5bca57392cda8238441b0a213080e648b733823e40917fad9c787aa8012e17"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
+      "sha256": "fca0abd52c9766f4cb22b74cde073cfc89c3a6ed3b903b4923a3a3850d4c94d5"
     },
     {
       "id": "norgespris",
       "url": "https://data.elhub.no/download/norgespris_count_per_mba_consumption_group/norgespris_count_per_mba_consumption_group-all-en-0000-00-00.csv",
-      "sha256": "d026b4c51b9546b472b6fef1e1ffdf5401484474ca4874fb990724ede462cbcf"
+      "sha256": "28dfe2ad595a72bbe0061f8d26020451913c98634081b0d3bddf9bf2705d1dae"
     },
     {
       "id": "datacentre",
       "url": "https://data.elhub.no/download/consumption_datacenter_per_mba_day/consumption_datacenter_per_mba_day-all-en-0000-00-00.csv",
-      "sha256": "3bf401e3d019edb3eeff836f7877b8a75b8255c672a5a22d8dd1cf69f518ec26"
+      "sha256": "49a485aa9089c690303354dd618e1b2859ab200f93efe6599f7a3989904010b1"
     },
     {
       "id": "gridloss",
       "url": "https://data.elhub.no/download/gridloss_per_hour_mba/gridloss_per_hour_mba-all-en-0000-00-00.csv",
-      "sha256": "58ca4023b222b13c2717a849443908750ee7de654486b9f6e672a18dbde948ea"
+      "sha256": "f85a8661f6530ce0b27d0164b6496b42d67c3c34faf21626a16dd34e90aec8f2"
     },
     {
       "id": "eurostat_NO",
@@ -65,7 +65,7 @@
     {
       "id": "physicalFlow",
       "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-11-23&end=2026-11-29",
-      "sha256": "91593ebc338cf056b4fd19e40322eb1ca1c8033498de9cc5f774667771f447d1"
+      "sha256": "e962fe714f56a963961ba6017731e721f2307ecac93eb2fe7ef726de31c57e40"
     }
   ],
   "reports": [
@@ -162,8 +162,8 @@
     },
     {
       "file": "energy-daily.csv",
-      "bytes": 14136,
-      "sha256": "4355835b6488201399d662eaa1aeafad575d33f8d4faef02a90bb44eee925719"
+      "bytes": 14171,
+      "sha256": "bcef19d710c5f5b57c6353b0ec0b7c3af8282ac69b6f6d4e38bfc92c350bbf23"
     },
     {
       "file": "hydrology-evaluation.csv",
@@ -177,8 +177,8 @@
     },
     {
       "file": "market.json",
-      "bytes": 148430,
-      "sha256": "b8ac673fa68897527c304fa8b005d4a30422f40e4e2b4240136cc56c0a79b7d3"
+      "bytes": 148457,
+      "sha256": "d05bf9bf168bd50220837e075c285b99f3d4885c3d77a0964d5994b5e52e4d8f"
     },
     {
       "file": "metered-exchange.csv",
@@ -192,8 +192,8 @@
     },
     {
       "file": "norgespris.csv",
-      "bytes": 156421,
-      "sha256": "8c1b9e246e11bb09ff59dbd19c4a7b1b7b8954e28273c6c82cda6a7e1e0e1dc1"
+      "bytes": 156791,
+      "sha256": "1d126c0431da032347f9f576deff9bb740fef1ab0e74032c67b9d7327858968c"
     },
     {
       "file": "physical-exchange.csv",

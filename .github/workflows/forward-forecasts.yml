@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '15 19 * * *'
+      timezone: Europe/Oslo
 permissions:
   contents: write
 concurrency:
@@ -24,14 +25,25 @@ jobs:
           python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r research/price/requirements-price.txt
           python -m pip install -r research/challenger/requirements.txt
+      - name: Record last published run
+        run: |
+          git ls-files dist/data/runs > "$RUNNER_TEMP/prior-receipts"
       - name: Issue and score immutable records
         id: daily
         continue-on-error: true
         run: python scripts/update_forecasts.py --audit-origin scheduled
       - name: Validate and publish the research journal
         run: |
-          test -d dist/data/runs
+          python - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          prior = set((Path(os.environ["RUNNER_TEMP"]) / "prior-receipts").read_text().splitlines())
+          files = [p for p in Path("dist/data/runs").glob("*.json") if str(p) not in prior]
+          assert len(files) == 1 and json.loads(files[0].read_text())["operator"] == "scheduled"
+          PYTHON
+          python scripts/build_site.py
           python scripts/verify_site.py
+          python scripts/package_release.py
           git add dist
           if ! git diff --cached --quiet; then
             git -c user.name='Forecast publisher' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update dated public forecast register'

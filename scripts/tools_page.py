@@ -52,14 +52,13 @@ def select(name, label, options):
 
 
 def calculator(slug, title, description, fields, caption, action, result_label):
-    return (f'<section id="{slug}" class="space" aria-labelledby="{slug}-heading">'
-            f'<header class="major"><h2 id="{slug}-heading">{e(title)}</h2><p>{e(description)}</p></header>'
-            f'<div class="cols"><div class="card"><form id="{slug}-form" method="dialog" aria-labelledby="{slug}-heading" autocomplete="off">'
-            f'<div class="params">{fields}</div><p class="footnote rule">{caption}</p>'
-            f'<div class="actions"><button type="submit" class="button">{e(action)}</button></div></form></div>'
+    return (f'<details id="{slug}" class="read-more calculator" name="market-calculator"><summary id="{slug}-heading">{e(title)}</summary>'
+            f'<div class="read-body"><p class="calc-intro">{e(description)}</p><div class="cols"><div class="card"><form id="{slug}-form" method="dialog" aria-labelledby="{slug}-heading" autocomplete="off">'
+            f'<div class="params">{fields}</div><div class="actions"><button type="submit" class="button">{e(action)}</button></div>'
+            f'<details class="inline-note"><summary>Assumptions and costs</summary><p>{caption}</p></details></form></div>'
             f'<div class="card tool-result"><p class="tag">{e(result_label)}</p>'
             f'<div id="{slug}-result" role="status" aria-live="polite" aria-atomic="true">'
-            '<p class="hint">The interactive result appears here when JavaScript is available.</p></div></div></div></section>')
+            '<p class="hint">The interactive result appears here when JavaScript is available.</p></div></div></div></div></details>')
 
 
 def tools_page(spot=None, settled=None):
@@ -108,9 +107,6 @@ def tools_page(spot=None, settled=None):
         number("trade-final", "Scenario final settlement · EUR/MWh · optional", 63, optional=True),
         number("trade-model", "Your full-week model estimate · EUR/MWh · optional", optional=True),
     ])
-    nav = '<nav class="toolnav" aria-label="Choose a calculator">' + ''.join([
-        href("Household charging", "#household", "pill"), href("Business hedge", "#company", "pill"),
-        href("Paper trading", "#trader", "pill")]) + '</nav>'
     local_method = (
         '<details class="details"><summary>Test a forecast against a private futures quote</summary>'
         '<p>Run the comparison locally with a bid and ask that you have permission to use. The forecast must '
@@ -133,29 +129,28 @@ def tools_page(spot=None, settled=None):
     sections = [
         head("Market tools · Norway", "Electricity cost and trading tools.",
              "Find a charging window, budget a business hedge, or size a paper trade. You can change every scenario price and position."),
-        nav,
         '<noscript><p class="notebox">Enable JavaScript to calculate scenarios in your browser. '
         'You can also download the English workbook or run the source locally.</p></noscript>',
-        calculator("household", "Find a charging window",
-                   "Choose a Norwegian price area, delivery day and the hours when the charger is available. Compare the cheapest continuous session with starting as soon as you plug in.",
-                   household,
-                   "Exchange rate and tariff inputs are illustrative. Retail mode adds your tax percentage to the converted spot rate, then adds your all-in marginal charge. "
-                   "Fixed fees, capacity steps and support rules require your own tariff assumptions.",
-                   "Find cheapest window", "Household result"),
-        linkrow([(series_source, source_url), ("Direct auction intervals", "/data/spot-intervals.csv"),
-                 ("eSett historical reference", "/data/esett-reference.json")]),
-        calculator("company", "Budget a business hedge",
-                   "Model the energy cost of buying electricity in NO2 while a fixed-price financial hedge settles against the area or system index.",
-                   company,
-                   "Use one delivery period for consumption and both price assumptions. Area and system prices can diverge. "
-                   "The budget covers energy and the entered hedge fee. Add contract-specific grid charges and taxes separately.",
-                   "Calculate energy budget", "Business result"),
         calculator("trader", "Size a paper futures trade",
                    "Enter a hypothetical two-sided quote for an outright NO2 baseload week. A long pays the ask and a short receives the bid.",
                    trader,
                    "The initial quote and settlement are invented examples. The calculation assumes a fill up to the specified depth, one price level, and a position held to settlement. "
                    "Include your fees, slippage allowance and financing in the round-trip cost. Changing any field recalculates locally.",
                    "Calculate paper outcome", "Paper position"),
+        calculator("household", "Find a charging window",
+                   "Choose a Norwegian price area, delivery day and the hours when the charger is available. Compare the cheapest continuous session with starting as soon as you plug in.",
+                   household,
+                   "Exchange rate and tariff inputs are illustrative. Retail mode adds your tax percentage to the converted spot rate, then adds your all-in marginal charge. "
+                   "Fixed fees, capacity steps and support rules require your own tariff assumptions.",
+                   "Find cheapest window", "Household result"),
+        calculator("company", "Budget a business hedge",
+                   "Model the energy cost of buying electricity in NO2 while a fixed-price financial hedge settles against the area or system index.",
+                   company,
+                   "Use one delivery period for consumption and both price assumptions. Area and system prices can diverge. "
+                   "The budget covers energy and the entered hedge fee. Add contract-specific grid charges and taxes separately.",
+                   "Calculate energy budget", "Business result"),
+        linkrow([(series_source, source_url), ("Direct auction intervals", "/data/spot-intervals.csv"),
+                 ("eSett historical reference", "/data/esett-reference.json")]),
         local_method,
         major("Take the calculations with you"),
         '<div class="actions">'+button("Download English Excel workbook", "/downloads/Power-Observatory.xlsx", "solid")+

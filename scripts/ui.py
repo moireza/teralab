@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+from workspace import chrome, command_palette, footer, recent_check
 
 ROOT=Path(__file__).resolve().parents[1]
 DIST=ROOT/"dist"
@@ -14,7 +15,6 @@ BRAND="Norway Power Observatory"
 OWNER="Mohammad Allahdadi"
 ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
 DARKBLUE="#2545ad"; GREEN="#24765d"; CORAL="#cf513e"; GREY="#737d72"
-NAV=[("Market","/market/"),("Weather","/weather/"),("Models","/models/"),("Tools","/tools/"),("Products","/products/"),("Data","/data/")]
 def e(v):return escape(str(v),quote=True)
 def snum(v,d=1):
     if v is None:return "Unavailable"
@@ -31,8 +31,6 @@ def href(label,url,cl="textlink",new=False):
     return f'<a class="{e(cl)}" href="{e(url)}"'+(' target="_blank" rel="noreferrer"' if new else '')+'>'+e(label)+'</a>'
 def button(label,url,cl=""):
     return href(label,url,"button "+cl)
-def brand():
-    return '<a class="brand" href="/"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="5" fill="#ff776b"/><path d="M6 24V12l5-4v14l5-4V8l5-4v16l6-4V9l2-1v12l-8 6V14l-5 4v7l-5 4V17z" fill="#1c1d1b"/></svg>Norway Power Observatory</a>'
 def zone_url(section,zone):
     return f"/{section}/{zone.lower()}/"
 def zones(section,current="NO2",hero=False):
@@ -52,14 +50,20 @@ def zone_map(current,section="market",hero=False):
     return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
 def layout(path,title,desc,body,active="",payload=None):
     prefix="Norwegian power, weather and open forecasts" if path=="/" else title
-    nav=''.join(f'<a href="{url}"'+(' aria-current="page"' if name==active else '')+'>'+name+'</a>' for name,url in NAV)
-    footnav=''.join(href(name,url,"") for name,url in NAV)
-    schema={"@context":"https://schema.org","@type":"WebSite" if path=="/" else "WebPage","name":prefix,"url":HOST+path,"description":desc,"inLanguage":"en","author":{"@type":"Person","name":OWNER},"dateModified":"2026-12-05"}
+    rail, top, drawer = chrome(path)
+    updated = recent_check().get("finishedAt")
+    schema={"@context":"https://schema.org","@type":"WebSite" if path=="/" else "WebPage","name":prefix,"url":HOST+path,"description":desc,"inLanguage":"en","author":{"@type":"Person","name":OWNER}}
+    if updated:
+        schema["dateModified"] = updated
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title><meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#191a19"><link rel="canonical" href="{HOST+path}"><meta property="og:title" content="{e(title)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/blasjon.webp"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="preload" href="/assets/barlow-regular.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script><script src="/assets/site.js" defer></script><script src="/assets/current.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="mast dark"><div class="wrap mastin">{brand()}<button class="navtoggle" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button><nav class="navlist" id="mainnav" aria-label="Main navigation">{nav}</nav><a class="topcode" href="/downloads/power-observatory-source.zip" download><span aria-hidden="true">⌁</span> Source code</a></div></header>
-<main id="main" tabindex="-1">{body}</main>
-<footer class="footer dark"><div class="wrap"><div class="footgrid"><div>{brand()}<p>Independent, open research on the Norwegian power market by <a style="display:inline" href="/about/">{OWNER}</a>.</p></div><div><h3>Explore</h3>{footnav}</div><div><h3>Research</h3>{href("Evidence archive","/research/","")}{href("Forward forecasts","/forecasts/","")}{href("Flexible demand portfolio","/research/flexible-demand/","")}{href("Methods and author","/about/","")}{href("Download Excel","/downloads/Power-Observatory.xlsx","")}{href("Open-source release","/downloads/power-observatory-source.zip","")}</div></div><div class="footend"><span>© 2026 {OWNER}. Original code under Apache 2.0.</span><span>Layout reference · <a href="https://github.com/inngest/website" rel="noreferrer">Inngest</a></span></div></div></footer>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
+<meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#f3f6f4"><link rel="canonical" href="{HOST+path}">
+<meta property="og:title" content="{e(title)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
+<link rel="preload" href="/assets/barlow-regular.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
+<script src="/assets/workspace.js" defer></script><script src="/assets/site.js" defer></script><script src="/assets/current.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>{rail}<div class="workspace-body">{top}<noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
+<main id="main" tabindex="-1">{body}</main>{footer()}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
 def full(path,title,desc,body,active="",payload=None):
     filename=DIST/path.lstrip("/")/"index.html"
@@ -80,6 +84,10 @@ def table(headers,rows,classes="",safe=False):
     return f'<div class="tablewrap {e(classes)}"><table><thead><tr>{thead}</tr></thead><tbody>{body}</tbody></table></div>'
 def stats(rows):
     return '<section class="stats" aria-label="Key figures">'+''.join(f'<div class="stat"><h2>{e(k)}</h2><strong>{e(v)} <small>{e(unit)}</small></strong><p>{e(d)}</p></div>' for k,v,unit,d in rows)+'</section>'
+def disclosure(label, body, anchor=None, opened=False):
+    target = f' id="{e(anchor)}"' if anchor else ""
+    return (f'<details class="read-more"{target}' + (" open" if opened else "") + f'><summary>{e(label)}</summary><div class="read-body">{body}</div></details>')
+
 def cite(text,url):
     return '<p class="source-note rule">'+href(text,url,"textlink",url.startswith("http"))+'</p>'
 def linkrow(links):
@@ -119,6 +127,8 @@ def svg_plot(rows,series,unit,aria):
             if v is None:pen=False;continue
             seg.append(f'{"L" if pen else "M"}{xx(i):.1f},{yy(v):.1f}');pen=True
         dash='stroke-dasharray="5 4"' if j>1 else ""
+        if len(series) == 1 and seg and all(row[j] is not None for row in rows):
+            paths.append(f'<path fill="{color}" fill-opacity=".09" d="{" ".join(seg)} L{w-right},{h-bottom} L{left},{h-bottom}Z"/>')
         paths.append(f'<path class="series" stroke="{color}" {dash} d="{" ".join(seg)}"><title>{e(label)}</title></path>')
     return f'<svg role="img" viewBox="0 0 {w} {h}" class="chart" aria-label="{e(aria+", "+unit)}">'+''.join(ticks+paths)+'</svg>'
 def chart(key,title,description,rows,series,unit,periods=(),start=None,downloads=None):
@@ -129,7 +139,3 @@ def chart(key,title,description,rows,series,unit,periods=(),start=None,downloads
     tabrows=[[r[0]]+[snum(v,2) for v in r[1:]] for r in reversed(data[-12:])]
     dt='<a href="'+e(downloads)+'" download>Download data</a>' if downloads else ''
     return f'''<article class="paper-card plot" id="{e(key)}"><div class="plot-head"><div><h2>{e(title)}</h2><p class="hint">{e(description)}</p></div><div class="seg">{controls}</div></div>{legend(series)}<div class="chart-wrap">{svg_plot(data,series,unit,title)}</div><div class="chart-foot"><span>{e(unit)}</span>{dt}</div><details class="chart-table"><summary>Read plotted values</summary><div class="plot-table">{table(["Date / period"]+[v[0] for v in series],tabrows,"scrollbox")}</div></details><script class="plot-data" type="application/json">{embedded(spec)}</script></article>'''
-def spark(values):
-    lo,hi=min(values),max(values)
-    path=' '.join(('M' if i==0 else 'L')+f'{i*170/max(1,len(values)-1):.1f},{34-(v-lo)*29/(hi-lo or 1):.1f}' for i,v in enumerate(values))
-    return f'<svg class="spark" viewBox="0 0 170 38" aria-hidden="true"><path d="{path}" fill="none" stroke="#ff8878" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'

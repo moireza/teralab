@@ -1,6 +1,8 @@
 """Render every page from the distributed snapshots. Run from any directory."""
 from hashlib import sha256
 import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from xml.etree.ElementTree import Element, SubElement, ElementTree, register_namespace
 from home import home
 from library_pages import about, catalogue, dated_forecast, evidence, prices_page
@@ -12,6 +14,7 @@ from live_pages import live_page
 from market_live import balance_pages, weather_forward_page
 from product_pages import product_pages
 from tools_page import tools_page
+from update_page import update_page
 from ui import DATA, DIST, HOST, ZONES, read
 
 
@@ -31,6 +34,7 @@ def build():
     evidence(prices,weather)
     flexible()
     live_page(live)
+    update_page(live)
     balance_pages()
     weather_forward_page()
     product_pages()
@@ -41,18 +45,19 @@ def build():
     for p in (DATA/'forward').glob('*.json'):
         record=json.loads(p.read_text());stamp=record.get('scoredAt',record.get('origin',''))
         if stamp:version_dates.append(stamp[:10])
-    if live['lastCompletedRun']:version_dates.append(live['lastCompletedRun']['finishedAt'][:10])
+    if live['lastCompletedRun']:
+        version_dates.append(datetime.fromisoformat(live['lastCompletedRun']['finishedAt']).astimezone(ZoneInfo("Europe/Oslo")).date().isoformat())
     release=max(version_dates)
     output=[]
     for path in sorted(DATA.rglob('*')):
-        if path.is_file() and not path.name.startswith('.') and path.name!='manifest.json':
+        if path.is_file() and not any(part.startswith('.') for part in path.relative_to(DATA).parts) and path.name!='manifest.json':
             output.append({'path':'/'+path.relative_to(DIST).as_posix(),'bytes':path.stat().st_size,'sha256':sha256(path.read_bytes()).hexdigest()})
     (DATA/'manifest.json').write_text(json.dumps({'publishedThrough':release,'files':output},indent=2)+'\n')
     ns='http://www.sitemaps.org/schemas/sitemap/0.9';register_namespace('',ns);root=Element('{'+ns+'}urlset')
     for path in sorted(DIST.rglob('index.html')):
         url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
         SubElement(url,'{'+ns+'}loc').text=HOST+uri
-        SubElement(url,'{'+ns+'}lastmod').text=release if uri=='/' or uri.startswith(('/forecasts/','/market/balancing/','/weather/forward/','/products/')) else prices['builtAt'][:10]
+        SubElement(url,'{'+ns+'}lastmod').text=release
     ElementTree(root).write(DIST/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+HOST+'/sitemap.xml\n')
     print(f'{len(list(DIST.rglob("index.html")))} English pages and {len(output)} downloadable datasets')

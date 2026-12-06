@@ -68,3 +68,9 @@ Five Norwegian areas have a nightly weather register and eSett balancing panel. 
 ## Code and data rights
 
 Original code is released under the [Apache License 2.0](LICENSE). Third-party research libraries retain upstream licences. Observations, release tables, fonts and photographs retain their own terms. [Attribution and source rights](NOTICE.md) and the site data catalogue identify the sources. [Dataset manifest](dist/data/manifest.json) contains SHA-256 checksums for the public data files. No proprietary market quote feed is included.
+
+## Market workspace
+
+The published dashboard opens on the current price forecast, reservoir filling and imbalance spread. Each reading carries its own observation or delivery date. Search the desks with Command K on macOS or Control K on Windows and Linux. The update log at `/updates/` shows the last run, provider periods and original receipts.
+
+The daily publisher refreshes current market inputs, 5 station outlooks, forecast registers and 5 balancing zones. It checks national and regional hydrology, Elhub metering, auction and settlement series, Statnett operating data, Energinet flows, the Norwegian and Nordic release, monthly SSB and SCB electricity statistics and quarterly SSB retail prices. Last-good snapshots survive provider delays. The dated model research and example workbook preserve their original samples. Run `python -m unittest discover -s scripts -p 'test_*.py'` for collector integrity checks.

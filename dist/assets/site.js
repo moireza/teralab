@@ -11,12 +11,6 @@
     return node;
   };
   const page = JSON.parse(query('#page-data').textContent);
-  const nav = query('.navtoggle');
-  if (nav) {
-    const setMenu = (opened) => { nav.closest('.mastin').classList.toggle('is-open', opened); nav.setAttribute('aria-expanded', String(opened)); };
-    nav.addEventListener('click', () => setMenu(nav.getAttribute('aria-expanded') !== 'true'));
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && nav.getAttribute('aria-expanded') === 'true') { setMenu(false); nav.focus(); } });
-  }
   if (page.areas) {
     document.querySelectorAll('[data-hero-zone]').forEach(link => link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -29,9 +23,9 @@
         else if (selected) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current');
       });
       set('hero-zone', `${code} / ${area.name}`); set('hero-fill', number(area.fill,1)); set('hero-stock',`${number(area.stored)} of ${number(area.capacity)} TWh`);
-      const target = query('#hero-link'); target.href = `/market/${code.toLowerCase()}/`; target.textContent = `Explore ${code} ↗`;
-      const min = Math.min(...area.trend), scale = Math.max(...area.trend)-min || 1;
-      query('#hero-spark path').setAttribute('d',area.trend.map((v,i) => `${i === 0 ? 'M' : 'L'}${(i*170/(area.trend.length-1)).toFixed(1)},${(34-(v-min)*29/scale).toFixed(1)}`).join(' '));
+      const target = query('#hero-link');
+      target.href = '/market/' + code.toLowerCase() + '/';
+      target.textContent = 'Explore ' + code;
     }));
   }
   function makeTable(headers, rows) {
@@ -72,6 +66,9 @@
       let pen=false;const path=[];
       for(const i of [...points].sort((a,b)=>a-b)){ const v=rows[i][col];if(!Number.isFinite(v)){pen=false;continue;}path.push(`${pen?'L':'M'}${xx(i).toFixed(1)},${yy(v).toFixed(1)}`);pen=true; }
       const attrs={class:'series',d:path.join(' '),stroke:color};if(seriesIndex) attrs['stroke-dasharray']='5 4';
+      if(spec.series.length===1 && path.length && rows.every(row=>Number.isFinite(row[col]))) {
+        svg.append(svgNode('path',{fill:color,'fill-opacity':0.09,d:path.join(' ')+' L'+right+','+bottom+' L'+left+','+bottom+' Z'}));
+      }
       const line=svgNode('path',attrs);line.append(svgNode('title',{},title));svg.append(line);
     });return svg;
   }

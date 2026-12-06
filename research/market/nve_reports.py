@@ -105,7 +105,7 @@ def build_reports(cache, cutoff):
             continue
         week, year = int(m[1]), int(m[2])
         published = datetime.strptime(release, "%d.%m.%Y").date()
-        if published <= cutoff and year == cutoff.isocalendar().year:
+        if published <= cutoff:
             entries.append((year, week, published.isoformat(), urljoin(NVE, partial)))
     chosen = sorted(entries, reverse=True)[:14]
     if not chosen:

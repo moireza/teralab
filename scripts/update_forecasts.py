@@ -1,5 +1,6 @@
 """Run the daily archive jobs, write a public run receipt and rebuild the static site."""
 import argparse
+import fcntl
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -63,11 +64,14 @@ def issue_and_score(python, options):
             results.append(run_task("Score NO2 " + target, [python, str(cli), "score", target, "--archive", str(ARCHIVE)]))
     target = delivery.isoformat()
     forecast = ARCHIVE / (target + ".forecast.json")
-    existed = forecast.exists()
-    results.append(run_task("Issue NO2 " + target, [python, str(cli), "issue", target, "--archive", str(ARCHIVE),
-                                                   "--cache", str(ROOT / ".forecast-cache" / target)]))
     if forecast.exists():
-        results[-1]["status"] = "already-issued" if existed else "issued"
+        results.append({"step": "Issue NO2 " + target, "status": "already-issued"})
+    else:
+        attempt = run_task("Issue NO2 " + target, [python, str(cli), "issue", target, "--archive", str(ARCHIVE),
+                                                 "--cache", str(ROOT / ".forecast-cache" / target)])
+        if attempt["status"] == "ok":
+            attempt["status"] = "issued" if forecast.exists() else "failed"
+        results.append(attempt)
     challenger = RESEARCH / "challenger/issue_challenger.py"
     if challenger.is_file():
         shadow = ARCHIVE / (target + ".challenger.forecast.json")
@@ -90,6 +94,20 @@ def issue_and_score(python, options):
     balance = RESEARCH / "balancing/refresh_balancing.py"
     if balance.is_file():
         results.append(run_task("Update five balancing areas", [sys.executable, str(balance), "--nightly", "--out", str(DATA), "--cache", str(ROOT / ".forecast-cache" / "balancing")]))
+    for name, script, status_file in [
+        ("Refresh market fundamentals", "daily_fundamentals.py", "fundamentals-status.json"),
+        ("Check official statistics", "official_statistics.py", "official-statistics-status.json"),
+    ]:
+        started = clock()
+        step = run_task(name, [sys.executable, str(ROOT / "scripts" / script)])
+        status_path = DATA / status_file
+        report = json.loads(status_path.read_text()) if status_path.exists() else {}
+        if report.get("startedAt") and datetime.fromisoformat(report["startedAt"]) >= started:
+            step["sources"] = [{k: row.get(k) for k in ("id","name","period","status","lastSuccessfulCheck","reason")}
+                               for row in report["sources"]]
+        else:
+            step["status"] = "failed"
+        results.append(step)
     if options.audit_origin == "scheduled":
         assert options.skip_receipt is False
     if not options.skip_receipt:
@@ -105,4 +123,8 @@ if __name__ == "__main__":
     parser.add_argument("--audit-origin", choices=["manual", "scheduled"], default="manual")
     parser.add_argument("--skip-receipt", action="store_true")
     args = parser.parse_args()
-    sys.exit(int(issue_and_score(args.model_python, args)))
+    cache = ROOT / ".forecast-cache"
+    cache.mkdir(exist_ok=True)
+    with (cache / "publisher.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        sys.exit(int(issue_and_score(args.model_python, args)))

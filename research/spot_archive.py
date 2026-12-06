@@ -6,6 +6,8 @@ import gzip
 import json
 import math
 import shutil
+from time import sleep
+from urllib.error import HTTPError, URLError
 from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from pathlib import Path
@@ -32,10 +34,19 @@ def load_range(first, last, cache):
     if key.exists():
         raw = key.read_bytes()
     else:
-        with urlopen(
-            Request(url, headers={"User-Agent": "Kraftobservatoriet-OpenResearch/1.0"}), timeout=90
-        ) as reply:
-            raw = reply.read()
+        request = Request(url, headers={"User-Agent": "Kraftobservatoriet-OpenResearch/1.0"})
+        for attempt in range(3):
+            try:
+                with urlopen(request, timeout=75) as reply:
+                    raw = reply.read()
+                break
+            except (HTTPError, URLError, TimeoutError) as error:
+                if attempt == 2 or isinstance(error, HTTPError) and error.code not in (429, 500, 502, 503, 504):
+                    raise
+                delay = error.headers.get("Retry-After", "") if isinstance(error, HTTPError) else ""
+                if delay.isdecimal() and int(delay) > 30:
+                    raise
+                sleep(max(3 * (attempt + 1), int(delay) if delay.isdecimal() else 0))
     obj = json.loads(raw)
     if obj.get("schema_version") == "2.0":
         if obj.get("bidding_zone") != "NO2":
@@ -75,17 +86,39 @@ def main():
     parser.add_argument("--start", type=date.fromisoformat, default=START)
     parser.add_argument("--end", type=date.fromisoformat, required=True)
     parser.add_argument("--cache", type=Path, default=Path("cache/spot"))
+    parser.add_argument("--previous", type=Path, help="Retain older released intervals and fetch only the recent overlap plus new days")
     parser.add_argument("--out", type=Path, default=Path("dist/data"))
     args = parser.parse_args()
     if args.start > args.end:
         raise ValueError("Start must precede end.")
-    ranges = []
-    if args.start <= date(2021, 12, 31):
-        ranges.append((args.start, min(args.end, date(2021, 12, 31))))
-    for year in range(max(2022, args.start.year), args.end.year + 1):
-        ranges.append((max(args.start, date(year, 1, 1)), min(args.end, date(year, 12, 31))))
+    first_fetch = args.start
     source_rows = {}
     requests = []
+    if args.previous and (args.previous / "spot.json").is_file():
+        previous = json.loads((args.previous / "spot.json").read_text())
+        prior_end = date.fromisoformat(previous["end"])
+        if str(args.start) != previous["requestedStart"] or args.end < prior_end:
+            raise ValueError("Refresh must preserve the earlier archive and its start date")
+        first_fetch = max(args.start, prior_end - timedelta(days=6))
+        threshold = int(datetime.combine(first_fetch, time.min, OSLO).timestamp())
+        with (args.previous / "spot-intervals.csv").open(newline="") as handle:
+            for row in csv.DictReader(handle):
+                ts = int(datetime.fromisoformat(row["delivery_start_utc"]).timestamp())
+                if ts >= threshold:
+                    continue
+                if row["bidding_zone"] != "NO2" or ts in source_rows:
+                    raise ValueError("Invalid retained NO2 archive")
+                source_rows[ts] = float(row["eur_mwh"])
+        for req in previous["requests"]:
+            used_from = req.get("usedFrom", req["start"])
+            used_end = min(req.get("usedThrough", req["end"]), str(first_fetch - timedelta(days=1)))
+            if used_from <= used_end:
+                requests.append({**req, "usedFrom": used_from, "usedThrough": used_end})
+    ranges = []
+    if first_fetch <= date(2021, 12, 31):
+        ranges.append((first_fetch, min(args.end, date(2021, 12, 31))))
+    for year in range(max(2022, first_fetch.year), args.end.year + 1):
+        ranges.append((max(first_fetch, date(year, 1, 1)), min(args.end, date(year, 12, 31))))
     for start, end in ranges:
         data, info = load_range(start, end, args.cache)
         if not source_rows.keys().isdisjoint(data):

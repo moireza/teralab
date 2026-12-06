@@ -5,7 +5,7 @@ from datetime import date, datetime
 from functools import lru_cache
 
 import ui
-from current import current_panel
+from current import current_panel, metered_now, reservoir_now
 
 GREEN, BLUE, CORAL, GREY = ui.GREEN, ui.DARKBLUE, ui.CORAL, ui.GREY
 SOURCE_NVE = "https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/"
@@ -57,6 +57,8 @@ def grid(*panels, cls="cols"):
 
 
 def section(anchor, title, desc, body):
+    if anchor != "physical-flows":
+        return ui.disclosure(title, '<p class="hint">'+ui.e(desc)+'</p>'+body, anchor)
     return '<section id="' + ui.e(anchor) + '">' + ui.major(title, desc) + body + "</section>"
 
 
@@ -339,8 +341,8 @@ def zone_table(m):
 
 def market_page(m, zone, overview=False):
     area = m["areas"][zone]
-    r = area["reservoir"]
-    energy = area["energy"]
+    r = reservoir_now(m, zone)
+    energy = metered_now(m, zone)
     p = m["period"]
     title = area["name"] + " power market"
     parts = [
@@ -370,11 +372,11 @@ def market_page(m, zone, overview=False):
             [
                 ("Reservoir fill", fmt(r["fillPct"], 1), "%", ui.day(r["date"]) + " · NVE"),
                 ("Estimated energy", fmt(r["storedTwh"], 2), "TWh", "At current reference capacity"),
-                ("Metered generation", fmt(energy["generationGwh"], 1), "GWh", p["label"] + " · Elhub"),
-                ("Metered end use", fmt(energy["consumptionGwh"], 1), "GWh", p["label"] + " · Elhub"),
+                ("Metered generation", fmt(energy["generationGwh"], 1), "GWh", ui.day(energy["date"]) + " · Elhub"),
+                ("Metered end use", fmt(energy["consumptionGwh"], 1), "GWh", ui.day(energy["date"]) + " · Elhub"),
             ]
         ),
-        current_panel("reservoir", zone, SOURCE_NVE, "Latest NVE reservoir release"),
+        ui.disclosure("Check NVE directly",current_panel("reservoir", zone, SOURCE_NVE, "Latest NVE reservoir release")),
         '<section id="reservoirs">' + reservoir_panels(m, zone) + "</section>",
         section(
             "hydrology",
@@ -735,11 +737,11 @@ def nordic_comparison(m, s):
 
 def crosschecks(m, system, operation):
     national = m["areas"]["NO"]["energy"]
-    day_meter = next(row for row in national["daily"] if row["date"] == operation["period"])
+    day_meter = next((row for row in national["daily"] if row["date"] == operation["period"]), {})
     swedish_meters = [r for r in national["reportedBorders"] if r["counterparty"].startswith("SE")]
     border = next(r for r in m["physicalExchange"]["rows"] if r["counterparty"] == "Sweden")
     euro = next(r for r in m["nordic"] if r["country"] == "NO")
-    ssb = next(r for r in system["monthly"] if r["period"] == euro["month"])
+    ssb = next((r for r in system["monthly"] if r["period"] == euro["month"]), {})
     measurements = [
         (
             "Norwegian generation",
@@ -747,7 +749,7 @@ def crosschecks(m, system, operation):
             "Statnett",
             operation["production"] / 1000,
             "Elhub",
-            day_meter["generationGwh"],
+            day_meter.get("generationGwh"),
         ),
         (
             "Net export to Sweden",
@@ -759,15 +761,15 @@ def crosschecks(m, system, operation):
         ),
         (
             "Norwegian generation",
-            month(ssb["period"]),
+            month(euro["month"]),
             "Statistics Norway",
-            ssb["production"] / 1000,
+            ssb["production"] / 1000 if ssb else None,
             "Eurostat",
             euro["totalGwh"],
         ),
     ]
     rows = [
-        [measure, period, provider_a, fmt(a, 3), provider_b, fmt(b, 3), fmt(a - b, 3)]
+        [measure, period, provider_a, fmt(a, 3), provider_b, fmt(b, 3), fmt(a - b, 3) if a is not None and b is not None else "Pending"]
         for measure, period, provider_a, a, provider_b, b in measurements
     ]
     counterparties = ", ".join(r["counterparty"] for r in swedish_meters)

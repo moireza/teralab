@@ -45,16 +45,18 @@ def fonts():
         dest = ASSETS / (family+'-OFL.txt')
         if not dest.exists(): dest.write_bytes(read(FONTS+family+'/OFL.txt'))
 
-def photograph():
+def photograph(name="Blåsjø.JPG", output="blasjon.webp", size=(1500,1100)):
     from PIL import Image
-    name="Blåsjø.JPG"; h=hashlib.md5(name.encode()).hexdigest()
+    h=hashlib.md5(name.encode()).hexdigest()
     url=f"https://upload.wikimedia.org/wikipedia/commons/{h[0]}/{h[:2]}/"+urllib.parse.quote(name)
     with Image.open(BytesIO(read(url))) as source:
-        source.thumbnail((1500,1100))
-        source.save(ASSETS/"blasjon.webp",quality=85)
+        source.thumbnail(size)
+        source.save(ASSETS/output,quality=84,method=6)
 
 if __name__=="__main__":
     ASSETS.mkdir(parents=True,exist_ok=True)
     map_paths()
     fonts()
     if not (ASSETS/"blasjon.webp").exists(): photograph()
+    if not (ASSETS/"ringedalsvatnet.webp").exists():
+        photograph("Ringedalsvatnet_(165533481).jpeg", "ringedalsvatnet.webp", (1760,1084))

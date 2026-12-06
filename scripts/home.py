@@ -1,34 +1,120 @@
-from ui import *
-from live_pages import live_headline, live_health
+"""The opening market brief is compiled from the same releases as the individual desks."""
+from ui import DATA, ZONES, chart, day, disclosure, e, full, href, read, snum, zone_map, zones
+from workspace import glyph
+from current import reservoir_now
+
+
+def section_bar(title, label, url, anchor=""):
+    return (f'<header class="section-bar"'+(f' id="{anchor}"' if anchor else '')+f'><h2>{e(title)}</h2>'
+            + href(label,url,"section-link") + '</header>')
+
+
+def mini_trace(values, tone):
+    values = [v for v in values if v is not None]
+    if len(values) < 2:
+        return ""
+    lo, hi = min(values), max(values)
+    height = hi - lo or 1
+    line = " ".join(f'{"M" if i == 0 else "L"}{1 + i * 94 / (len(values)-1):.2f},{3 + (hi-v) * 26 / height:.2f}' for i,v in enumerate(values))
+    return (f'<svg class="mini-trace {tone}" viewBox="0 0 96 34" aria-hidden="true"><path class="trace-wash" d="{line} L95,33 L1,33Z"/>'
+            f'<path class="trace-line" d="{line}"/></svg>')
+
+
+def metric(label, icon, value, unit, period, url, values, tone):
+    return (f'<a class="metric-glass {tone}" href="{url}"><span class="metric-label"><span class="metric-icon">{glyph(icon)}</span>{e(label)}</span>'
+            f'<span class="metric-number">{e(value)} <small>{e(unit)}</small></span>'
+            + mini_trace(values,tone) + f'<span class="metric-period">{e(period)}</span></a>')
+
+
+def hero():
+    return ('<section class="brief-hero" aria-labelledby="brief-title"><img class="hero-image" src="/assets/ringedalsvatnet.webp" width="1760" height="1084" alt="" fetchpriority="high">'
+            '<div class="hero-copy"><p class="hero-kicker"><span></span>Market briefing</p><h1 id="brief-title">Norway’s power<br><em>outlook.</em></h1>'
+            '<p class="hero-deck">Track prices, weather and water across Norway’s five power markets.</p>'
+            '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Open forecast tracker">'
+            '<span class="flight-label"><span>Open forecast tracker</span><span aria-hidden="true">Get the latest call</span></span>'
+            '<span class="flight-icon">' + glyph("plane") + '</span></a><a class="hero-secondary" href="#market-pulse">Explore the data</a></div></div>'
+            '<a class="photo-place" href="/about/#credits">' + glyph("pin") + '<span>Ringedalsvatnet, Norway</span></a></section>')
+
+
+def area_panel(market):
+    areas = {}
+    for zone, name in ZONES.items():
+        r = reservoir_now(market,zone)
+        areas[zone] = {"name":name, "fill":r["fillPct"], "stored":r["storedTwh"], "capacity":r["capacityTwh"],
+                       "median":r["medianPct"], "trend":[row["fillPct"] for row in r["history"][-12:]]}
+    area = areas["NO2"]
+    panel = ('<article class="atlas glass-surface"><header class="monitor-title"><div><p class="panel-kicker">Hydropower</p><h3>Reservoir monitor</h3></div>'
+             + '<a class="source-chip" href="/market/">NVE</a></header><div class="atlas-field"><div class="atlas-dots"></div><div class="atlas-map">'
+             + zone_map("NO2",hero=True) + '</div><div class="atlas-reading" aria-live="polite"><p id="hero-zone">NO2 / Southwestern Norway</p>'
+             + f'<p class="atlas-number"><span id="hero-fill">{snum(area["fill"],1)}</span><small> %</small></p><p>Reservoir filling</p>'
+             + f'<span id="hero-stock">{snum(area["stored"],2)} of {snum(area["capacity"],2)} TWh</span><a id="hero-link" href="/market/no2/">Explore NO2</a></div></div>'
+             + '<div class="atlas-foot">' + zones("market","NO2",True) + '<small>Week ending ' + day(reservoir_now(market,"NO2")["date"]) + '</small></div></article>')
+    return panel, areas
+
+
+def tools_directory():
+    entries = [
+        ("weather","Weather stations","Wind, temperature and precipitation","/weather/forward/"),
+        ("balance","Balancing market","Quarter-hourly settlement and spreads","/market/balancing/"),
+        ("grid","Power system","Generation, demand and cross-border flows","/market/system/"),
+        ("research","Model research","Compare methods, errors and assumptions","/research/open-models/"),
+        ("portfolio","Tools for energy buyers","Test a hedge or schedule a charge","/tools/"),
+        ("trade","Paper futures desk","Price a position using your own quote","/tools/#trader")]
+    return '<div class="desk-links">' + ''.join(
+        f'<a class="desk-link" href="{url}"><span class="desk-icon">{glyph(icon)}</span><span><strong>{e(title)}</strong><small>{e(copy)}</small></span>{glyph("next","end")}</a>'
+        for icon,title,copy,url in entries) + '</div>'
+
+
+def live_band(live):
+    lead = live["leader"]
+    if lead:
+        results = (f'<strong>{e(lead["label"])}</strong><span>{snum(lead["mae"],2)} EUR/MWh mean absolute error · '
+                   f'{snum(lead["winRatePct"],1)}% of {lead["scored"]} matched days beat the previous-day price.</span>')
+    else:
+        results = (f'<strong>{live["issued"]} {"forecast" if live["issued"] == 1 else "forecasts"} issued · {live["scored"]} verified</strong>'
+                   f'<span>Model rankings open after {live["minimumForLeader"]} matched auction outcomes.</span>')
+    return ('<div class="record-strip"><span class="desk-icon">'+glyph("forecast")+'</span><div><p class="panel-kicker">Forward record</p>'
+            +results+'</div>'+href('View scorecard','/forecasts/','section-link')+'</div>')
 
 
 def home(m, p, weather, live):
-    areas = {}
-    for zone in ZONES:
-        reservoir = m['areas'][zone]['reservoir']
-        areas[zone] = {'name': ZONES[zone], 'fill': reservoir['fillPct'], 'median': reservoir['medianPct'],
-                       'stored':reservoir['storedTwh'], 'capacity':reservoir['capacityTwh'],
-                       'trend':[row['fillPct'] for row in reservoir['history'][-12:]]}
-    area = areas['NO2']; period=m['period']
-    panel = f'''<div class="hero-panel"><div class="console-head"><span class="micro"><i class="console-dot"></i> Reservoir monitor</span><span class="console-stamp">NVE / {e(period['label'])}</span></div>
-<div class="console-display"><div class="console-map">{zone_map('NO2',hero=True)}</div><div class="console-data" aria-live="polite"><p class="run-label" id="hero-zone">NO2 / Southwestern Norway</p><p class="readout"><span id="hero-fill">{snum(area['fill'],1)}</span><small> %</small></p><p class="minor">Reservoir filling</p><div class="sparkbase" id="hero-spark">{spark(area['trend'])}</div><p class="minor" id="hero-stock">{snum(area['stored'],2)} of {snum(area['capacity'],2)} TWh</p><a class="console-link" id="hero-link" href="/market/no2/">Explore NO2 <span aria-hidden="true">↗</span></a></div></div><div class="console-foot">{zones('market','NO2',True)}<small>Week ending {day(period['end'])}</small></div></div>'''
-    hero=f'''<section class="hero dark"><div class="wrap heroes"><div><p class="eyebrow">Open research on the Norwegian power market</p><h1><span>Norway’s</span><span>power</span><span class="stroke">outlook.</span></h1><p class="intro">Follow the water, weather and prices behind Norway’s electricity market. See every forecast beside the result.</p><div class="hero-actions">{button('Follow live forecasts','/forecasts/','solid')}{button('Open market data','/market/','outline')}</div><p class="byline">Created by {href(OWNER,'/about/','')} · PhD in Finance</p></div>{panel}</div></section>'''
-    sources=[('NVE','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Statnett','https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/'),('Elhub','https://elhub.no/data-og-innsikt/datakatalog'),('MET Norway','https://api.met.no/'),('Statistics Norway','https://www.ssb.no/en/energi-og-industri/energi/statistikk/elektrisitet'),('SMARD','https://www.smard.de/en/datennutzung')]
-    sourcebar='<div class="source-lane"><div class="wrap"><span class="micro">Public data from</span>'+''.join(href(t,u,'',True) for t,u in sources)+'</div></div>'
-    closed=[r for r in live["releases"] if r["actual"] is not None]
-    if len(closed)>=2:
-        trace=chart('home-price','Forward forecasts vs auction','NO2 daily mean. Each point was issued before its auction.',
-                    [[r['date'],r['actual'],r['models']['ensemble']] for r in closed],
-                    [('Auction price',GREEN),('Model estimate',CORAL)],'EUR/MWh',
-                    [('30 days',30),('90 days',90),('All',len(closed))],30,'/data/forward-evaluation.csv')
-    else:
-        trace=card("The live forecast record",live_health(live)+pairs([("Original pre-auction releases",str(live["issued"])),("Auction outcomes verified",str(live["scored"])),("Waiting for auction outcome",str(live["pending"]))])+linkrow([("All models and scoring rules","/forecasts/")]))
-    tracking='<section class="section wrap"><div class="centerhead"><p class="eyebrow">The forecasting desk</p><h2 class="heading-large">Forecast first. Score after the auction.</h2><p class="lede">Four models publish before the NO2 day-ahead auction. Follow every original call and its eventual result.</p></div><div class="start-grid">'+trace+live_headline(live)+'</div></section>'
-    fields=[('01','Reservoirs & inflow','/market/','Compare stored hydropower with the same week in past years across all five bidding zones.'),('02','Forecast weather','/weather/','Follow the official outlook, our local corrections and independent observations for five Norwegian stations.'),('03','Generation & exchange','/market/system/','Trace generation, consumption and cross-border flows from operational measurements to official monthly statistics.'),('04','Power price models','/forecasts/','Follow LEAR, XGBoost, LightGBM and NBEATSx before the auction and see how each performs.'),('05','Balancing & imbalance','/market/balancing/','Compare how Norwegian zones settle imbalances and where costs deviate sharply from day-ahead prices.')]
-    blue='<section class="blueband"><div class="wrap"><div class="secthead"><div><p class="eyebrow">Market coverage</p><h2>Inside the Norwegian<br>power system.</h2></div><p class="subcopy">Start with the physical market. Follow each figure to its source, delivery period and unit.</p></div>'+''.join(f'<div class="caprow"><span class="counter">{i}</span><h3>{href(t,u,"")} <span aria-hidden="true">↗</span></h3><p>{e(d)}</p></div>' for i,t,u,d in fields)+'</div></section>'
-    gap=abs(m['areas']['NO2']['reservoir']['gapToMedianPp'])
-    story=f'''<section class="section wrap"><div class="story-grid"><figure><img src="/assets/blasjon.webp" width="1000" height="670" alt="Mountain reservoir and distant shoreline at Blåsjø in Southwestern Norway" loading="lazy"><figcaption>Blåsjø, Southwestern Norway · Reinhardheydt</figcaption></figure><div><p class="eyebrow">Field note / Hydropower</p><h2>Reading the reservoir deficit.</h2><p>In week 48, NO2 reservoirs were {snum(area['fill'],1)}% full, {snum(gap,1)} percentage points below the median for the same week in 2006 to 2025. Explore the weekly series back to January 1995.</p>{href('Read the NO2 water balance','/market/no2/')}</div></div></section>'''
-    use=[('Households','Find a charging window','Compare the cost of a continuous charge against the first eligible start in the published delivery schedule.','/tools/#household'),('Companies','Test an electricity hedge','Enter demand, a hedge ratio and a fixed contract price to see how the cash cost changes.','/tools/#company'),('Traders & analysts','Check an executable spread','Model bid, ask, depth and fees. Keep a separate paper journal alongside the public forecast record.','/tools/#trader')]
-    audiences='<section class="off"><div class="section wrap"><div class="secthead"><div><p class="eyebrow">Practical tools</p><h2>Work with the numbers.</h2></div></div><div class="audiences">'+''.join(f'<article><p class="tag">{e(a)}</p><h3>{e(b)}</h3><p>{e(c)}</p>{href("Open calculator",d)}</article>' for a,b,c,d in use)+'</div></div></section>'
-    evidence='<section class="section wrap"><div class="secthead"><div><p class="eyebrow">Research archive</p><h2>Reproduce the result.</h2></div><p class="subcopy">Download the exact inputs, forecasts and errors. The English workbook includes the complete daily price test and 9,990 area-week reservoir observations.</p></div><div class="actions">'+button('Explore products','/products/','solid')+button('Open evidence archive','/research/','outline')+button('Download Excel','/downloads/Power-Observatory.xlsx','outline')+button('Browse data sources','/data/','outline')+'</div></section>'
-    full('/',BRAND,'Open Norwegian electricity forecasts, reservoir history and power market data, with reproducible price and weather backtests by Mohammad Allahdadi.',hero+sourcebar+tracking+blue+story+audiences+evidence,payload={'areas':areas})
+    latest = live["latest"]
+    area = reservoir_now(m,"NO2")
+    balancing = read("balancing.json")
+    balance = balancing["latest_day"]["zones"]["NO2"]["metrics"]
+    prices = read("spot.json")["daily"]["NO2"]
+    curve = [[row[0], row[1]] for row in prices[-90:]]
+    atlas, areas = area_panel(m)
+    hourly = []
+    if latest:
+        original = read(latest["forecastPath"].removeprefix("/data/"))
+        hourly = original.get("hourly", [])
+        replay = DATA / "forward" / (latest["date"]+".hourly-replay.json")
+        if not hourly and replay.is_file():
+            extra = read("forward/"+replay.name)
+            if extra.get("originalForecastSHA256") == latest["sha256"]:
+                hourly = extra.get("hourly",[])
+    sampled = [r["ensemble"] for r in hourly] if hourly else [r["models"]["ensemble"] for r in live["releases"][-24:]]
+    pulse = (metric("Day-ahead forecast","forecast",snum(latest["models"]["ensemble"],2) if latest else "Pending","€/MWh",
+                    "NO2 · "+day(latest["date"])+" delivery" if latest else "Awaiting issue","/forecasts/",sampled,"sea")
+             + metric("Reservoir filling","hydro",snum(area["fillPct"],1),"%","NO2 · week ending "+day(area["date"]),
+                      "/market/no2/",areas["NO2"]["trend"],"blue")
+             + metric("Imbalance spread","balance",snum(balance["mean_abs_spread_eur_mwh"],2),"€/MWh",
+                      "NO2 · absolute mean · "+day(balancing["latest_complete_date"]),"/market/balancing/no2/",
+                      [row["zones"]["NO2"]["mean_abs_spread_eur_mwh"] for row in balancing["daily"][-14:]],"amber"))
+    price_chart = chart("spot-monitor","Day-ahead prices","NO2 · Southwestern Norway",curve,[("Cleared price","#137b69")],
+                        "EUR/MWh",[("7D",7),("30D",30),("90D",90)],30,"/data/spot-daily.csv")
+    price_chart = price_chart.replace('<div class="plot-head">','<p class="panel-kicker">Spot market</p><div class="plot-head">',1)
+    sources = [("NVE","https://api.nve.no/doc/magasinstatistikk"),("Statnett","https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/"),
+               ("MET Norway","https://api.met.no/"),("Elhub","https://elhub.no/data-og-innsikt/datakatalog"),("eSett","https://opendata.esett.com/")]
+    credits = '<div class="provider-line"><span>Public data from</span>' + ''.join(href(label,url,"",True) for label,url in sources) + '</div>'
+    notes = disclosure("Read more about the data and methods",
+            '<p>Each reading links to its source, unit and delivery period. NVE publishes reservoir levels weekly. Auction and settlement data arrive on different schedules.</p>'
+            '<p>Forecasts are archived before the auction. The scorecard keeps each outcome, including ties and misses.</p>'
+            + href("Methods and author","/about/")+' · '+href("Source dates and update history","/updates/"))
+    body = ('<div class="wrap briefing">'+hero()+section_bar("Market pulse","Source dates","/updates/","market-pulse")+
+            '<div class="pulse-grid">'+pulse+'</div>'+live_band(live)+section_bar("Market monitors","All market data","/market/")+
+            '<div class="monitors">'+price_chart+atlas+'</div>'+section_bar("Explore the desks","All products","/products/")+
+            tools_directory()+notes+credits+'</div>')
+    full("/", "Norway Power Observatory", "Norwegian day-ahead price forecasts, reservoir levels, weather and balancing data. Explore timestamped market research by Mohammad Allahdadi.",
+         body,payload={"areas":areas})

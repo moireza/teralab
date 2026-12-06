@@ -47,15 +47,15 @@ def live_page(x):
         comparison = chart("live-prices","Forward prices against the auction","Only real forecast receipts with a verified auction are plotted.",rows,
                            [("Auction",GREEN),("Ensemble",CORAL),("Previous day",DARKBLUE)],"EUR/MWh",downloads="/data/forward-evaluation.csv")
     else:
-        comparison = card("Forward price chart","<p>When two auction outcomes are available the chart will show the forecast, previous-day baseline and clearing price side by side.</p>")
+        comparison = card("Forward record",pairs([("Verified auctions",str(x["scored"])),("Awaiting clearance",str(x["pending"])),("Minimum for ranking",str(x["minimumForLeader"])+" verified days")])+linkrow([("View the update log","/updates/")]))
     runs = table(["Completion in UTC","Target","Source checks","Mode"],[[r["finishedAt"][:16].replace("T"," "),r["target"],
         " · ".join(s["step"]+" "+s["status"] for s in r["steps"]),r["operator"]] for r in x["recentRuns"]])
     failed = " · ".join(x["missing"][-10:]) if x["missing"] else "None recorded"
     proof = card("Publication method", "<p>Forecast JSON is written once. A score is added separately after the auction and carries the forecast’s SHA-256. Site releases and the Git history preserve public versions. A hash verifies file integrity. The public release history establishes when it was visible.</p>"
                  "<p class=\"footnote rule\">The previous delivery day is an observable benchmark. An executable futures bid or ask for the same contract would require licensed pre-decision quotes and actual execution assumptions.</p>"
                  + linkrow([("Market rules","https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/"),("Paper futures desk","/tools/#trader"),("Complete historical tests","/models/")]))
-    body = head("Forward evidence · NO2","Forecasts against the market.","Follow original model releases, auction outcomes, model comparisons and the pipeline’s run history.")
-    body += status + '<div class="start-grid">' + comparison + live_headline(x) + '</div>'
+    body = head("Forecast desk · NO2","Price forecast tracker.","Read the latest call, then compare each model with the cleared auction.")
+    body += '<div class="start-grid">' + live_headline(x) + comparison + '</div>'
     f=x["latest"]
     if f:
         cleared="Auction pending" if f["actual"] is None else snum(f["actual"],2)+" EUR/MWh"
@@ -64,10 +64,14 @@ def live_page(x):
         body+=major("The latest call by model",day(f["date"])+" delivery · "+cleared)
         body+=card("Forecast and disagreement",table(["Model or reference","EUR/MWh","Gap to previous clearing","Absolute error"],model_rows),
                    "A positive gap projects a higher price than the preceding delivery day. Once the auction clears, every error appears against the same observed result.")
-    body += major("Forward model comparison","All seven entries use the same auction dates in the rolling 90-calendar-day window. A win is strictly lower absolute error against the preceding delivery day. Ties count in the denominator.")
+    body += major("Forward model comparison","The rolling 90-day window uses the same delivery dates for every model.")
     bounds=x["rangeCoverage"]
     bounds_note='<p class="hint rule">Empirical interval coverage · '+str(bounds["covered"])+' of '+str(bounds["scored"])+' forward outcomes with a published range.</p>' if bounds["scored"] else '<p class="hint rule">Forecast range coverage awaits the first verified auction.</p>'
-    body += card("Leaderboard",metrics+bounds_note,"The homepage waits for 30 matched auction results before featuring a model. The leaderboard is descriptive and updates with each result.")
+    score_body=metrics+bounds_note+'<p class="hint">A win means a lower absolute error than carrying forward the previous cleared day. Ties count in the denominator.</p>'
+    if x["scored"]:
+        body += card("Leaderboard",score_body)
+    else:
+        body += '<p>Awaiting the first auction result.</p>'+disclosure("Read the scoring rules and empty leaderboard", score_body)
     body += major("Original releases")+card("Forecast and result register",recent+linkrow([("CSV results","/data/forward-evaluation.csv"),("Machine-readable scorecard","/data/live-scorecard.json")]))
     body += linkrow([("Hourly replay of the first issue","/data/forward/2026-12-07.hourly-replay.json"),("Forward weather scorecard","/weather/forward/"),("Balancing prices and risk","/market/balancing/"),("Open model review","/research/open-models/")])
     trial=read("challenger.json")
@@ -79,7 +83,7 @@ def live_page(x):
         shadow_rows.append([e(day(target)),e(item["origin"][:16].replace("T"," ")),snum(item["models"]["mlforecast_catboost"],2),href("Original", "/data/forward/"+path.name),href("Outcome", "/data/forward/"+result.name) if verified else "Pending"])
     if shadow_rows:
         text+=table(["Delivery","Issued in UTC","EUR/MWh","Record","Score"],shadow_rows,safe=True)
-    body += major("Research challengers")+card("MLForecast and CatBoost",text+linkrow([("Daily challenger predictions","/data/challenger-daily.csv"),("Method and measured runtime","/data/challenger.json"),("Open model review","/research/open-models/")]),"Historical check on the same NO2 delivery dates.")
-    body += major("Daily operation")+card("Pipeline health",live_health(x)+runs+f'<p class="footnote rule">Recent missing targets · {e(failed)}</p>')+'<div class="space">'+proof+'</div>'
+    body += disclosure("Read more about the CatBoost challenger",text+linkrow([("Daily challenger predictions","/data/challenger-daily.csv"),("Method and measured runtime","/data/challenger.json"),("Open model review","/research/open-models/")]))
+    body += disclosure("How releases are verified",proof)+disclosure("Run history and coverage",live_health(x)+status+runs+f'<p class="footnote rule">Recent missing targets · {e(failed)}</p>'+href("Full update log","/updates/"))
     full("/forecasts/","Live Norway electricity price model tracker","Prospective NO2 price forecasts, verified auction outcomes, rolling win rate and daily run receipts.",
          '<div class="wrap content">'+body+'</div>',"Models")

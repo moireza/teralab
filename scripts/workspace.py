@@ -1,0 +1,185 @@
+"""Shared navigation, quick actions and publication metadata for the market workspace."""
+from datetime import datetime
+from functools import lru_cache
+from html import escape
+import json
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+
+def glyph(name, extra=""):
+    paths = {
+        "overview": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        "forecast": '<path d="M3 18V5m0 13h18M6 14l4-5 4 3 6-7"/>',
+        "markets": '<path d="m3 10 9-6 9 6M5 11v7m5-7v7m4-7v7m5-7v7M3 21h18"/>',
+        "hydro": '<path d="M3 11q3-3 6 0t6 0 6 0M3 16q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0M7 7l5-5 5 5"/>',
+        "weather": '<path d="M7 18a4.5 4.5 0 1 1 1.1-8.9A6 6 0 0 1 20 11a3.5 3.5 0 0 1-1 7Z"/>',
+        "grid": '<path d="m9 3-4 18m10-18 4 18M6 8h12M4 12h16M8 17h8m-7-14h6m-7 5 8 9m0-9-8 9"/>',
+        "balance": '<path d="M3 9h17m-4-4 4 4-4 4M21 16H4m4 4-4-4 4-4"/>',
+        "research": '<path d="M9 3h6m-5 0v7l-5.5 8.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 10V3M8 15h8"/>',
+        "layers": '<path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/>',
+        "book": '<path d="M3 4.5q5-1.5 9 2 4-3.5 9-2v14q-5-1.5-9 2-4-3.5-9-2Zm9 2v14"/>',
+        "activity": '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+        "products": '<path d="m4 7 8-4 8 4v10l-8 4-8-4Zm0 0 8 5 8-5m-8 5v9"/>',
+        "tools": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8m-8 5h2m4 0h2m-8 5h2m4 0h2"/>',
+        "bolt": '<path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/>',
+        "company": '<path d="M3 21V9l6 3V6l6 3V3h4l2 18ZM7 17h2m4 0h2"/>',
+        "trade": '<path d="M5 4v16m7-18v18m7-14v15"/><path d="M3 7h4v6H3Zm7 0h4v9h-4Zm7 4h4v6h-4Z" fill="currentColor" stroke-width="1"/>',
+        "data": '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/>',
+        "code": '<path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-3 16"/>',
+        "download": '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+        "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+        "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+        "menu": '<path d="M3 6h18M3 12h18M3 18h13"/>',
+        "close": '<path d="m6 6 12 12M6 18 18 6"/>',
+        "chevron": '<path d="m8 10 4 4 4-4"/>',
+        "next": '<path d="m9 6 6 6-6 6"/>',
+        "plane": '<path d="m21 3-6 18-4-8-8-4 18-6ZM11 13l10-10"/>',
+        "pin": '<path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2"/>',
+        "portfolio": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12q9 5 18 0m-9 1v2"/>',
+        "file": '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/>',
+        "wind": '<path d="M2 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 0-3-3M5 16h7a3 3 0 1 1-3 3"/>',
+        "meter": '<path d="M3 20V9m6 11V4m6 16v-8m6 8V7"/>',
+    }
+    return f'<svg class="glyph {escape(extra)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
+
+
+MARK = '<svg class="observatory-mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#103c39"/><g fill="none" stroke="#afefd4" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="m7 25 8-13 5 8 5-10 8 14"/><path d="m8 30 8-12 4 7 5-8 7 12"/><path d="m15 30 5-6 4 6"/></g></svg>'
+
+
+def brand():
+    return '<a class="wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK + '<span>Norway Power<strong>Observatory</strong></span></a>'
+
+
+# One set of destinations drives the permanent rail, mobile drawer and command search.
+AREAS = {"NO1": "Eastern Norway", "NO2": "Southwestern Norway", "NO3": "Central Norway", "NO4": "Northern Norway", "NO5": "Western Norway"}
+PAGES = {
+    "overview": ("Overview", "/", "overview", "Workspace", "home briefing dashboard market pulse"),
+    "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live price prediction accuracy win rate ledger auction NO2"),
+    "prices": ("Spot prices", "/market/prices/", "trade", "Markets", "day ahead wholesale electricity history NOK EUR"),
+    "reservoirs": ("Reservoirs & inflow", "/market/", "hydro", "Markets", "water hydro hydrology NVE magazines storage"),
+    "weather": ("Weather stations", "/weather/", "weather", "Markets", "MET temperature wind rain Oslo Kristiansand"),
+    "system": ("Power system", "/market/system/", "grid", "Markets", "Statnett Elhub generation demand exports Norway Sweden"),
+    "balancing": ("Balancing market", "/market/balancing/", "balance", "Markets", "eSett imbalance settlement risk volumes"),
+    "weatherproof": ("Weather verification", "/weather/forward/", "wind", "Research", "AIFS temperature wind actual forward scorecard"),
+    "models": ("Price backtests", "/models/", "activity", "Research", "LEAR XGBoost LightGBM NBEATS ensemble historical trials"),
+    "catalogue": ("Open models", "/research/open-models/", "layers", "Research", "GitHub open source model catalogue ECMWF MLForecast CatBoost"),
+    "evidence": ("Evidence archive", "/research/", "book", "Research", "methodology raw benchmarks model evidence"),
+    "portfolio": ("Flexible demand study", "/research/flexible-demand/", "portfolio", "Research", "portfolio procurement savings schedules"),
+    "products": ("Product directory", "/products/", "products", "Resources", "products applications professional B2B desks"),
+    "tools": ("All calculators", "/tools/", "tools", "Tools", "market tools calculator"),
+    "charging": ("Charging planner", "/tools/#household", "bolt", "Tools", "EV household home continuous charging window"),
+    "hedge": ("Business hedge", "/tools/#company", "company", "Tools", "buyer procurement industry hedge demand"),
+    "paper": ("Paper futures desk", "/tools/#trader", "trade", "Tools", "trader trading quote bids asks strategy"),
+    "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
+    "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
+    "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
+    "source": ("Download source code", "/downloads/power-observatory-source.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
+    "excel": ("Download Excel workbook", "/downloads/Power-Observatory.xlsx", "download", "Downloads", "xlsx spreadsheet"),
+}
+
+
+@lru_cache(maxsize=1)
+def recent_check():
+    files = sorted((Path(__file__).resolve().parents[1] / "dist/data/runs").glob("*.json"))
+    return json.loads(files[-1].read_text()) if files else {}
+
+
+def oslo_time(stamp):
+    if not stamp:
+        return "Awaiting first check"
+    value = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Oslo"))
+    return f"{value.day} {value:%b} · {value:%H.%M %Z}"
+
+
+def page_key(path):
+    for key, (_, url, *_) in PAGES.items():
+        if path == url:
+            return key
+    if path.startswith("/market/balancing/"):
+        return "balancing"
+    if path.startswith("/market/"):
+        return "reservoirs"
+    if path.startswith("/weather/"):
+        return "weather"
+    return "forecast" if path.startswith("/forecasts/") else "overview"
+
+
+def nav_item(key, current):
+    label, url, icon, _, _ = PAGES[key]
+    active = ' aria-current="page"' if key == current else ""
+    return f'<a class="rail-item" href="{url}"{active}>{glyph(icon)}<span>{escape(label)}</span></a>'
+
+
+def group(label, icon, keys, current):
+    opened = " open" if current in keys else ""
+    links = "".join(nav_item(key, current) for key in keys)
+    return f'<details class="rail-group"{opened}><summary>{glyph(icon)}<span>{label}</span>{glyph("chevron","end")}</summary><div class="rail-children">{links}</div></details>'
+
+
+def navigation(current):
+    return ('<nav class="rail-nav" aria-label="Workspace navigation"><p class="rail-label">Workspace</p>'
+            + nav_item("overview", current) + nav_item("forecast", current)
+            + group("Markets", "markets", ["prices","reservoirs","weather","system","balancing"], current)
+            + group("Research", "research", ["weatherproof","models","catalogue","portfolio","evidence"], current)
+            + '<p class="rail-label">Resources</p>' + nav_item("products", current)
+            + group("Market tools", "tools", ["tools","charging","hedge","paper"], current)
+            + nav_item("data", current) + nav_item("updates", current) + '</nav>')
+
+
+def rail_tail():
+    return ('<div class="rail-tail"><a class="source-mark" href="/downloads/power-observatory-source.zip" download>'
+            + glyph("code") + '<span>Open source<small>Apache 2.0</small></span></a>'
+            + '<a class="creator" href="/about/"><span class="initials" aria-hidden="true">MA</span>'
+              '<span>Mohammad Allahdadi<small>Project creator</small></span></a></div>')
+
+
+def chrome(path):
+    key = page_key(path)
+    name = PAGES[key][0]
+    zone = path.rstrip("/").split("/")[-1].upper()
+    if zone in AREAS:
+        name += " · " + zone
+    nav = navigation(key)
+    rail = '<aside class="workspace-rail">' + brand() + nav + rail_tail() + '</aside>'
+    run = recent_check()
+    stamp = run.get("finishedAt","")
+    state = "Complete" if run.get("status") == "complete" else "Partial" if stamp else "Pending"
+    full_stamp = oslo_time(stamp)
+    short_stamp = full_stamp.split(' · ')[0] if stamp else 'Pending'
+    check = ('<a class="top-freshness" href="/updates/" title="View update log" aria-label="Last check '+escape(full_stamp)+' · '+state+' · Open update log" data-top-check="' + escape(stamp) +
+             '" data-run-state="' + state.lower() + '"><i class="health-light" aria-hidden="true"></i>'
+             '<span class="update-word">Last check </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
+    top = ('<header class="workspace-top"><div class="top-inner"><button type="button" class="mobile-toggle" aria-label="Open navigation" aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-nav">'
+           + glyph("menu") + '</button><a class="mobile-wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK + '<span>Norway Power<br><b>Observatory</b></span></a>'
+           + '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Workspace</a>' + glyph("next") + '<span aria-current="page">' + escape(name) + '</span></nav>'
+           + '<div class="top-actions">' + check + '<a href="/data/" class="command-trigger" data-open-command aria-label="Search pages and quick actions" aria-haspopup="dialog" aria-controls="command-palette">'
+           + glyph("search") + '<span>Search</span><kbd class="cmd-key">⌘ K</kbd></a></div></div></header>')
+    drawer = ('<dialog id="mobile-nav" class="drawer" aria-label="Navigation"><div class="drawer-head">' + brand() +
+              '<button type="button" class="icon-btn" data-close-drawer aria-label="Close navigation">' + glyph("close") +
+              '</button></div>' + nav + rail_tail() + '</dialog>')
+    return rail, top, drawer
+
+
+def command_palette():
+    items = list(PAGES.values())
+    for zone, area in AREAS.items():
+        for label, section, icon in [("Reservoirs","market","hydro"),("Weather","weather","weather"),("Balancing","market/balancing","balance")]:
+            items.append((f"{zone} {label.lower()}",f"/{section}/{zone.lower()}/",icon,area,area + " bidding zones"))
+    actions = []
+    for idx,(label, url, icon, section, keywords) in enumerate(items):
+        actions.append(f'<a id="action-{idx}" role="option" aria-selected="false" tabindex="-1" href="{escape(url)}" data-terms="{escape(" ".join([label,section,keywords]).lower())}">'
+                       f'{glyph(icon)}<span>{escape(label)}</span><small>{escape(section)}</small></a>')
+    return ('<dialog class="command-palette" id="command-palette" aria-labelledby="command-title"><h2 id="command-title" class="sr-only">Quick actions</h2>'
+            '<div class="command-input">' + glyph("search") + '<input id="command-query" type="search" role="combobox" aria-label="Search pages and quick actions" aria-expanded="true" aria-controls="command-results" aria-autocomplete="list" placeholder="Search markets, tools and data…" autocomplete="off" spellcheck="false" autofocus>'
+            '<button class="icon-btn" data-close-command type="button" aria-label="Close search">' + glyph("close") + '</button></div>'
+            '<div class="command-label">Quick actions <span id="command-count" role="status"></span></div>'
+            '<div id="command-results" role="listbox" aria-label="Matching destinations">' + "".join(actions) + '</div>'
+            '<p id="command-empty" hidden>No matching pages. Try a zone, a model or a source.</p>'
+            '<div class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></dialog>')
+
+
+def footer():
+    return ('<footer class="workspace-footer wrap"><span>Norway Power Observatory · <a href="/about/">Mohammad Allahdadi</a></span>'
+            '<div><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>'
+            '<a href="https://github.com/inngest/website" rel="noreferrer">Layout reference · Inngest</a></div></footer>')

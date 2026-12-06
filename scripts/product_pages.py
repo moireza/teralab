@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 
-from ui import button, card, day, e, full, head, href, linkrow, major, pairs, read, snum, table
+from ui import button, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 
 
 GITHUB = "https://github.com/"
@@ -108,7 +108,7 @@ def open_models_page():
     groups = (("price", "Price forecasting"), ("power", "Grids, balancing and flexible demand"),
               ("weather", "Global weather models"))
     body = [head("Research · Open models", "The open model stack.",
-                 "Compare open projects for Norwegian power research. Five price models now have local results, and ECMWF AIFS Single is collected for forward verification. The grid projects are candidates for future separately scored experiments."),
+                 "See which price and weather models run here, which have been tested and which are still being considered."),
             '<nav class="toolnav" aria-label="Technology groups">' +
             ''.join(href(title, "#" + key, "pill") for key, title in groups) + '</nav>',
             table(["Project", "Status in the Observatory", "Software terms"],
@@ -127,9 +127,11 @@ def open_models_page():
 
 
 def _product(status, title, purpose, evidence, links):
-    return ('<article class="card"><p class="tag">' + e(status) + '</p><h2 class="cardbody">' +
-            e(title) + '</h2><p>' + e(purpose) + '</p><p class="footnote rule">' + e(evidence) +
-            '</p>' + linkrow(links) + '</article>')
+    primary, *other = links
+    return ('<article class="card product-card"><p class="tag">' + e(status) + '</p><h2 class="cardbody">' +
+            e(title) + '</h2><p>' + e(purpose) + '</p><p class="primary-product">' + href(*primary) + '</p>'
+            + '<details class="inline-note"><summary>Read more about the evidence</summary><div><p>' + e(evidence)
+            + '</p>' + linkrow(other) + '</div></details></article>')
 
 
 def _hypothesis(title, question, design, score, links):
@@ -202,7 +204,7 @@ def products_page():
         "Original weather forecasts are timestamped. Airport observations verify temperature and wind as they become available.",
         [("Live station verification", "/weather/forward/"), ("Weather methods", "/weather/")]))
     body = [head("Products · Norwegian power", "Research for power-market decisions.",
-                 "For investment analysts, trading desks and energy buyers. Open the evidence behind a forecast, compare a procurement decision or apply your own market quote."),
+                 "Choose a forecast, market dataset or calculator. Each product links to its evidence and source data."),
             '<nav class="toolnav" aria-label="Product navigation">' +
             href("Available products", "#available", "pill") + href("Research questions", "#designs", "pill") +
             href("Open model catalogue", "/research/open-models/", "pill") + '</nav>',
@@ -212,7 +214,7 @@ def products_page():
             '<section id="designs">' + major("Research questions awaiting a scored trial",
                 "These designs address questions that professionals also ask of commercial analytics. The public tests specify a decision, a benchmark and an outcome in advance.") +
             ''.join(hypotheses) + '</section>',
-            card("How the hydrology comparison differs", '<p>SMHI’s Hydro GWh service describes daily 15-day and eight-month inflow forecasts from its E-HYPE model. Our public inflow study evaluates a within-week NVE estimate against the next bulletin. Matching horizon, issue time and target would be necessary to compare either service on forecast accuracy.</p>' +
+            disclosure("Read more about commercial hydrology comparisons", '<p>SMHI’s Hydro GWh service describes daily 15-day and eight-month inflow forecasts from its E-HYPE model. Our public inflow study evaluates a within-week NVE estimate against the next bulletin. Matching horizon, issue time and target would be necessary to compare either service on forecast accuracy.</p>' +
                  linkrow([("SMHI Hydro GWh", SMHI), ("Public evaluation records", "/data/inflow-nowcasts.json")])),
             '<div class="actions">' + button("Compare open-source projects", "/research/open-models/", "solid") +
             button("Open evidence archive", "/research/", "outline") + '</div>']

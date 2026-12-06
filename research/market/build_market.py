@@ -80,7 +80,7 @@ def hours_on_day(day):
 
 def inputs(cutoff):
     a = cutoff.isoformat()
-    start = (cutoff - timedelta(days=28)).isoformat()
+    start = (cutoff - timedelta(days=30)).isoformat()
 
     def hub_api(ds):
         return ELHUB_API + "?" + urlencode({"dataset": ds, "startDate": start, "endDate": a})
@@ -370,6 +370,11 @@ def period_energy(raw, first, last, out):
     days = sorted(set(gen["NO1"]))
     if any(sorted(gen[a]) != days or sorted(con[a]) != days for a in ZONES):
         raise ValueError("Gaps in regional coverage")
+    # Elhub can publish yesterday's meter data after the daily check. Retain the
+    # latest 28 observed local days while waiting for a new complete delivery day.
+    days = days[-28:]
+    if len(days) != 28:
+        raise ValueError("Elhub has fewer than 28 jointly observed days in the requested window")
     for dataset in [gen, con]:
         dataset["NO"] = {day: sum_groups([dataset[a][day] for a in ZONES]) for day in days}
     loss = defaultdict(list)
