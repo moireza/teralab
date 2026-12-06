@@ -6,7 +6,7 @@ Mohammad Allahdadi · 6 December 2026
 
 ## What is being forecast
 
-For each local delivery day, predict the average wholesale day-ahead price in each of Norway’s five bidding areas. Every physical settlement interval contributes its actual duration, including on the 23-hour and 25-hour clock-change days. The unit is EUR/MWh. The regional four-model mean remains the published base forecast. These three separately timestamped challengers have their own forward record.
+For each local delivery day, predict the average wholesale day-ahead price in each of Norway’s five bidding areas. Every physical settlement interval contributes its actual duration, including on the 23-hour and 25-hour clock-change days. The unit is EUR/MWh. The original trial used the mean of LASSO, XGBoost, LightGBM and NBEATSx as its reference. The current site displays all seven individual forecasts first. [Seven-model results and combination tests](https://teralab.no/data/model-comparison-method.md)
 
 ## Why these three
 

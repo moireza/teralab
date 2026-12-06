@@ -184,6 +184,79 @@ def verify():
         assert wb.testzip() is None and b'Norway prices' in wb.read("xl/workbook.xml")
     with ZipFile(DIST/'downloads/Power-Observatory.xlsx') as wb:assert wb.testzip() is None
     verify_model_portfolios()
-    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes, the model portfolios, Excel register and existing scorecards.')
+    verify_individuals_and_combinations()
+    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes, individual forecasts, combination trials and the Excel register.')
+
+
+def verify_individuals_and_combinations():
+    from individual_forecasts import CORE, LABELS, MODELS, ZONES
+    from research.regional.combination_ledger import archive
+    import itertools
+    price=json.loads((DATA/"individual-price-scorecard.json").read_bytes())
+    csv_rows=list(csv.DictReader((DATA/"individual-price-forecasts.csv").open()))
+    observed={(r["delivery"],r["area"],r["model"]):r for r in csv_rows}
+    assert len(observed)==len(csv_rows)
+    allkeys=set()
+    for r in price["records"]:
+        for z in ZONES:
+            for m,v in r["zones"][z].items():
+                key=(r["target"],z,m)
+                allkeys.add(key)
+                row=observed[key]
+                path=r["originalPath"] if m in CORE else r["additionalPath"]
+                raw=DIST/path.lstrip("/")
+                issue=json.loads(raw.read_bytes())
+                assert sha256_file(raw)==row["issue_sha256"] and row["issue_path"]==path
+                assert row["issued_at"]==issue["origin"] and row["auction_cutoff"]==issue["auctionCutoff"]
+                original=issue["zones"][z]["models"][m] if m in CORE else issue["zones"][z][m]["p50"]
+                assert original==float(row["forecast_EUR_MWh"])==v
+    assert set(observed)==allkeys and set(price["modelLabels"])==set(MODELS)
+    assert price["settledDays"]>=30 or not price["leaders"]
+    for route in ["forecasts","forecasts/model-portfolios",*["forecasts/"+z.lower() for z in ZONES]]:
+        html=(DIST/route/"index.html").read_text()
+        assert all(label in html for label in LABELS.values()),route
+    assert "/data/individual-price-forecasts.csv" in (DIST/"forecasts/index.html").read_text()
+    study=json.loads((DATA/"model-combinations.json").read_bytes())
+    subsets=list(csv.DictReader((DATA/"combination-subsets.csv").open()))
+    assert {tuple(row["models"].split("+")) for row in subsets}=={
+        g for size in range(1,8) for g in itertools.combinations(sorted(MODELS),size)}
+    assert len(subsets)==127 and sum(int(s["selected_overall"]) for s in subsets)==1
+    selected=next(s for s in subsets if s["selected_overall"]=="1")
+    assert float(selected["selection_mae"])==min(float(s["selection_mae"]) for s in subsets)
+    assert selected["models"].split("+")==study["policy"]["fixed"]
+    assert study["all"]["days"]==370 and study["test"]["days"]==188 and study["selection"]["days"]==161
+    assert study["policySha256"]==sha256_file(DATA/"combination-policy-v1.json")
+    assert study["forecastDataSha256"]==sha256_file(DATA/"model-lab-backtest.csv.gz")
+    tests=list(csv.DictReader((DATA/"combination-test-decisions.csv").open()))
+    assert len(tests)==940 and len({(r["delivery"],r["area"]) for r in tests})==940
+    for m in (*MODELS,"fixed","byRange","ensemble","previousDayMarket"):
+        assert abs(mean(abs(float(r[m])-float(r["actual"])) for r in tests)-study["test"]["models"][m]["mae"])<=.00001
+    saved=archive(DATA)
+    assert saved==json.loads((DATA/"combination-scorecard.json").read_bytes())["records"]
+    charts=json.loads((DATA/"individual-months.json").read_bytes())
+    assert set(charts["models"])==set(MODELS)
+    for m in MODELS:
+        assert (DIST/"assets"/f"model-error-{m}.png").read_bytes().startswith(b"\x89PNG")
+    with ZipFile(DIST/"downloads/TeraLab.xlsx") as wb:
+        book=ElementTree.fromstring(wb.read("xl/workbook.xml"))
+        tabs=book.findall("{*}sheets/{*}sheet")
+        active=int(book.find("{*}bookViews/{*}workbookView").get("activeTab"))
+        assert tabs[active].get("name")=="Individual forecasts"
+        rels=ElementTree.fromstring(wb.read("xl/_rels/workbook.xml.rels"))
+        path=next(r.get("Target").lstrip("/") for r in rels if r.get("Id")=="rIdTeraLabIndividual")
+        sheet=ElementTree.fromstring(wb.read(path))
+        body=sheet.findall("{*}sheetData/{*}row")
+        headers=[c.findtext("{*}is/{*}t") for c in body[2]]
+        assert headers[2:9]==[LABELS[m] for m in MODELS]
+        excel_keys=set()
+        for row in body[3:]:
+            cells={c.get("r").rstrip("0123456789"):c for c in row}
+            target,z=[cells[k].findtext("{*}is/{*}t") for k in ("A","B")]
+            for col,m in zip("CDEFGHI",MODELS,strict=True):
+                if col in cells:
+                    key=(target,z,m)
+                    assert float(cells[col].findtext("{*}v"))==float(observed[key]["forecast_EUR_MWh"])
+                    excel_keys.add(key)
+        assert excel_keys==set(observed)
 
 if __name__=='__main__':verify()

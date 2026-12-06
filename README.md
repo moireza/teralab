@@ -4,11 +4,11 @@ Created by **Mohammad Allahdadi, PhD in Finance**. Open electricity price foreca
 
 [Open TeraLab](https://teralab.no/)
 
-[Model portfolios](https://teralab.no/forecasts/model-portfolios/) compares a Nordic MLP, a quantile forest and an anchored Chronos-Bolt checkpoint with the regional four-model mean. Each trial publishes a separately timed price forecast and a paper procurement decision across two existing facilities. [Reproduce the historical test and the daily releases](research/regional/MODEL-LAB.md).
+[Model portfolios](https://teralab.no/forecasts/model-portfolios/) shows seven individual forecasts in each Norwegian price area. The comparison separately tests every equal-weight subset and a pre-auction price-range rule on later dates. [Selection and results](research/regional/COMBINATIONS.md) · [Model methods and data](research/regional/MODEL-LAB.md).
 
 ## Norwegian price forecasts
 
-The national desk publishes one local daily mean in EUR/MWh for each of NO1 to NO5. Both the four regional models and the separate hourly NO2 experiment record their inputs and estimates before the target auction. The national register and its CSV distinguish open calls from verified outcomes. The English TeraLab workbook includes the five-area register alongside the original trading sheets.
+The national desk publishes each model’s estimate of the local daily mean for NO1 to NO5. Each group of forecasts and each combination carries its own pre-auction timestamp. The active Individual forecasts sheet in the English workbook contains all seven estimates. The hourly NO2 experiment has its own target and register.
 
 ## Run the entire site
 

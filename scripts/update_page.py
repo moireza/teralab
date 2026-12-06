@@ -63,10 +63,19 @@ def update_page(live, regional):
     weather_time = max((f["target_at"] for zone in weather["latest"].values() for f in zone.values()),default=None)
     regional_issue = regional["records"][-1]
     model_rows = [
-        [href("Price models · all five areas","/forecasts/"), e(day(regional_issue["target"])+" delivery"), e(oslo_time(regional_issue["issuedAt"]))],
+        [href("LASSO, XGBoost, LightGBM and NBEATSx","/forecasts/"), e(day(regional_issue["target"])+" delivery"), e(oslo_time(regional_issue["issuedAt"]))],
         [href("Hourly NO2 study","/forecasts/no2/"),e(day(forecast["date"])+" delivery") if forecast else "Awaiting issue",e(oslo_time(forecast["issuedAt"])) if forecast else "Pending"],
         [href("Weather verification","/weather/forward/"),e(day(weather_time)+" station target"),e(oslo_time(weather["updated_at"]))],
         [href("Imbalance settlement","/market/balancing/"),e(day(balance["latest_complete_date"])+" complete price day"),e(oslo_time(balance["as_of_utc"]))]]
+    if regional_issue["additional"]:
+        extra=regional_issue["additional"]
+        model_rows.insert(1,[href("Quantile forest, Chronos-Bolt and Nordic MLP","/forecasts/model-portfolios/"),
+                             e(day(extra["target"])+" delivery"),e(oslo_time(extra["origin"]))])
+    combination=read("combination-scorecard.json")["records"]
+    if combination:
+        trial=combination[-1]
+        model_rows.insert(2,[href("Model combinations","/forecasts/model-portfolios/#combinations"),
+                             e(day(trial["target"])+" delivery"),e(oslo_time(trial["issuedAt"]))])
     runs=[]
     for name,r in history[:30]:
         steps = ''.join('<li>'+e(step["step"])+' · '+e(STATUS.get(step["status"],step["status"]))+'</li>' for step in r["steps"])

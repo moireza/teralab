@@ -6,6 +6,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 from ui import DIST
+from individual_forecasts import LABELS, MODELS
 
 SHEET = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -32,7 +33,7 @@ def regional_sheet(records, lab_records=()):
     challenges = {r["target"]: r for r in lab_records}
     sheet = ET.Element("{" + SHEET + "}worksheet")
     views = add("sheetViews",sheet)
-    view = add("sheetView",views,workbookViewId="0", tabSelected="1")
+    view = add("sheetView",views,workbookViewId="0")
     add("pane",view,ySplit="3",topLeftCell="A4",activePane="bottomLeft",state="frozen")
     widths = add("cols", sheet)
     for i, width in enumerate([16, 10, 27, 18, 18, 18, 18, 29, 18, 18, 18, 18, 18, 18, 18, 67], 1):
@@ -45,7 +46,7 @@ def regional_sheet(records, lab_records=()):
         return node
     row(1, ["TeraLab · Norwegian day-ahead forecasts"])
     row(2, ["All values in EUR/MWh. Settled prices are verified after delivery."])
-    row(3, ["Delivery date", "Price area", "Issued in UTC", "Forecast", "Benchmark", "Settled", "Absolute error",
+    row(3, ["Delivery date", "Price area", "Issued in UTC", "Original four-model mean", "Benchmark", "Settled", "Original mean absolute error",
             "Challengers issued in UTC", "Nordic MLP", "Forest P10", "Forest P50", "Forest P90", "Chronos P10",
             "Chronos P50", "Chronos P90", "Challenger SHA-256"])
     index = 3
@@ -72,6 +73,33 @@ def regional_sheet(records, lab_records=()):
     return ET.tostring(sheet,encoding="utf-8",xml_declaration=True)
 
 
+def individual_sheet(records):
+    sheet=ET.Element("{"+SHEET+"}worksheet")
+    view=add("sheetView",add("sheetViews",sheet),workbookViewId="0",tabSelected="1")
+    add("pane",view,ySplit="3",topLeftCell="A4",activePane="bottomLeft",state="frozen")
+    widths=add("cols",sheet)
+    for i,width in enumerate([17,13,14,14,14,14,21,25,17,18,31,31,68,68],1):
+        add("col",widths,min=str(i),max=str(i),width=str(width),customWidth="1")
+    data=add("sheetData",sheet)
+    def row(index,values):
+        element=add("row",data,r=str(index))
+        for col,v in zip(ascii_uppercase,values):
+            cell_value(element,col+str(index),v)
+    row(1,["TeraLab · Seven individual price models"])
+    row(2,["Daily wholesale price in EUR/MWh. Blank values are awaiting issue or settlement."])
+    row(3,["Delivery","Price area",*[LABELS[m] for m in MODELS],"Settled EUR/MWh",
+           "First four issued, UTC","Last three issued, UTC","First issue SHA-256","Additional issue SHA-256"])
+    index=3
+    for rec in reversed(records):
+        extra=rec["additional"]
+        for z,v in rec["individuals"].items():
+            index+=1
+            row(index,[rec["target"],z,*[v.get(m) for m in MODELS],rec["zones"][z]["actual"],
+                       rec["issuedAt"],extra["origin"] if extra else None,rec["sha256"],extra["sha256"] if extra else None])
+    add("autoFilter",sheet,ref=f"A3:N{index}")
+    return ET.tostring(sheet,encoding="utf-8",xml_declaration=True)
+
+
 def build_workbook(records, lab_records=()):
     root = DIST / "downloads"
     dest = BytesIO()
@@ -88,13 +116,19 @@ def build_workbook(records, lab_records=()):
         view = bookviews.find("{*}workbookView")
         if view is None:
             view = add("workbookView",bookviews)
-        view.set("activeTab", str(len(sheets)))
+        view.set("activeTab", str(len(sheets)+1))
         tab = add("sheet",sheets,name="Norway prices",sheetId=str(number))
         tab.set("{" + REL + "}id","rIdTeraLabAreas")
         rels = ET.fromstring(base.read("xl/_rels/workbook.xml.rels"))
         ET.SubElement(rels,"{" + PACKAGE + "}Relationship",Id="rIdTeraLabAreas",Type=REL+"/worksheet",Target="/" + name)
         types = ET.fromstring(base.read("[Content_Types].xml"))
         ET.SubElement(types,"{" + TYPES + "}Override",PartName="/" + name,
+                      ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml")
+        individual_path=f"xl/worksheets/sheet{number+1}.xml"
+        individual=add("sheet",sheets,name="Individual forecasts",sheetId=str(number+1))
+        individual.set("{"+REL+"}id","rIdTeraLabIndividual")
+        ET.SubElement(rels,"{"+PACKAGE+"}Relationship",Id="rIdTeraLabIndividual",Type=REL+"/worksheet",Target="/"+individual_path)
+        ET.SubElement(types,"{"+TYPES+"}Override",PartName="/"+individual_path,
                       ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml")
         replacements = {path:ET.tostring(doc,encoding="utf-8",xml_declaration=True) for path,doc in
                         (("xl/workbook.xml",book),("xl/_rels/workbook.xml.rels",rels),("[Content_Types].xml",types))}
@@ -109,6 +143,7 @@ def build_workbook(records, lab_records=()):
                                            [r["scoredAt"] or r["origin"] for r in lab_records]))
         part = ZipInfo(name, stamp.timetuple()[:6])
         out.writestr(part,regional_sheet(records,lab_records),compress_type=ZIP_DEFLATED)
+        out.writestr(ZipInfo(individual_path,stamp.timetuple()[:6]),individual_sheet(records),compress_type=ZIP_DEFLATED)
     temporary = root / "TeraLab.xlsx.tmp"
     temporary.write_bytes(dest.getvalue())
     temporary.replace(root / "TeraLab.xlsx")

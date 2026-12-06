@@ -165,9 +165,9 @@ def products_page():
     offerings = [
         _product("Five-area forecast and forward register", "Norwegian day-ahead prices",
                  "Compare the latest electricity price forecast for NO1, NO2, NO3, NO4 and NO5.",
-                 "Four models use historical area prices, a cleared NO2 auction reference and the calendar. Each issue is frozen before the target auction.",
-                 [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/regional-forecasts.csv"),
-                  ("Compare model portfolios", "/forecasts/model-portfolios/"), ("Historic five-area results", "/data/regional-study.json")]),
+                 "Seven models use regional prices, the cleared NO2 auction and the calendar. Each estimate is archived before the target auction.",
+                 [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/individual-price-forecasts.csv"),
+                  ("Compare model portfolios", "/forecasts/model-portfolios/"), ("Historical model comparison", "/data/model-combinations.json")]),
         _product("Historical test and forward register", "NO2 hourly price study",
                  "Open the latest dated NO2 forecast, compare the four fitted models and follow each original forecast through verification.",
                  f"Across {tested['days']} eligible delivery days, the ensemble’s mean absolute error was {snum(models['ensemble']['mae'],2)} EUR/MWh. Carrying forward the previous day gave {snum(models['persistence']['mae'],2)} EUR/MWh. The forward register shows which later outcomes have been scored.",

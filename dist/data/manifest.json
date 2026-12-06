@@ -117,6 +117,31 @@
       "sha256": "d78ee6a703bf07b869dd6c712133e224d8cecb537df80b53962297f1cfd4c8c9"
     },
     {
+      "path": "/data/combination-policy-v1.json",
+      "bytes": 668,
+      "sha256": "da40c8781955af33fbb1344a8da7c429324c93c7db53fd402a94fc65e9659356"
+    },
+    {
+      "path": "/data/combination-scorecard.json",
+      "bytes": 1294,
+      "sha256": "320b490a4ba5c2772294c5152ac633666a577d07945553d866d2e41ddc6c6d6b"
+    },
+    {
+      "path": "/data/combination-subsets.csv",
+      "bytes": 7833,
+      "sha256": "19a7d96b4a1d822bf9e31f39bf2695390cbb201355996af4827e35016665448e"
+    },
+    {
+      "path": "/data/combination-test-decisions.csv",
+      "bytes": 131249,
+      "sha256": "6e12b61ad9ab5105a5b0125aaa81ad8fdff547fba5d3f1b7c01a31996025617d"
+    },
+    {
+      "path": "/data/combinations/2026-12-08.blend.forecast.json",
+      "bytes": 1173,
+      "sha256": "1e64a99ae341f1912093087b570e15897ad2888e77f39fa274fd222f246106da"
+    },
+    {
       "path": "/data/elhub-current.json",
       "bytes": 858,
       "sha256": "51b0aaae4186ed7a52604ad0d041343458330c6bddb90b51ad2d3a4cd8c9210b"
@@ -198,8 +223,28 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 62733,
-      "sha256": "229977bd19c8b40601aa795c36d1da8c205aa6d40374821f01e68c06e657fa07"
+      "bytes": 63185,
+      "sha256": "50ffcdbe9e5e78431cdf4c7e251fa16fd41fbb7ab747c88ed2aa1073eb908ae8"
+    },
+    {
+      "path": "/data/individual-months.json",
+      "bytes": 11290,
+      "sha256": "598235fab22ac94637cc25362b324988fa0cfce50dd2bebc888b8f7e836500ff"
+    },
+    {
+      "path": "/data/individual-price-forecasts.csv",
+      "bytes": 7400,
+      "sha256": "1dea142378be10075b979fd5bb412e93ab4f852ace07431e1bea4a5aed4b5620"
+    },
+    {
+      "path": "/data/individual-price-scorecard.json",
+      "bytes": 3529,
+      "sha256": "1e777ab05adbf748e66eb4dc2cdb19a0fc212f6225e8ea37f0d2ab4090400c12"
+    },
+    {
+      "path": "/data/individual-procurement.csv",
+      "bytes": 157978,
+      "sha256": "a66627234a41ce52d0462990e8d4d2421853489e74a0be3f5a303ed93daf086f"
     },
     {
       "path": "/data/inflow-nowcasts.csv",
@@ -237,6 +282,16 @@
       "sha256": "eeb5585f30d0e8d8158d7d9e4cc78368f6b0f92ffc3b01c1b37b2875c6b37e63"
     },
     {
+      "path": "/data/model-combinations.json",
+      "bytes": 17383,
+      "sha256": "2ab6bc403a9ad323fa29c0fe5547ce40a8898cb6b2b6e8663e6984d31057de7e"
+    },
+    {
+      "path": "/data/model-comparison-method.md",
+      "bytes": 6640,
+      "sha256": "7a10cacaabf841f61993300cda42d6421f71926672c56a51812365f4c3c01bde"
+    },
+    {
       "path": "/data/model-lab/2026-12-08.lab.forecast.json",
       "bytes": 3574,
       "sha256": "0aa8a71cbbe5aafbd79c74a313e75adae728e99499ba52406e110ac3efd78f95"
@@ -253,8 +308,8 @@
     },
     {
       "path": "/data/model-lab-method.md",
-      "bytes": 12028,
-      "sha256": "32deb1070406b6218f92c5fa71185b8e7c3343b49da5645a249f356c96970812"
+      "bytes": 12135,
+      "sha256": "cf9cdb419863a766d811110822c66ec7b68779ed5e1fbb7b7adfaa007a24c2fd"
     },
     {
       "path": "/data/model-lab-months.json",
@@ -273,8 +328,8 @@
     },
     {
       "path": "/data/model-lab-scorecard.json",
-      "bytes": 9649,
-      "sha256": "fc7894674219f1efddc45a1df32694cf1409ff0416a9e2f8c6b4c79eb73b6da5"
+      "bytes": 10651,
+      "sha256": "82f2e61b0615a539dc205485584ab4721c55418f025c652effcf500fb20d151d"
     },
     {
       "path": "/data/model-lab-study.json",

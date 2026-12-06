@@ -24,7 +24,7 @@ def dated_forecast(release):
     observed = release["actual"]
     value = release["models"]["ensemble"]
     stamp = release["issuedAt"].replace("T", " ")[:16] + " UTC"
-    summary = f"The four-model mean for Southwestern Norway was {snum(value, 2)} EUR/MWh."
+    summary = f"The separate NO2 hourly study estimated a daily mean of {snum(value, 2)} EUR/MWh."
     summary += (" The auction result is pending." if observed is None else
                 f" The auction cleared at {snum(observed, 2)} EUR/MWh.")
     source = read("forward/" + delivery + ".forecast.json")
@@ -61,9 +61,9 @@ def evidence(p, live, regional):
     record = ""
     if release:
         result = "Awaiting auction" if release["actual"] is None else snum(release["actual"], 2) + " EUR/MWh"
-        name = "Latest verified win" if wins else "Latest published forecast"
+        name = "Hourly NO2 · latest verified win" if wins else "Hourly NO2 · latest published forecast"
         record = card(name, pairs([("NO2 delivery", day(release["date"])),
-                                  ("Four-model mean", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
+                                  ("Hourly NO2 model mean", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
                                   ("Auction", result)]) +
                       href("Dated forecast", "/forecasts/no2/" + release["date"] + "/"))
     tracker = card("Hourly NO2 live record", pairs([("Issued delivery days", str(live["issued"])),
@@ -84,7 +84,7 @@ def evidence(p, live, regional):
     latest = regional["records"][-1]
     nationwide = card("Norwegian area forecasts", pairs([("Coverage", "NO1 to NO5"),
                   ("Latest delivery", day(latest["target"])), ("Verified delivery days", str(regional["settledDeliveries"]))]) +
-                  href("See all five prices", record_url(latest["target"])))
+                  href("See all seven models", record_url(latest["target"])))
     body = (head("Forecast results.", "Track dated Norwegian power forecasts and compare the models with observed prices.") +
             '<div class="cols">' + nationwide + record + '</div>' + historical_accuracy() + backtest +
             disclosure("Hourly NO2 forecast register", tracker) + more)
@@ -99,10 +99,12 @@ def catalogue(m,w):
     operation=read('system-statnett-day.json')
     resources=[('Market and hydrology',[(r['label'],r['file'],snum(r['rows'],0)+' rows') for r in m['downloads']]+[('NVE official inflow nowcasts and subsequent estimates','inflow-nowcasts.csv','47 verified weeks and one open outlook'),('Complete regional market snapshot','market.json','JSON'),('Market source hashes and timestamps','market-provenance.json','JSON')]),('Wholesale prices and trading',[('NO2 daily means and trading range','spot-daily.csv',snum(spot['completeDays'],0)+' local delivery days'),('NO2 original auction intervals','spot-intervals.csv.gz',snum(spot['nativeIntervals'],0)+' rows · compressed CSV'),('All five settlement-derived area curves','esett-reference.csv',snum(all_zone['source_rows'],0)+' area-quarters'),('Every scored price forecast','price-ledger.csv','365 delivery days'),('All hourly forecasts and observed prices','price-hourly-ledger.csv.gz','8,760 hours · compressed CSV'),('First NO2 price forecast','price-forecast-2026-12-07.json','Frozen record · 7 Dec 2026'),('Flexible electricity demand portfolio','flex-daily.csv','365 simulated delivery days'),('LEAR reservoir-feature test','reservoir-ablation-daily.csv','365 matched predictions with and without reservoir inputs')]),('Weather and the power system',[('All weather predictions, including missing reference slots','weather-ledger.csv','4,800 scheduled variable and station slots'),('Weather model inputs and observed reference fields','weather-inputs.csv','CSV'),('Calibrations by station and month','weather-parameters.json','JSON'),('Dated official Norwegian weather outlook','met-forecast-snapshot.json','JSON'),('Output, load and exchange for Norway','system.csv','13 months'),('Swedish cross-border monthly statistics','system-sweden.csv','CSV'),('Annual cross-border figures','system-corridors.csv','CSV'),('Quarterly Norwegian retail prices','system-retail.csv','CSV'),('Norway to Denmark physical flow','system-skagerrak.csv',snum(flows['rows'],0)+' five-minute records'),('Statnett operational balance','system-statnett-day.json','Three attributed facts · '+day(operation['period']))])]
     resources.insert(0, ("Norwegian price forecasts", [
-        ("Live forecasts for five areas", "regional-forecasts.csv", "CSV · grows with every delivery"),
-        ("Five-area scorecard", "regional-scorecard.json", "Issue times, baselines and outcomes"),
-        ("Regional price backtest", "regional-backtest.csv", "1,850 area-days"),
-        ("Model specifications and test results", "regional-study.json", "Four models · five areas"),
+        ("Seven individual forecasts by area", "individual-price-forecasts.csv", "Dated model values and verified outcomes"),
+        ("Model combination study", "model-combinations.json", "127 candidates and a later test"),
+        ("Historic component groups", "regional-forecasts.csv", "Original four-model mean"),
+        ("Individual live scorecard", "individual-price-scorecard.json", "Issue times, baselines and outcomes"),
+        ("All seven historical forecasts", "model-lab-backtest.csv.gz", "1,850 area-days"),
+        ("Model specifications and test results", "regional-study.json", "Original regional study"),
         ("Latest area price history", "regional-daily-latest.csv", "Updated daily · eSett · EUR/MWh"),
         ("Historical research inputs", "regional-daily.csv", "Frozen test data · daily EUR/MWh"),
         ("Native settlement reference", "regional-native.csv.gz", "eSett · hourly and quarter-hourly intervals"),
@@ -115,7 +117,7 @@ def catalogue(m,w):
     src+=[(x['name'],x['data'],'CC BY 4.0',x['url']) for x in w['provenance']]+[('DWD ICON-EU via Open-Meteo','72-hour fixed-lead weather inputs for the NO2 price models','CC BY 4.0','https://open-meteo.com/en/docs/previous-runs-api')]
     refs=table(['Provider or product','Use in this release','Reuse basis'],[[href(a,url,'textlink',True),e(b),e(c)] for a,b,c,url in src],safe=True)
     official=[(x['name'],x['url']) for x in m['sources'] if x['id'] in ('capacity','svk','fingrid','entsoe')]
-    api=disclosure('Browse machine-readable snapshots',linkrow([('All five price forecasts', '/data/regional-forecasts.csv'), ('Regional verification register','/data/regional-scorecard.json'),('Release and freshness','/updates/'),('NVE latest week','/data/nve-current.json'),('Elhub latest complete day','/data/elhub-current.json'),('Market','/data/market.json'),('Weather','/data/weather.json'),('Price models','/data/price.json'),('Settlement references','/data/esett-reference.json'),('Power system','/data/system.json'),('Dataset manifest','/data/manifest.json'),('Forward model scorecard','/data/live-scorecard.json'),('Weather verification register','/data/weather-forward.json'),('Balancing market','/data/balancing.json'),('Standalone forecast replay','/downloads/price-research.zip'),('Flexible demand replay','/downloads/flex-research.zip')]))
+    api=disclosure('Browse machine-readable snapshots',linkrow([('All individual price forecasts', '/data/individual-price-forecasts.csv'), ('National model scorecard','/data/individual-price-scorecard.json'),('Release and freshness','/updates/'),('NVE latest week','/data/nve-current.json'),('Elhub latest complete day','/data/elhub-current.json'),('Market','/data/market.json'),('Weather','/data/weather.json'),('Price models','/data/price.json'),('Settlement references','/data/esett-reference.json'),('Power system','/data/system.json'),('Dataset manifest','/data/manifest.json'),('Forward model scorecard','/data/live-scorecard.json'),('Weather verification register','/data/weather-forward.json'),('Balancing market','/data/balancing.json'),('Standalone forecast replay','/downloads/price-research.zip'),('Flexible demand replay','/downloads/flex-research.zip')]))
     body=head('Data and downloads.','Download price forecasts for NO1 to NO5, power prices, reservoir levels and station weather.')+'<div class="actions">'+button('Download complete source release','/downloads/power-observatory-source.zip','solid')+button('Download Excel','/downloads/TeraLab.xlsx','outline')+button('Download Git bundle','/downloads/norway-power-observatory.bundle','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
     full('/data/','Open Norwegian power market data catalogue','Download reservoir archives, electricity prices, hydrology, weather, price-model outputs and documentation.','<div class="wrap content">'+body+'</div>','Data')
 

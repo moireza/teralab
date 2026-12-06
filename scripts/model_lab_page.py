@@ -7,6 +7,8 @@ import sys
 
 from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head, href, linkrow, read, snum, table
 from workspace import oslo_time
+from individual_forecasts import attach_individuals, point_table, single_history, times
+from research.regional.combination_rules import CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, summarize
 from research.regional.lab_records import OSLO, bounds, read_archive
@@ -23,7 +25,7 @@ def rate(v):
 
 def register(regional, protocol):
     records, rows = read_archive(DATA/"model-lab", DATA/"regional")
-    summary = summarize(rows, (*LAB_MODELS, *INCUMBENTS), MODELS)
+    summary = summarize(rows, (*LAB_MODELS, *INCUMBENTS), (*MODELS, *CORE))
     projected = {r["target"] for r in records}
     known = {r["target"] for r in regional["records"]}
     now = datetime.now(OSLO)
@@ -56,29 +58,6 @@ def register(regional, protocol):
                                      rec["paperShareNO1"][m],rec["sha256"],rec["parentSha256"]])
     return live
 
-def prices(record, labels):
-    body = [[z,num(record["incumbent"][z]),*[num(record["zones"][z][m]["p50"]) for m in LAB_MODELS]] for z in ZONES]
-    return table(["Price area",labels["ensemble"],*[labels[m] for m in LAB_MODELS]],body)
-
-def accuracy(summary, labels):
-    rows = []
-    for m in MODELS:
-        s=summary["overall"][m]
-        wins = "Reference" if m=="ensemble" else f'{rate(s["winRate"])} · {s["wins"]:,}/{s["areaDays"]:,}'
-        rows.append([labels[m],num(s["mae"]),wins])
-    return table(["Model","MAE · EUR/MWh","Closer than the four-model mean"],rows)
-
-def market_comparison(report,labels):
-    scores=report["againstPreviousDay"]
-    ref=scores["previousDayMarket"]
-    if not ref["areaDays"]:
-        return "<p>The comparison appears once the previous-day reference and the delivery prices are archived.</p>"
-    body=[]
-    for m in (*MODELS,"previousDayMarket"):
-        s=scores[m]
-        body.append([labels[m],num(s["mae"]),rate(s["winRate"]) if m!="previousDayMarket" else "Reference"])
-    return table(["Model or rule","MAE · EUR/MWh","Wins vs previous day"],body)
-
 def bands(report, labels):
     scores=report["overall"]
     if not report["days"]:
@@ -92,110 +71,154 @@ def paper(report, labels):
     if not report["days"]: return "<p>Prospective savings start with the first settled delivery.</p>"
     return table(["Dispatch rule","Gross saving · EUR","Net saving · EUR","Net · EUR/MWh","Days saving money"],
                  [[titles[m],num(s["grossEUR"]),num(s["netEUR"]),num(s["netPerMWh"]),rate(s["winRate"]) if m!="flat" else "Reference"]
-                  for m in (*MODELS,"fixedNO1","fixedNO2","flat") for s in [report["paper"][m]]])
+                  for m in (*INDIVIDUALS,"fixedNO1","fixedNO2","flat") for s in [report["paper"][m]]])
 
 def error_figure(labels):
-    grid=read("model-lab-months.json")
-    first="ensemble"
+    grid=read("individual-months.json")
+    first="lasso"
     alt="Monthly mean absolute error by delivery month and Norwegian price area for "
-    options=''.join(f'<option value="{m}">{e(labels[m])}</option>' for m in MODELS)
+    options=''.join(f'<option value="{m}">{e(labels[m])}</option>' for m in INDIVIDUALS)
     vals=grid["models"][first]["mae"]
     rows=[[month, str(days), *[num(value) for value in vals[i]]]
           for i,(month,days) in enumerate(zip(grid["months"],grid["daysPerMonth"],strict=True))]
     table_html=table(["Month","Days",*ZONES],rows)
-    fallback=linkrow([(labels[m],f"/assets/model-error-{m}.png") for m in MODELS])
-    return ('<p>Each column is the mean absolute error in one area and month. Lower is better. The four views share a scale.</p>'
+    fallback=linkrow([(labels[m],f"/assets/model-error-{m}.png") for m in INDIVIDUALS])
+    return ('<p>Each column is the mean absolute error in one area and month. Lower is better. All seven views share a scale.</p>'
             '<label class="select-label lab-picker" id="lab-figure-control" hidden>Model '
             '<select id="lab-figure-select" aria-label="Model">'+options+'</select></label>'
-            '<figure class="lab-figure"><img id="lab-figure-image" src="/assets/model-error-ensemble.png" '
+            '<figure class="lab-figure"><img id="lab-figure-image" src="/assets/model-error-lasso.png" '
             'width="1250" height="700" loading="lazy" decoding="async" alt="'+e(alt+labels[first])+'.">'
             '<figcaption>Height in EUR/MWh. December 2026 contains five delivery days.</figcaption></figure>'
-            '<p class="footlinks"><a id="lab-figure-download" class="textlink" download href="/assets/model-error-ensemble.png">Download figure</a>'
-            +href("Monthly data","/data/model-lab-months.json")+'</p><noscript>'+fallback+'</noscript>'
+            '<p class="footlinks"><a id="lab-figure-download" class="textlink" download href="/assets/model-error-lasso.png">Download figure</a>'
+            +href("Monthly data","/data/individual-months.json")+'</p><noscript>'+fallback+'</noscript>'
             +disclosure("View as a table",'<div id="lab-month-table">'+table_html+'</div>')
             +'<script type="application/json" id="lab-figure-data">'+embedded(grid)+'</script>'
             +'<script defer src="/assets/model-lab.js"></script>')
 
+
+def combinations_panel(study, forward):
+    scores=study["test"]["models"]
+    contrast=study["comparisons"]["fixedVsOriginal"]
+    policy=study["policy"]
+    def names(members):
+        return ", ".join(LABELS[m] for m in members)
+    rows=[["Original four-model mean",names(CORE),num(scores["ensemble"]["mae"])],
+          ["Selected fixed mean",names(policy["fixed"]),num(scores["fixed"]["mae"])],
+          ["Price-range rule","Selects a group using the latest NO2 price range",num(scores["byRange"]["mae"])]]
+    body=("<p>A mean gives each included forecast the same weight. High and low misses can offset. "
+          "The original four estimates fell on both sides of the outcome in 543 of 1,850 area-days.</p>"
+          +table(["Combination","Members or rule","Later MAE · EUR/MWh"],rows)
+          +"<p>The original mean scored "+num(study["all"]["models"]["ensemble"]["mae"])+" over the full period. "
+          "LASSO scored "+num(study["all"]["models"]["lasso"]["mae"])+". On the later dates LASSO scored "
+          +num(scores["lasso"]["mae"])+" and the original mean scored "+num(scores["ensemble"]["mae"])+".</p>"
+          +"<p>The five-model mean improved on the original by "+num(contrast["gain"])+" EUR/MWh in the later test. "
+          "Its paired 95% interval was "+num(contrast["interval95"][0])+" to "+num(contrast["interval95"][1])+".</p>")
+    single=study["comparisons"]["fixedVsSelectedSingle"]
+    body+="<p>XGBoost led the individual models in the selection period. The fixed five-model mean beat that early choice by "+num(single["gain"])+" EUR/MWh on later dates (95% interval "+num(single["interval95"][0])+" to "+num(single["interval95"][1])+").</p>"
+    selection=("<p>All 127 nonempty subsets were compared on 161 days ending 10 May 2026. "
+               "We skipped 21 days so the selection outcomes would have been available. "
+               "The weights and rules then stayed fixed for 188 days from 1 June to 5 December.</p>"
+               +table(["Number of models","Best group in selection","Later MAE · EUR/MWh"],
+                      [[g["size"],names(g["members"]),num(g["testMAE"])] for g in study["bySize"]])
+               +"<p>The range rule uses the highest minus the lowest of eight NO2 prices available before issue. "
+               "At or below "+num(policy["thresholdEURMWh"])+" EUR/MWh it averages "+e(names(policy["low"]))+
+               ". Above that level it averages "+e(names(policy["high"]))+". "
+               f'The high range occurred on {study["selection"]["highDays"]} of 161 selection days and {study["test"]["highDays"]} of 188 later days.</p>'
+               +"<p>The later period was already public and covers part of a seasonal cycle. "
+               "Intervals resample seven consecutive days with the five areas together. They apply to the named comparison.</p>"
+               +linkrow([("All 127 subsets","/data/combination-subsets.csv"),("All later predictions","/data/combination-test-decisions.csv"),
+                         ("Selection policy","/data/combination-policy-v1.json")]))
+    body+=disclosure("Selection dates, group sizes and regimes",selection)
+    if forward["records"]:
+        r=forward["records"][-1]
+        body+="<h3>Forward test</h3><p>Issued "+e(oslo_time(r["issuedAt"]))+" for delivery on "+e(day(r["target"]))+".</p>"
+        body+=table(["Combination · EUR/MWh",*ZONES],[[t,*[num(r["zones"][z][m]) for z in ZONES]]
+                  for m,t in (("fixed","Fixed five-model mean"),("byRange","Price-range rule"))])
+        if forward["settledDays"]:
+            body+=table(["Forward rule","Area-days","MAE · EUR/MWh","Wins vs original mean"],
+                        [[t,forward["models"][m]["areaDays"],num(forward["models"][m]["mae"]),forward["models"][m]["winsVsOriginal"]]
+                         for m,t in (("fixed","Fixed mean"),("byRange","Price-range rule"))])
+        else:
+            body+="<p>Awaiting the first verified combination outcome.</p>"
+        body+=linkrow([("Dated combination forecast",r["forecastPath"]),("All forward results","/data/combination-scorecard.json")])
+    if forward["missedAfterCutoff"]:
+        body+="<p>Missed issues · "+e(", ".join(forward["missedAfterCutoff"]))+"</p>"
+    return disclosure("Do model combinations help?",body,anchor="combinations")
+
 def model_lab_page(regional):
     protocol=json.loads((RESEARCH/"lab_protocol.json").read_text())
-    (DATA/"model-lab-protocol.json").write_bytes((RESEARCH/"lab_protocol.json").read_bytes())
-    (DATA/"model-lab-method.md").write_bytes((RESEARCH/"MODEL-LAB.md").read_bytes())
-    study=read("model-lab-study.json")
-    live=register(regional,protocol)
-    labels=protocol["modelLabels"]
-    records=live["records"]
-    parts=[head("Model portfolios.", "Compare three challengers with TeraLab’s four-model mean before the Norwegian day-ahead auction.")]
-    if records:
-        last=records[-1]
-        latest = prices(last,labels)
-        latest += linkrow([("Frozen challenger record",last["forecastPath"]),("Original four-model record",
-                             "/data/regional/"+last["target"]+".regional.forecast.json"),("Forward CSV","/data/model-lab-forward.csv")])
-        parts.append(card("Delivery on "+day(last["target"]),latest,
-                          "Daily mean in EUR/MWh · Challengers issued "+oslo_time(last["origin"])))
-    day_label = "delivery day" if live["issuedDays"] == 1 else "delivery days"
-    live_text = f'{live["issuedDays"]:,} {day_label} issued · {live["settledDays"]:,} settled · {len(live["missingAfterCutoff"])} missed after cutoff.'
-    if live["settledDays"]:
-        live_body = accuracy(live,labels)
-        zone_rows = [[z,*[num(live["zones"][z][m]["mae"]) for m in MODELS]] for z in ZONES]
-        live_body += disclosure("Live error by price area",table(["Area · EUR/MWh",*[labels[m] for m in MODELS]],zone_rows))
+    for source,dest in (("lab_protocol.json","model-lab-protocol.json"),("MODEL-LAB.md","model-lab-method.md"),
+                        ("COMBINATIONS.md","model-comparison-method.md")):
+        (DATA/dest).write_bytes((RESEARCH/source).read_bytes())
+    legacy=read("model-lab-study.json")
+    study=read("model-combinations.json")
+    lab=register(regional,protocol)
+    individual, forward=attach_individuals(regional,lab)
+    current=regional["records"][-1]
+    records=lab["records"]
+    parts=[head("Model portfolios.","Seven models estimate the daily wholesale price in each Norwegian price area."),
+           card("Delivery on "+day(current["target"]),point_table(current)
+                +disclosure("Issue times and source files",times(current)+linkrow([("Seven-model CSV","/data/individual-price-forecasts.csv"),
+                          ("Original model release",current["forecastPath"])]+([("Additional model release",current["additional"]["forecastPath"])] if current["additional"] else []))),
+                "Daily mean · EUR/MWh")]
+    if lab["settledDays"]:
+        order=sorted(INDIVIDUALS,key=lambda m:lab["overall"][m]["mae"])
+        body=table(["Individual model","MAE · EUR/MWh","Matched area-days","Closer than previous day"],
+                   [[LABELS[m],num(lab["overall"][m]["mae"]),lab["areaDays"],
+                     rate(lab["againstPreviousDay"][m]["winRate"]) if lab["againstPreviousDay"][m]["areaDays"] else "Pending"] for m in order])
+        body+=disclosure("Live mean absolute error by area",table(["Model",*ZONES],
+                [[LABELS[m],*[num(lab["zones"][z][m]["mae"]) for z in ZONES]] for m in order]))
     elif records:
-        first_check = day(date.fromisoformat(records[0]["target"]) + timedelta(days=1))
-        live_body = "<p>First settlement check from "+first_check+", once all five outcomes are available.</p>"
+        body="<p>First settlement check from "+day(date.fromisoformat(records[0]["target"])+timedelta(days=1))+", once all five outcomes are available.</p>"
     else:
-        live_body = "<p>Waiting for the first pre-auction release.</p>"
-    if live["leaders"]:
-        live_body += "<p>Lowest live mean absolute error · "+e(", ".join(labels[m] for m in live["leaders"]))+"</p>"
+        body="<p>Awaiting the first complete seven-model release.</p>"
+    if individual["leaders"]:
+        body+="<p>Lowest live mean absolute error · "+e(", ".join(LABELS[m] for m in individual["leaders"]))+"</p>"
     else:
-        live_body += "<p class='hint'>A live leader needs 30 matched delivery days.</p>"
-    if records:
-        archive=[]
-        for r in reversed(records[-12:]):
-            links=[("Issue",r["forecastPath"])]
-            if r["scorePath"]:links.append(("Settlement",r["scorePath"]))
-            if r["referencePath"]:links.append(("Prior-day reference",r["referencePath"]))
-            archive.append([day(r["target"]),oslo_time(r["origin"]),"Settled" if r["scorePath"] else "Pending",
-                            " · ".join(href(t,u) for t,u in links)])
-        live_body += disclosure("Dated evidence",table(["Delivery","Issued in Oslo","Outcome","Files"],archive,safe=True)
-                    +linkrow([("Full live scorecard","/data/model-lab-scorecard.json"),("Open workbook","/downloads/TeraLab.xlsx")]))
-    if live["missingAfterCutoff"]: live_body+="<p>Missed deliveries · "+e(", ".join(live["missingAfterCutoff"]))+"</p>"
-    parts.append(card("Live results",live_body,live_text))
-    parts.append(card("Historical comparison",accuracy(study,labels)
-        +'<p class="hint">The previous-day area price averaged '+num(study["overall"]["previousDayMarket"]["mae"])
-        +' EUR/MWh in error. This stronger reference is reconstructed after delivery.</p>',
-        f'{study["days"]} days · {study["areaDays"]:,} area-days · 1 Dec 2025 to 5 Dec 2026'))
-    details = table(["Area",*[labels[m] for m in MODELS]],[[z,*[num(study["zones"][z][m]["mae"]) for m in MODELS]] for z in ZONES])
-    details += '<p>Absolute-error wins use all matched area-days in the denominator. A positive gain means lower MAE than the four-model mean. Intervals resample seven consecutive days with all five areas together.</p>'
-    details += table(["Challenger","Wins / losses / ties","MAE gain · EUR/MWh","95% interval"],
-                     [[labels[m],f'{s["wins"]} / {s["losses"]} / {s["ties"]}',num(s["gain"]),
-                       " to ".join(num(v) for v in s["gainCI95"])] for m in LAB_MODELS for s in [study["overall"][m]]])
-    details += linkrow([("All models and weights","/data/model-lab-study.json"),("Every test forecast","/data/model-lab-backtest.csv.gz")])
-    parts.append(disclosure("Errors by area and model",details,anchor="area-errors"))
-    parts.append(disclosure("Compare with the previous day",
-        "<p>The comparison rule is fixed before the auction. The prior local price is reconstructed later from eSett. Live scores include only dates with both references.</p>"
-        +"<h3>Historical</h3>"+market_comparison(study,labels)+"<h3>Live</h3>"+market_comparison(live,labels)))
-    parts.append(disclosure("Explore the 3D error chart",error_figure(labels),anchor="error-chart"))
-    risk="<p>P10 to P90 is a nominal 80% interval. Coverage measures how often prices land inside it. Lower pinball loss rewards accurate, suitably narrow quantiles.</p>"
-    if records:
-        risk+="<h3>Latest price intervals · EUR/MWh</h3>"+table(["Area","Quantile forest","Anchored Chronos-Bolt"],
-              [[z,*[num(q["p10"])+" to "+num(q["p90"]) for m in ("quantile_forest","chronos_bolt") for q in [records[-1]["zones"][z][m]]]] for z in ZONES])
-    parts.append(disclosure("How reliable are the price intervals?",risk+"<h3>Historical</h3>"+bands(study,labels)+"<h3>Live</h3>"+bands(live,labels)))
-    money=("<p>A buyer can run the same flat 1 MWh daily workload at a facility in NO1 or NO2. Each policy picks the cheaper forecast before the auction. The default splits the work equally.</p>"
-           "<p>Net savings deduct EUR 1 per MWh diverted from the equal split. A full switch diverts 0.5 MWh and costs EUR 0.50. Grid charges, taxes and equipment costs are excluded.</p>")
-    if records:
-        money+="<h3>Latest paper allocations</h3>"+table(["Model","Share in NO1","Share in NO2"],
-               [[labels[m],rate(v),rate(1-v)] for m,v in records[-1]["paperShareNO1"].items()])
-    parts.append(disclosure("Paper portfolio · flexible procurement",
-        money+"<h3>Historical cost savings</h3>"+paper(study,labels)+"<h3>Live cost savings</h3>"+paper(live,labels)
-        +linkrow([("All historical decisions","/data/model-lab-procurement.csv.gz"),("Contract and quote checks","/tools/#trader")]),anchor="paper-portfolio"))
-    method=("<p>The Nordic MLP is an independent five-area neural network inspired by the Nord Pool benchmark. The quantile forest estimates three price quantiles. Anchored Chronos-Bolt uses Amazon’s frozen 9 million parameter weights and the same NO2 adjustment as the benchmark.</p>"
-            "<p>All competitors share the same input cutoffs. Local settlement history ends 21 days before delivery. The cleared NO2 anchor ends two days before delivery. Training ends on 10 Nov 2025. Historical revisions and the previously published test period limit the replay. Forward forecasts are frozen separately and keep their actual issue times.</p>")
-    parts.append(disclosure("Methods, open-source code and research",method+linkrow([
-        ("Nord Pool DNN paper","https://doi.org/10.1016/j.apenergy.2021.116983"),
-        ("Quantile forest code","https://github.com/zillow/quantile-forest"),
-        ("Chronos weights","https://huggingface.co/amazon/chronos-bolt-tiny")])+linkrow([
-        ("Research note","/data/model-lab-method.md"),("Frozen protocol","/data/model-lab-protocol.json"),
-        ("Open source","/downloads/power-observatory-source.zip"),("Open model catalogue","/research/open-models/")])))
-    updated = max([r["scoredAt"] or r["origin"] for r in records],default=None)
-    full(PATH,"Norwegian power model portfolios","Live five-area price calls, historical error, probability intervals and paper procurement portfolios.",
-         '<div class="wrap content">'+''.join(parts)+'</div>',modified=updated)
-    return live
+        body+="<p class='hint'>A live leader needs 30 matched delivery days.</p>"
+    links=[("Individual scorecard","/data/individual-price-scorecard.json"),("Open workbook","/downloads/TeraLab.xlsx")]
+    body+=disclosure("Dated evidence",table(["Delivery","Component releases","Outcome"],[
+        [day(r["target"]),href("Original four","/data/regional/"+r["target"]+".regional.forecast.json")+" · "+href("Additional three",r["forecastPath"]),
+         href("Settlement",r["scorePath"]) if r["scorePath"] else "Pending"] for r in reversed(records[-12:])],safe=True)+linkrow(links))
+    if individual["missedAfterCutoff"]:
+        body+="<p>Missed after cutoff · "+e(", ".join(individual["missedAfterCutoff"]))+"</p>"
+    release_label="release" if lab["issuedDays"]==1 else "releases"
+    parts.append(card("Live results",body,f'{lab["issuedDays"]} complete {release_label} · {lab["settledDays"]} settled'))
+    parts.append(card("Historical accuracy",single_history(study)
+                     +"<p class='hint'>Mean absolute price error in EUR/MWh. Lower is better. "
+                     "Carrying forward the previous local price gave "+num(study["all"]["models"]["previousDayMarket"]["mae"])
+                     +" across all dates and "+num(study["test"]["models"]["previousDayMarket"]["mae"])+" on the later dates. "
+                     "That reference is reconstructed from eSett after delivery.</p>",
+                     "Five areas · 1,850 area-days · 1 Dec 2025 to 5 Dec 2026"))
+    details=table(["Individual model",*ZONES],[[LABELS[m],*[num(study["test"]["models"][m]["zones"][z]) for z in ZONES]]
+                                               for m in INDIVIDUALS])
+    wins=study["test"]["models"]
+    details+=table(["Later test","Wins vs previous day","Ties","Area-days"],[[LABELS[m],wins[m]["wins"],wins[m]["ties"],wins[m]["areaDays"]] for m in INDIVIDUALS])
+    details+="<p>A win means a strictly smaller absolute error than the previous local price. Every matched area-day counts, including ties.</p>"
+    parts.append(disclosure("Later results by model and area",details+linkrow([("Every historical forecast","/data/model-lab-backtest.csv.gz")]),anchor="area-errors"))
+    parts.append(combinations_panel(study, forward))
+    parts.append(disclosure("Explore the 3D error chart",error_figure(LABELS),anchor="error-chart"))
+    risk="<p>P10 to P90 is a nominal 80% interval. Coverage counts how often prices fall inside it.</p>"
+    if current["additional"]:
+        risk+="<h3>Latest intervals · EUR/MWh</h3>"+table(["Area","Quantile forest","Anchored Chronos-Bolt"],
+              [[z,*[num(q["p10"])+" to "+num(q["p90"]) for m in ("quantile_forest","chronos_bolt")
+                      for q in [current["additional"]["zones"][z][m]]]] for z in ZONES])
+    parts.append(disclosure("How reliable are the price intervals?",risk+"<h3>Historical</h3>"+bands(legacy,LABELS)+"<h3>Live</h3>"+bands(lab,LABELS)))
+    money=("<p>A buyer can run a flat 1 MWh daily workload in NO1 or NO2. Each individual model chooses the cheaper area. "
+           "The default splits the work equally. Net savings deduct EUR 1 per MWh moved from that split. "
+           "Grid charges, taxes and equipment costs are excluded.</p>")
+    shares=individual["records"][-1]["paperShareNO1"]
+    money+=disclosure("Latest allocations for the 1 MWh workload",table(["Individual model","NO1 share","NO2 share"],
+                      [[LABELS[m],rate(v),rate(1-v)] for m,v in shares.items()]))
+    parts.append(disclosure("Paper portfolio · flexible procurement",money+"<h3>Historical cost savings</h3>"
+                 +paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS)+"<h3>Forward cost savings</h3>"+paper(lab,LABELS)
+                 +linkrow([("Every model decision","/data/individual-procurement.csv"),("Futures contract checks","/tools/#trader")]),anchor="paper-portfolio"))
+    parts.append(disclosure("Methods, data and source code",
+        "<p>The seven models use the same regional price history, cleared NO2 prices and calendar information. "
+        "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"
+        +linkrow([("Seven-model comparison","/data/model-comparison-method.md"),("Model implementations","/data/model-lab-method.md"),
+                   ("Complete study","/data/model-combinations.json"),("Open source","/downloads/power-observatory-source.zip")])))
+    stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
+    full(PATH,"Norwegian power model portfolios","Compare seven individual power price forecasts, daily live scores and dated tests of model combinations.",
+         '<div class="wrap content">'+''.join(parts)+'</div>',modified=max(stamps))
+    return lab

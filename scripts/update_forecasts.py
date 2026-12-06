@@ -80,12 +80,20 @@ def regional_jobs(python, local):
         results.append(run_task("Issue model portfolios " + delivery, [python, str(lab), "issue", delivery]))
     elif local.hour != 12:
         results.append({"step": "Issue model portfolios " + delivery, "status": "failed"})
+    blends = RESEARCH / "regional/combination_ledger.py"
+    blend_folder = DATA / "combinations"
+    if shadow.is_file() and local.hour != 12:
+        results.append(run_task("Check dated model combinations " + delivery, [python,str(blends),"issue",delivery]))
     for path in sorted(lab_folder.glob("????-??-??.lab.forecast.json")):
         day = path.name[:10]
         if (folder / (day + ".regional.score.json")).is_file() and not (lab_folder / (day + ".lab.score.json")).exists():
             results.append(run_task("Score model portfolios " + day, [python, str(lab), "score", day]))
         if (lab_folder / (day + ".lab.score.json")).is_file() and not (lab_folder / (day + ".lab.reference.json")).exists():
             results.append(run_task("Match previous-day area prices " + day, [python, str(lab), "reference", day]))
+    for path in sorted(blend_folder.glob("????-??-??.blend.forecast.json")):
+        day = path.name[:10]
+        if (folder/(day+".regional.score.json")).exists() and not (blend_folder/(day+".blend.score.json")).exists():
+            results.append(run_task("Score model combinations " + day,[python,str(blends),"score",day]))
     return results
 
 

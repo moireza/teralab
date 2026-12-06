@@ -1,4 +1,4 @@
-"""Draw the homepage instrument from the published issue and its four model outputs."""
+"""Draw the homepage from individual regional releases and the separate NO2 hourly study."""
 from datetime import datetime
 from math import ceil, floor, isfinite, log10
 from zoneinfo import ZoneInfo
@@ -89,20 +89,24 @@ def model_comparison(release):
 
 
 def instrument(release, country):
-    estimates = [x["forecast"] for x in country["zones"].values()]
-    minimum, maximum = min(estimates), max(estimates)
-    area_rows = []
-    for zone, area in ZONES.items():
-        value = country["zones"][zone]["forecast"]
-        marker = 100 * (value - minimum) / (maximum - minimum) if maximum != minimum else 50
-        area_rows.append(f'<tr><th scope="row">{href(zone, "/forecasts/" + zone.lower() + "/")} <span>{e(area.replace(" Norway", ""))}</span></th>'
-                         f'<td class="model-scale" aria-hidden="true"><i style="--point:{marker:.2f}%"></i></td><td>{snum(value, 2)}</td></tr>')
-    areas = ('<table class="model-dots area-dots"><caption class="sr-only">Regional ensemble forecasts, EUR per MWh</caption><tbody>' +
-             ''.join(area_rows) + '</tbody></table><div class="figure-key"><span>Daily mean · EUR/MWh</span>' +
-             href("All area forecasts", "/forecasts/") + '</div>')
-    tabs = [("areas", "Price areas", areas, country["target"], "Norwegian price forecasts",
-             snum(minimum, 1) + " to " + snum(maximum, 1), "Lowest to highest area estimate",
-             "Settlement verified" if country["scorePath"] else "Outcome pending", country["forecastPath"])]
+    points=country["individuals"]
+    minimum=min(min(v.values()) for v in points.values())
+    maximum=max(max(v.values()) for v in points.values())
+    spread=maximum-minimum
+    area_rows=[]
+    for zone,area in ZONES.items():
+        low,high = min(points[zone].values()),max(points[zone].values())
+        left=100*(low-minimum)/spread if spread else 50
+        right=100*(high-minimum)/spread if spread else 50
+        area_rows.append(f'<tr><th scope="row">{href(zone,"/forecasts/"+zone.lower()+"/")} <span>{e(area.replace(" Norway",""))}</span></th>'
+                         f'<td class="model-scale area-range" aria-hidden="true"><i style="--start:{left:.2f}%;--end:{right:.2f}%"></i></td>'
+                         f'<td>{snum(low,1)} to {snum(high,1)}</td></tr>')
+    areas=('<table class="model-dots area-dots"><caption class="sr-only">Lowest and highest individual estimates per area in EUR/MWh</caption><tbody>'
+           +''.join(area_rows)+'</tbody></table><div class="figure-key"><span>Model range by area</span>'
+           +href("See individual forecasts","/forecasts/")+'</div>')
+    tabs=[("areas","Price areas",areas,country["target"],"Norwegian price forecasts",
+           snum(minimum,1)+" to "+snum(maximum,1),"Lowest to highest individual estimate",
+           "Awaiting remaining models" if len(points["NO1"])<7 else ("Settlement verified" if country["scorePath"] else "Outcome pending"),"/data/individual-price-forecasts.csv")]
     if release:
         rows, replay = hourly_profile(release)
         source = release["forecastPath"]
@@ -111,7 +115,7 @@ def instrument(release, country):
                  "Auction verified" if release["actual"] is not None else "Outcome pending")
         if rows:
             tabs.append(("hours", "NO2 replay" if replay else "NO2 hourly", hourly_chart(rows,release["date"]), *fixed, profile_file))
-        tabs.append(("models","NO2 models",model_comparison(release), *fixed, source))
+        tabs.append(("models","Hourly models",model_comparison(release), *fixed, source))
     controls, panels = [], []
     for i, (key, label, content, target, heading, value, unit, state, source) in enumerate(tabs):
         active = i == 0

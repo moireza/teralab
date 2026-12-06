@@ -485,3 +485,13 @@ body dialog:not([open]) {display:none}
 .lab-picker {display:flex;align-items:center;gap:.6rem;margin:.8rem 0}
 .lab-picker[hidden] {display:none}
 .lab-picker select {padding:.3rem .55rem;max-width:100%;font:inherit}
+
+.model-dots .model-scale.area-range i {
+  left: var(--start);
+  width: max(2px, calc(var(--end) - var(--start)));
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: #9bd0b4;
+}
+.model-dots .area-range i::after { content: none; }

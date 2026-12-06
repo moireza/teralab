@@ -55,7 +55,7 @@ def live_page(x, regional):
     proof = card("Publication method", "<p>Forecast JSON is written once. A score is added separately after the auction and carries the forecast’s SHA-256. Site releases and the Git history preserve public versions. A hash verifies file integrity. The public release history establishes when it was visible.</p>"
                  "<p class=\"footnote rule\">The previous delivery day is an observable benchmark. An executable futures bid or ask for the same contract would require licensed pre-decision quotes and actual execution assumptions.</p>"
                  + linkrow([("Market rules","https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/"),("Paper futures desk","/tools/#trader"),("Complete historical tests","/models/")]))
-    body = head("NO2 electricity price forecast.", "Southwestern Norway. Compare the regional daily forecast and the separate hourly price study.")
+    body = head("NO2 electricity price forecast.", "Southwestern Norway. Compare seven regional daily models and a separate hourly price study.")
     body += region_section("NO2", regional) + major("Hourly price study")
     body += '<div class="start-grid">' + live_headline(x) + comparison + '</div>'
     f=x["latest"]

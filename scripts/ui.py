@@ -85,9 +85,9 @@ def page_schema(path, title, desc, modified):
     if path == "/forecasts/":
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
                   "name":"TeraLab Norwegian day-ahead price forecast register",
-                  "description":"Dated forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
+                  "description":"Seven individual forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
                   "creator":{"@id":author["@id"]}, "spatialCoverage":"Norway, NO1 through NO5",
-                  "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST + "/data/regional-forecasts.csv"}}
+                  "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST + "/data/individual-price-forecasts.csv"}}
         graph.append(record)
         page["mainEntity"] = {"@id":record["@id"]}
     return {"@context": "https://schema.org", "@graph": graph}

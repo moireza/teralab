@@ -1,0 +1,807 @@
+{
+  "all": {
+    "from": "2025-12-01",
+    "through": "2026-12-05",
+    "days": 370,
+    "highDays": 257,
+    "areaDays": 1850,
+    "models": {
+      "lasso": {
+        "mae": 22.88614,
+        "wins": 611,
+        "losses": 1239,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 21.77813,
+          "NO2": 20.82545,
+          "NO3": 27.29277,
+          "NO4": 22.51888,
+          "NO5": 22.01548
+        }
+      },
+      "xgboost": {
+        "mae": 23.61522,
+        "wins": 624,
+        "losses": 1226,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 21.65199,
+          "NO2": 18.48833,
+          "NO3": 30.66399,
+          "NO4": 24.10828,
+          "NO5": 23.16351
+        }
+      },
+      "lightgbm": {
+        "mae": 25.12124,
+        "wins": 581,
+        "losses": 1269,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 24.15433,
+          "NO2": 18.62894,
+          "NO3": 33.28344,
+          "NO4": 24.00764,
+          "NO5": 25.53182
+        }
+      },
+      "nbeatsx": {
+        "mae": 23.84475,
+        "wins": 601,
+        "losses": 1249,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 21.58398,
+          "NO2": 19.38059,
+          "NO3": 29.02671,
+          "NO4": 25.83503,
+          "NO5": 23.39745
+        }
+      },
+      "quantile_forest": {
+        "mae": 23.77236,
+        "wins": 633,
+        "losses": 1217,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 21.68664,
+          "NO2": 19.62737,
+          "NO3": 30.73557,
+          "NO4": 24.14393,
+          "NO5": 22.66827
+        }
+      },
+      "chronos_bolt": {
+        "mae": 25.54912,
+        "wins": 545,
+        "losses": 1305,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 24.01906,
+          "NO2": 23.85779,
+          "NO3": 29.13306,
+          "NO4": 26.65019,
+          "NO5": 24.0855
+        }
+      },
+      "epf_mlp": {
+        "mae": 34.05182,
+        "wins": 424,
+        "losses": 1426,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 35.12895,
+          "NO2": 22.91809,
+          "NO3": 45.67442,
+          "NO4": 29.05807,
+          "NO5": 37.47957
+        }
+      },
+      "ensemble": {
+        "mae": 22.54146,
+        "wins": 646,
+        "losses": 1204,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 21.13624,
+          "NO2": 18.29174,
+          "NO3": 27.66163,
+          "NO4": 23.10101,
+          "NO5": 22.51667
+        }
+      },
+      "previousDayMarket": {
+        "mae": 15.07605,
+        "wins": 0,
+        "losses": 0,
+        "ties": 1850,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 15.65829,
+          "NO2": 16.63565,
+          "NO3": 16.42716,
+          "NO4": 14.27913,
+          "NO5": 12.38
+        }
+      },
+      "availableBaseline": {
+        "mae": 24.88197,
+        "wins": 567,
+        "losses": 1283,
+        "ties": 0,
+        "areaDays": 1850,
+        "zones": {
+          "NO1": 23.25134,
+          "NO2": 23.23709,
+          "NO3": 29.22412,
+          "NO4": 25.53213,
+          "NO5": 23.16516
+        }
+      }
+    }
+  },
+  "selection": {
+    "from": "2025-12-01",
+    "through": "2026-05-10",
+    "days": 161,
+    "highDays": 80,
+    "areaDays": 805,
+    "models": {
+      "lasso": {
+        "mae": 21.46112,
+        "wins": 269,
+        "losses": 536,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 16.63197,
+          "NO2": 16.53265,
+          "NO3": 27.10571,
+          "NO4": 30.69581,
+          "NO5": 16.33948
+        }
+      },
+      "xgboost": {
+        "mae": 20.04206,
+        "wins": 301,
+        "losses": 504,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 14.44062,
+          "NO2": 14.21522,
+          "NO3": 26.55786,
+          "NO4": 32.24975,
+          "NO5": 12.74687
+        }
+      },
+      "lightgbm": {
+        "mae": 20.74039,
+        "wins": 286,
+        "losses": 519,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 15.31848,
+          "NO2": 14.466,
+          "NO3": 28.82106,
+          "NO4": 31.10854,
+          "NO5": 13.98784
+        }
+      },
+      "nbeatsx": {
+        "mae": 22.39697,
+        "wins": 267,
+        "losses": 538,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 16.14807,
+          "NO2": 15.52573,
+          "NO3": 29.0601,
+          "NO4": 36.64054,
+          "NO5": 14.6104
+        }
+      },
+      "quantile_forest": {
+        "mae": 21.0262,
+        "wins": 281,
+        "losses": 524,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 15.77309,
+          "NO2": 14.62877,
+          "NO3": 28.78697,
+          "NO4": 32.20456,
+          "NO5": 13.73762
+        }
+      },
+      "chronos_bolt": {
+        "mae": 24.30106,
+        "wins": 234,
+        "losses": 571,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 19.44324,
+          "NO2": 17.80277,
+          "NO3": 29.80885,
+          "NO4": 37.39583,
+          "NO5": 17.05459
+        }
+      },
+      "epf_mlp": {
+        "mae": 23.86726,
+        "wins": 234,
+        "losses": 571,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 18.99931,
+          "NO2": 14.61279,
+          "NO3": 33.40295,
+          "NO4": 32.54013,
+          "NO5": 19.78114
+        }
+      },
+      "ensemble": {
+        "mae": 20.00648,
+        "wins": 298,
+        "losses": 507,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 14.54583,
+          "NO2": 14.26684,
+          "NO3": 26.05686,
+          "NO4": 32.02651,
+          "NO5": 13.13634
+        }
+      },
+      "previousDayMarket": {
+        "mae": 13.17081,
+        "wins": 0,
+        "losses": 0,
+        "ties": 805,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 12.93762,
+          "NO2": 12.32222,
+          "NO3": 15.01311,
+          "NO4": 16.87722,
+          "NO5": 8.7039
+        }
+      },
+      "availableBaseline": {
+        "mae": 22.17005,
+        "wins": 266,
+        "losses": 539,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 17.05676,
+          "NO2": 16.13952,
+          "NO3": 29.44829,
+          "NO4": 34.04594,
+          "NO5": 14.15973
+        }
+      },
+      "fixed": {
+        "mae": 19.88182,
+        "wins": 308,
+        "losses": 497,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 14.38796,
+          "NO2": 14.13886,
+          "NO3": 26.24938,
+          "NO4": 31.7699,
+          "NO5": 12.86299
+        }
+      },
+      "byRange": {
+        "mae": 19.62534,
+        "wins": 294,
+        "losses": 511,
+        "ties": 0,
+        "areaDays": 805,
+        "zones": {
+          "NO1": 14.23999,
+          "NO2": 14.43984,
+          "NO3": 25.51147,
+          "NO4": 31.21906,
+          "NO5": 12.71631
+        }
+      }
+    }
+  },
+  "test": {
+    "from": "2026-06-01",
+    "through": "2026-12-05",
+    "days": 188,
+    "highDays": 169,
+    "areaDays": 940,
+    "models": {
+      "lasso": {
+        "mae": 24.66409,
+        "wins": 310,
+        "losses": 630,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 26.80031,
+          "NO2": 25.55515,
+          "NO3": 28.12131,
+          "NO4": 15.78786,
+          "NO5": 27.0558
+        }
+      },
+      "xgboost": {
+        "mae": 27.47874,
+        "wins": 275,
+        "losses": 665,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 28.96523,
+          "NO2": 23.13207,
+          "NO3": 35.27538,
+          "NO4": 17.40926,
+          "NO5": 32.61176
+        }
+      },
+      "lightgbm": {
+        "mae": 29.80501,
+        "wins": 252,
+        "losses": 688,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 33.05668,
+          "NO2": 23.14848,
+          "NO3": 38.71206,
+          "NO4": 18.15707,
+          "NO5": 35.95073
+        }
+      },
+      "nbeatsx": {
+        "mae": 25.29039,
+        "wins": 308,
+        "losses": 632,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 26.55523,
+          "NO2": 23.07594,
+          "NO3": 28.38038,
+          "NO4": 17.01435,
+          "NO5": 31.42606
+        }
+      },
+      "quantile_forest": {
+        "mae": 26.65581,
+        "wins": 308,
+        "losses": 632,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 27.80522,
+          "NO2": 24.98452,
+          "NO3": 32.33316,
+          "NO4": 16.91527,
+          "NO5": 31.24085
+        }
+      },
+      "chronos_bolt": {
+        "mae": 27.37837,
+        "wins": 275,
+        "losses": 665,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 29.07378,
+          "NO2": 30.30285,
+          "NO3": 28.87814,
+          "NO4": 18.15608,
+          "NO5": 30.48099
+        }
+      },
+      "epf_mlp": {
+        "mae": 42.44927,
+        "wins": 170,
+        "losses": 770,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 49.2803,
+          "NO2": 31.25121,
+          "NO3": 52.20511,
+          "NO4": 25.18137,
+          "NO5": 54.32838
+        }
+      },
+      "ensemble": {
+        "mae": 25.30285,
+        "wins": 308,
+        "losses": 632,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 27.59621,
+          "NO2": 22.56127,
+          "NO3": 29.61532,
+          "NO4": 15.70097,
+          "NO5": 31.0405
+        }
+      },
+      "previousDayMarket": {
+        "mae": 17.04583,
+        "wins": 0,
+        "losses": 0,
+        "ties": 940,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 18.38763,
+          "NO2": 21.00069,
+          "NO3": 17.8881,
+          "NO4": 12.12153,
+          "NO5": 15.83121
+        }
+      },
+      "availableBaseline": {
+        "mae": 27.93636,
+        "wins": 265,
+        "losses": 675,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 29.6609,
+          "NO2": 30.59265,
+          "NO3": 29.29953,
+          "NO4": 18.69717,
+          "NO5": 31.43156
+        }
+      },
+      "fixed": {
+        "mae": 25.20406,
+        "wins": 297,
+        "losses": 643,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 27.25315,
+          "NO2": 22.89351,
+          "NO3": 30.03424,
+          "NO4": 15.11364,
+          "NO5": 30.72579
+        }
+      },
+      "byRange": {
+        "mae": 27.9852,
+        "wins": 274,
+        "losses": 666,
+        "ties": 0,
+        "areaDays": 940,
+        "zones": {
+          "NO1": 30.02327,
+          "NO2": 22.83345,
+          "NO3": 36.15691,
+          "NO4": 17.60194,
+          "NO5": 33.31045
+        }
+      }
+    }
+  },
+  "whyAverage": {
+    "straddledAreaDays": 543,
+    "areaDays": 1850,
+    "meanComponentMAE": 23.86684
+  },
+  "paper": {
+    "lasso": {
+      "days": 370,
+      "wins": 231,
+      "losses": 139,
+      "ties": 0,
+      "winRate": 0.624324,
+      "grossEUR": 949.403,
+      "netEUR": 764.403,
+      "netPerMWh": 2.06595,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "xgboost": {
+      "days": 370,
+      "wins": 233,
+      "losses": 137,
+      "ties": 0,
+      "winRate": 0.62973,
+      "grossEUR": 1043.752,
+      "netEUR": 858.752,
+      "netPerMWh": 2.32095,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "lightgbm": {
+      "days": 370,
+      "wins": 237,
+      "losses": 133,
+      "ties": 0,
+      "winRate": 0.640541,
+      "grossEUR": 1091.1268,
+      "netEUR": 906.1268,
+      "netPerMWh": 2.44899,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "nbeatsx": {
+      "days": 370,
+      "wins": 238,
+      "losses": 132,
+      "ties": 0,
+      "winRate": 0.643243,
+      "grossEUR": 1057.861,
+      "netEUR": 872.861,
+      "netPerMWh": 2.35908,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "quantile_forest": {
+      "days": 370,
+      "wins": 247,
+      "losses": 123,
+      "ties": 0,
+      "winRate": 0.667568,
+      "grossEUR": 1156.2941,
+      "netEUR": 971.2941,
+      "netPerMWh": 2.62512,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "chronos_bolt": {
+      "days": 370,
+      "wins": 214,
+      "losses": 156,
+      "ties": 0,
+      "winRate": 0.578378,
+      "grossEUR": 808.1447,
+      "netEUR": 623.1447,
+      "netPerMWh": 1.68417,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "epf_mlp": {
+      "days": 370,
+      "wins": 238,
+      "losses": 132,
+      "ties": 0,
+      "winRate": 0.643243,
+      "grossEUR": 1070.6154,
+      "netEUR": 885.6154,
+      "netPerMWh": 2.39356,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "fixedNO1": {
+      "days": 370,
+      "wins": 205,
+      "losses": 165,
+      "ties": 0,
+      "winRate": 0.554054,
+      "grossEUR": 706.6746,
+      "netEUR": 521.6746,
+      "netPerMWh": 1.40993,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "fixedNO2": {
+      "days": 370,
+      "wins": 97,
+      "losses": 273,
+      "ties": 0,
+      "winRate": 0.262162,
+      "grossEUR": -706.6746,
+      "netEUR": -891.6746,
+      "netPerMWh": -2.40993,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "flat": {
+      "days": 370,
+      "wins": 0,
+      "losses": 0,
+      "ties": 370,
+      "winRate": 0.0,
+      "grossEUR": 0.0,
+      "netEUR": 0.0,
+      "netPerMWh": 0.0,
+      "movedMWh": 0.0,
+      "flatBillEUR": 42674.7132
+    }
+  },
+  "policy": {
+    "version": "norway-seven-v1",
+    "selectionStart": "2025-12-01",
+    "selectionEnd": "2026-05-10",
+    "firstTest": "2026-06-01",
+    "embargoDays": 21,
+    "selection": "Minimum pooled MAE over five equally weighted areas",
+    "weights": "Equal within each selected subset",
+    "fixed": [
+      "lasso",
+      "lightgbm",
+      "nbeatsx",
+      "quantile_forest",
+      "xgboost"
+    ],
+    "low": [
+      "lasso",
+      "quantile_forest",
+      "xgboost"
+    ],
+    "high": [
+      "lightgbm",
+      "xgboost"
+    ],
+    "signal": "The range of eight daily NO2 auction prices from D-9 through D-2. High is strictly above the selection-period median.",
+    "thresholdEURMWh": 37.59896,
+    "candidates": 127
+  },
+  "comparisons": {
+    "originalVsLassoFull": {
+      "model": "ensemble",
+      "reference": "lasso",
+      "gain": 0.34468,
+      "interval95": [
+        -0.41015,
+        1.23256
+      ]
+    },
+    "originalVsLassoTest": {
+      "model": "ensemble",
+      "reference": "lasso",
+      "gain": -0.63877,
+      "interval95": [
+        -1.48973,
+        0.39924
+      ]
+    },
+    "fixedVsOriginal": {
+      "model": "fixed",
+      "reference": "ensemble",
+      "gain": 0.09879,
+      "interval95": [
+        -0.24929,
+        0.4008
+      ]
+    },
+    "fixedVsLasso": {
+      "model": "fixed",
+      "reference": "lasso",
+      "gain": -0.53998,
+      "interval95": [
+        -1.4335,
+        0.53734
+      ]
+    },
+    "byRangeVsOriginal": {
+      "model": "byRange",
+      "reference": "ensemble",
+      "gain": -2.68235,
+      "interval95": [
+        -3.46765,
+        -1.82996
+      ]
+    },
+    "fixedVsSelectedSingle": {
+      "model": "fixed",
+      "reference": "xgboost",
+      "gain": 2.27468,
+      "interval95": [
+        1.57859,
+        2.92407
+      ]
+    }
+  },
+  "models": {
+    "lasso": "LASSO",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "nbeatsx": "NBEATSx",
+    "quantile_forest": "Quantile forest",
+    "chronos_bolt": "Anchored Chronos-Bolt",
+    "epf_mlp": "Nordic MLP"
+  },
+  "policySha256": "da40c8781955af33fbb1344a8da7c429324c93c7db53fd402a94fc65e9659356",
+  "regimeInputSha256": "d77540f8c274144298929f8fa3fb1073c90bdc6e062608bed05e0c78fd41ce2e",
+  "forecastDataSha256": "d6aadb13c9b1ce0df2c2288dfc7ce908958f280c54eae73e625e1c31ed405051",
+  "bySize": [
+    {
+      "size": 1,
+      "members": [
+        "xgboost"
+      ],
+      "selectionMAE": 20.04206,
+      "testMAE": 27.47874
+    },
+    {
+      "size": 2,
+      "members": [
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 20.15354,
+      "testMAE": 26.3608
+    },
+    {
+      "size": 3,
+      "members": [
+        "lasso",
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 19.94221,
+      "testMAE": 25.43928
+    },
+    {
+      "size": 4,
+      "members": [
+        "lasso",
+        "lightgbm",
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 19.91588,
+      "testMAE": 26.21586
+    },
+    {
+      "size": 5,
+      "members": [
+        "lasso",
+        "lightgbm",
+        "nbeatsx",
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 19.88182,
+      "testMAE": 25.20406
+    },
+    {
+      "size": 6,
+      "members": [
+        "epf_mlp",
+        "lasso",
+        "lightgbm",
+        "nbeatsx",
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 20.00111,
+      "testMAE": 27.13894
+    },
+    {
+      "size": 7,
+      "members": [
+        "chronos_bolt",
+        "epf_mlp",
+        "lasso",
+        "lightgbm",
+        "nbeatsx",
+        "quantile_forest",
+        "xgboost"
+      ],
+      "selectionMAE": 20.14275,
+      "testMAE": 26.50724
+    }
+  ]
+}

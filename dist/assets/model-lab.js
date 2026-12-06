@@ -1,4 +1,10 @@
 (() => {
+  function openLinkedSection() {
+    const section = document.getElementById(location.hash.slice(1));
+    if (section instanceof HTMLDetailsElement) section.open = true;
+  }
+  openLinkedSection();
+  window.addEventListener("hashchange", openLinkedSection);
   const picker = document.getElementById("lab-figure-select");
   if (!picker) return;
   const grid = JSON.parse(document.getElementById("lab-figure-data").textContent);

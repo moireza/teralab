@@ -3,6 +3,7 @@ from ui import ZONES, chart, day, disclosure, e, full, href, read, snum, zone_ma
 from forecast_figure import instrument
 from workspace import glyph
 from current import reservoir_now
+from individual_forecasts import LABELS
 
 
 def mini_trace(values, tone):
@@ -25,7 +26,7 @@ def metric(label, icon, value, unit, period, url, values, tone):
 def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norway’s<br>power<br><span>outlook.</span></h1>'
-            '<p class="hero-deck">Day-ahead price forecasts for all five Norwegian bidding zones. Explore the weather, water and power data behind the markets.</p>'
+            '<p class="hero-deck">Seven models forecast day-ahead prices for Norway’s five price areas. Explore their forecasts, the weather and the water behind them.</p>'
             '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Open forecast tracker">'
             '<span class="flight-label"><span>Open forecast tracker</span><span aria-hidden="true">Get the latest call</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
@@ -73,17 +74,18 @@ def market_desks():
 
 
 def live_band(regional):
-    lead = regional["leader"]
-    if lead:
-        names = {"ensemble":"Equal-weight ensemble", "lasso":"LASSO", "lightgbm":"LightGBM", "xgboost":"XGBoost", "nbeatsx":"NBEATSx"}
-        value = (f'<strong>{e(names[lead["model"]])} · lowest live error</strong><span>{snum(lead["mae"],2)} EUR/MWh '
-                 f'across five areas over {lead["days"]} verified delivery days.</span>')
+    tracker=regional["individualTracker"]
+    if tracker["leaders"]:
+        labels=", ".join(LABELS[m] for m in tracker["leaders"])
+        first=tracker["leaders"][0]
+        value=(f'<strong>{e(labels)} · lowest live error</strong><span>{snum(tracker["accuracy"][first]["mae"],2)} EUR/MWh '
+               f'over {tracker["settledDays"]} matched delivery days.</span>')
     else:
-        total = regional["issuedDeliveries"]
-        value = (f'<strong>Five areas · {total} published delivery {"day" if total == 1 else "days"}</strong>'
-                 f'<span>{regional["settledDeliveries"]} delivery days verified against settlement.</span>')
+        release_label="release" if tracker["completeDays"]==1 else "releases"
+        value=(f'<strong>Seven models · five price areas</strong><span>{tracker["completeDays"]} complete {release_label} · '
+               f'{tracker["settledDays"]} verified delivery days.</span>')
     return ('<aside class="record-strip" aria-label="Forward record">'+glyph("forecast")+'<div>'+value+'</div>'
-            + '<div class="record-links">' + href('Live scorecard','/forecasts/','section-link')
+            + '<div class="record-links">' + href('Live scorecard','/forecasts/model-portfolios/','section-link')
             + href('Forecast results','/research/','section-link') + '</div></aside>')
 
 

@@ -1,5 +1,7 @@
 # Norwegian area price forecasts
 
+This is the original four-component research release. The national forecast tracker now shows [all seven models](https://teralab.no/forecasts/) and [the later combination test](https://teralab.no/forecasts/model-portfolios/#combinations).
+
 TeraLab by Mohammad Allahdadi publishes a separate daily wholesale forecast for each of Norway's five bidding areas. Each number predicts the time-weighted mean day-ahead price for one local delivery day, in EUR/MWh before taxes, network tariffs and retail charges.
 
 ## Forecast for 8 December 2026

@@ -9,6 +9,7 @@ from statistics import mean
 
 from ui import DATA, ZONES, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 from workspace import oslo_time
+from individual_forecasts import LABELS as INDIVIDUAL_LABELS, MODELS, point_table, single_history, times
 
 
 FOLDER = DATA / "regional"
@@ -100,80 +101,71 @@ def regional_register():
     return register
 
 
-def region_values(release):
-    return table(["Price area", "Forecast", "Benchmark", "Settled"], [
-        [href(code + " · " + area, "/forecasts/" + code.lower() + "/"), price(z["forecast"]),
-         price(z["benchmark"]), price(z["actual"])] for code, area in ZONES.items()
-        for z in [release["zones"][code]]], safe=True)
-
-
 def historical_accuracy():
-    study = read("regional-study.json")
-    rows = []
-    for code in ZONES:
-        model = study["zones"][code]["metrics"]
-        rows.append([code, price(model["ensemble"]["mae"]), price(model["availableBaseline"]["mae"]),
-                     price(model["previousDayMarket"]["mae"])])
+    study = read("model-combinations.json")
     return disclosure("Historical accuracy across five areas",
-                      "<p>Mean absolute error in EUR/MWh. Lower is better. The same " +
-                      str(study["period"]["days"]) + " test days are used for each area.</p>" +
-                      table(["Area", "Ensemble", "Input-matched benchmark", "Previous-day price"], rows) +
-                      "<p>The ensemble improved on its input-matched benchmark in this test. The previous-day area price had lower error in all five areas.</p>" +
-                      linkrow([("Every forecast and outcome", "/data/regional-backtest.csv"), ("Full test results", "/data/regional-study.json"), ("Reproduce the models", "/downloads/regional-study.zip")]))
+        "<p>Average absolute error in EUR/MWh. Smaller errors are better. The later dates were reserved when choosing combinations.</p>"
+        + single_history(study) + linkrow([("Combination study","/forecasts/model-portfolios/#combinations"),
+                                          ("All model predictions","/data/model-lab-backtest.csv.gz")]))
 
 
 def national_pages(register):
     records = register["records"]
     latest = records[-1]
+    tracker=register["individualTracker"]
     for r in records:
-        info = "Issued " + oslo_time(r["issuedAt"]) + " for the full local delivery day. All prices are in EUR/MWh."
-        sources = [("Original forecast", r["forecastPath"])]
+        sources = [("Original model issue",r["forecastPath"])]
+        if r["additional"]:
+            sources.append(("Additional model issue",r["additional"]["forecastPath"]))
         if r["scorePath"]:
-            sources.append(("Verified settlement", r["scorePath"]))
-        title = "Norwegian electricity price forecasts for " + day(r["target"])
-        body = (head(title, info) + region_values(r) + disclosure("Original records and integrity check",
-                linkrow(sources) + '<p class="hash">SHA-256 · ' + e(r["sha256"]) + '</p>') +
-                href("All Norwegian price forecasts", "/forecasts/"))
-        full(record_url(r["target"]), title, info, '<div class="wrap content">' + body + '</div>', modified=r["scoredAt"] or r["issuedAt"])
-    archive = table(["Delivery", "Published in Oslo", "Outcome"], [
-        [href(day(r["target"]), record_url(r["target"])), e(oslo_time(r["issuedAt"])),
-         "Verified" if r["scorePath"] else "Awaiting settlement"] for r in reversed(records)], safe=True)
-    if register["missingDeliveries"]:
-        archive += "<p>Missing forecast deliveries · " + e(", ".join(register["missingDeliveries"])) + "</p>"
-    body = (head("Norway’s price forecasts.", "Day-ahead electricity price estimates for all five Norwegian bidding zones.") +
-            card("Delivery on " + day(latest["target"]), region_values(latest),
-                 "Local daily mean · EUR/MWh · Issued " + oslo_time(latest["issuedAt"])) +
-            '<p class="hint space">EUR/MWh. Results use each area’s first complete eSett reference after delivery. The benchmark uses the same data available to the model.</p>' +
-            linkrow([("Compare model portfolios","/forecasts/model-portfolios/"),("Dated forecast", record_url(latest["target"])), ("Download CSV","/data/regional-forecasts.csv")]) +
-            disclosure("Forecast history", archive) + historical_accuracy() +
-            disclosure("Model evidence and sources", '<p>Four price and calendar models use lagged area prices from eSett and the latest eligible NO2 auction. The regional forecasts use a 21-day lag for eSett inputs.</p><p>' + str(register["issuedDeliveries"]) + ' issued delivery days · ' +
-                       str(register["settledDeliveries"]) + ' verified. The NO2 hourly study has a separate publication history.</p>' +
-                       linkrow([("Regional scorecard", "/data/regional-scorecard.json"), ("NO2 hourly models", "/forecasts/no2/"),
-                                ("Area price history", "/data/regional-daily-latest.csv"), ("Source dates", "/updates/")])))
-    full("/forecasts/", "Norwegian electricity price forecasts for NO1 to NO5",
-         "Track dated day-ahead power price forecasts for all five Norwegian bidding zones with model values, benchmark prices and later settlements.",
-         '<div class="wrap content">' + body + '</div>', modified=latest["scoredAt"] or latest["issuedAt"])
+            sources.append(("Settlement",r["scorePath"]))
+        title="Norwegian electricity price forecasts for "+day(r["target"])
+        info="Individual estimates of the local daily mean in EUR/MWh."
+        hashes='<p class="hash">Original SHA-256 · '+e(r["sha256"])+'</p>'
+        if r["additional"]:
+            hashes+='<p class="hash">Additional SHA-256 · '+e(r["additional"]["sha256"])+'</p>'
+        actuals=table(["Verified price",*ZONES],[["EUR/MWh",*[price(r["zones"][z]["actual"]) for z in ZONES]]]) if r["scorePath"] else "<p>Awaiting the first complete settlement.</p>"
+        body=(head(title,info)+point_table(r)+actuals+disclosure("Issue times and original records",times(r)+linkrow(sources)+hashes)
+              +href("All Norwegian price forecasts","/forecasts/"))
+        updated=max([r["scoredAt"] or r["issuedAt"]]+([r["additional"]["scoredAt"] or r["additional"]["origin"]] if r["additional"] else []))
+        full(record_url(r["target"]),title,info,'<div class="wrap content">'+body+'</div>',modified=updated)
+    archive=table(["Delivery","Models issued","Settlement"],[
+        [href(day(r["target"]),record_url(r["target"])),str(len(r["individuals"]["NO1"])),
+         "Verified" if r["scorePath"] else "Pending"] for r in reversed(records)],safe=True)
+    if tracker["missedAfterCutoff"]:
+        archive+="<p>Incomplete seven-model releases · "+e(", ".join(tracker["missedAfterCutoff"]))+"</p>"
+    area_links=linkrow([(z+" · "+area,"/forecasts/"+z.lower()+"/") for z,area in ZONES.items()])
+    body=(head("Norway’s price forecasts.","Seven models estimate the daily wholesale price. Choose a price area to see where their forecasts agree.")
+          +card("Delivery on "+day(latest["target"]),point_table(latest)+area_links,"Local daily mean · EUR/MWh")
+          +linkrow([("Compare model accuracy","/forecasts/model-portfolios/"),("Dated forecasts",record_url(latest["target"])),
+                    ("Download seven-model CSV","/data/individual-price-forecasts.csv")])
+          +disclosure("When were the forecasts issued?",times(latest)+"<p>Each group uses the same archived inputs. Prices are scored after delivery.</p>")
+          +disclosure("Forecast history",archive)+historical_accuracy()
+          +disclosure("Methods and data",linkrow([("Individual live scorecard","/data/individual-price-scorecard.json"),
+                             ("Model combinations","/forecasts/model-portfolios/#combinations"),("Data sources","/updates/")])))
+    full("/forecasts/","Norwegian electricity price forecasts for NO1 to NO5",
+         "Compare seven open day-ahead power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
+         '<div class="wrap content">'+body+'</div>',modified=updated)
 
 
-def region_section(code, register):
-    r = register["records"][-1]
-    z = r["zones"][code]
-    result = z["actual"]
-    detail = [("Published in Oslo", oslo_time(r["issuedAt"])), ("Available benchmark", price(z["benchmark"]) + " EUR/MWh"),
-              ("Verified settlement", "Pending" if result is None else price(result) + " EUR/MWh")]
-    values = table(["Model", "EUR/MWh"], [(LABELS.get(name, name), price(value)) for name, value in z["models"].items() if name != "ensemble"])
-    body = (card(code + " · " + day(r["target"]), '<p class="forecast-big">' + price(z["forecast"]) + ' <small>EUR/MWh</small></p>' +
-                 pairs(detail) + href("Dated national record", record_url(r["target"])), "Regional ensemble · Local daily mean") +
-            disclosure("Individual model forecasts", values))
-    metrics = register["metrics"][code]
-    if metrics[0]["days"]:
-        rows = [[LABELS.get(m["model"], m["model"].capitalize()), str(m["days"]), price(m["mae"]),
-                 str(m["wins"]), str(m["losses"]), str(m["ties"])] for m in metrics]
-        body += card("Live results", table(["Model", "Days", "MAE, EUR/MWh", "Wins", "Losses", "Ties"], rows),
-                     "Matched days in the last 90 calendar days. A win is a lower absolute error than the archived benchmark.")
+def region_section(code,register):
+    r=register["records"][-1]
+    actual=r["zones"][code]["actual"]
+    points=r["individuals"][code]
+    rows=[[INDIVIDUAL_LABELS[m],price(points[m]) if m in points else "Awaiting issue"] for m in MODELS]
+    result="Awaiting settlement" if actual is None else "Settled at "+price(actual)+" EUR/MWh"
+    body=card(code+" · "+day(r["target"]),table(["Individual model","EUR/MWh"],rows),
+              "Daily mean · "+result)
+    body+=disclosure("Issue times and evidence",times(r)+linkrow([("Dated area forecasts",record_url(r["target"])),
+                   ("Download individual estimates","/data/individual-price-forecasts.csv")]))
+    tracker=register["individualTracker"]
+    if tracker["settledDays"]:
+        body+=card("Live accuracy",table(["Model","Mean absolute error · EUR/MWh"],
+                   [[INDIVIDUAL_LABELS[m],price(tracker["byArea"][code][m])] for m in MODELS]),
+                   str(tracker["settledDays"])+" matched delivery days")
     else:
-        body += '<p class="hint space">Live accuracy will appear after the first matched settlement.</p>'
-    return body + href("All five price areas", "/forecasts/")
+        body+="<p class='hint space'>Live errors appear after the first settled delivery.</p>"
+    return body+linkrow([("All price areas","/forecasts/"),("Model comparisons","/forecasts/model-portfolios/")])
 
 
 def regional_area_pages(register):

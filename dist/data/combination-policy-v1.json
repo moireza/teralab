@@ -1,0 +1,28 @@
+{
+  "version": "norway-seven-v1",
+  "selectionStart": "2025-12-01",
+  "selectionEnd": "2026-05-10",
+  "firstTest": "2026-06-01",
+  "embargoDays": 21,
+  "selection": "Minimum pooled MAE over five equally weighted areas",
+  "weights": "Equal within each selected subset",
+  "fixed": [
+    "lasso",
+    "lightgbm",
+    "nbeatsx",
+    "quantile_forest",
+    "xgboost"
+  ],
+  "low": [
+    "lasso",
+    "quantile_forest",
+    "xgboost"
+  ],
+  "high": [
+    "lightgbm",
+    "xgboost"
+  ],
+  "signal": "The range of eight daily NO2 auction prices from D-9 through D-2. High is strictly above the selection-period median.",
+  "thresholdEURMWh": 37.59896,
+  "candidates": 127
+}

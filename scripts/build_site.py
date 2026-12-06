@@ -26,9 +26,9 @@ def build():
     market, prices, weather = (read(n+'.json') for n in ('market','price','weather'))
     live=build_live()
     regional = regional_register()
+    lab = model_lab_page(regional)
     national_pages(regional)
     regional_area_pages(regional)
-    lab = model_lab_page(regional)
     build_workbook(regional["records"], lab["records"])
     home(market, live, regional)
     models_page(prices)
@@ -73,7 +73,7 @@ def build():
     for record in regional["records"]:
         changed[record_url(record["target"])] = record["scoredAt"] or record["issuedAt"]
     if lab["records"]:
-        changed["/forecasts/model-portfolios/"] = max(r["scoredAt"] or r["origin"] for r in lab["records"])
+        changed["/forecasts/model-portfolios/"] = max([r["scoredAt"] or r["origin"] for r in lab["records"]]+[r["scoredAt"] or r["issuedAt"] for r in read("combination-scorecard.json")["records"]])
     for path in sorted(DIST.rglob('index.html')):
         url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
         SubElement(url,'{'+ns+'}loc').text=HOST+uri
