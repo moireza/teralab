@@ -97,6 +97,12 @@ def error_figure(labels):
             +'<script defer src="/assets/model-lab.js"></script>')
 
 
+def research_figure(name, height, alt):
+    path = f"/assets/regional-{name}.svg"
+    return (f'<figure class="lab-figure"><a href="{path}"><img src="{path}" width="860" height="{height}" '
+            f'loading="lazy" decoding="async" alt="{e(alt)}"></a></figure>')
+
+
 def combinations_panel(study, forward):
     scores=study["test"]["models"]
     contrast=study["comparisons"]["fixedVsOriginal"]
@@ -210,7 +216,11 @@ def model_lab_page(regional):
     wins=study["test"]["models"]
     details+=table(["Later test","Wins vs previous day","Ties","Area-days"],[[LABELS[m],wins[m]["wins"],wins[m]["ties"],wins[m]["areaDays"]] for m in INDIVIDUALS])
     details+="<p>A win means a strictly smaller absolute error than the previous local price. Every matched area-day counts, including ties.</p>"
-    parts.append(disclosure("Later results by model and area",details+linkrow([("Every historical forecast","/data/model-lab-backtest.csv.gz")]),anchor="area-errors"))
+    accuracy = research_figure("historical-accuracy", 566,
+        "Historical mean absolute errors across five price areas and paired 95% intervals for the reduction in error against the issue-time benchmark.")
+    parts.append(disclosure("Later results by model and area",accuracy+details+linkrow([
+        ("Matched forecasts and outcomes","/data/combination-test-decisions.csv"),
+        ("Every historical forecast","/data/model-lab-backtest.csv.gz")]),anchor="area-errors"))
     parts.append(combinations_panel(study, forward))
     parts.append(disclosure("Explore the 3D error chart",error_figure(LABELS),anchor="error-chart"))
     risk="<p>P10 to P90 is a nominal 80% interval. Coverage counts how often prices fall inside it.</p>"
@@ -228,11 +238,14 @@ def model_lab_page(regional):
     parts.append(disclosure("Paper portfolio · flexible procurement",money+"<h3>Historical cost savings</h3>"
                  +paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS)+"<h3>Forward cost savings</h3>"+paper(lab,LABELS)
                  +linkrow([("Every model decision","/data/individual-procurement.csv"),("Futures contract checks","/tools/#trader")]),anchor="paper-portfolio"))
-    parts.append(disclosure("Methods, data and source code",
+    method = research_figure("forecast-method", 402,
+        "How regional prices and calendar inputs become a dated pre-auction forecast and how the first complete five-area settlement is scored.")
+    parts.append(disclosure("Methods, data and source code",method+
         "<p>The models use the same regional price history, cleared NO2 prices and calendar information. "
         "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"
-        +linkrow([("Model comparison","/data/model-comparison-method.md"),("Model implementations","/data/model-lab-method.md"),
-                   ("Complete study","/data/model-combinations.json"),("Open source","/downloads/power-observatory-source.zip")])))
+        +linkrow([("Scoring protocol","/data/model-lab-protocol.json"),("Model comparison","/data/model-comparison-method.md"),
+                  ("Model implementations","/data/model-lab-method.md"),("Complete study","/data/model-combinations.json"),
+                  ("Open source","/downloads/power-observatory-source.zip")]),anchor="forecast-method"))
     stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
     full(PATH,"Norwegian power model portfolios","Compare individual power price forecasts, daily live scores and dated tests of model combinations.",
          '<div class="wrap content">'+''.join(parts)+'</div>',modified=max(stamps))

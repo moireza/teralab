@@ -22,7 +22,18 @@ For delivery on **8 December 2026** in southwestern Norway (NO2), Anchored Chron
 
 LASSO, XGBoost, LightGBM, NBEATSx, Nordic MLP, quantile forest and Anchored Chronos-Bolt forecast the daily average price in EUR/MWh. Each forecast carries its issue time and a link to its original inputs. The publisher runs every evening at 7.15 pm Oslo time and checks for the first complete eSett settlement. [Daily run log](https://teralab.no/updates/)
 
+![How eSett area prices, cleared NO2 prices and calendar inputs feed the pre-auction forecast. Once all five areas settle, each model is scored against the observed prices.](dist/assets/regional-forecast-method.svg)
+
 Once all models have 30 matched delivery days across all five areas, the homepage names the model or models with the lowest mean absolute error since launch. Every matched day and area counts equally. The scorecard also shows how often each model was closer than the previous day’s local price. [Live scorecard](https://teralab.no/forecasts/model-portfolios/#live-results) · [Historical tests of model averages](research/regional/COMBINATIONS.md)
+
+<details>
+<summary>How did the individual models compare in the historical test?</summary>
+
+![Historical error in EUR/MWh over 188 matched days. LASSO had the lowest model error at 24.66. The issue-time benchmark scored 27.94 and the previous-day local price scored 17.05.](dist/assets/regional-historical-accuracy.svg)
+
+The dots show how much each model reduced the average error against a benchmark built from the same price inputs. The whiskers show uncertainty in that difference. The previous-day local price is a separate reference recovered after delivery. [Matched forecasts and outcomes](https://teralab.no/data/combination-test-decisions.csv) · [Scoring protocol](research/regional/lab_protocol.json) · [Reproduce the figures](research/regional/research_figures.py)
+
+</details>
 
 ## Use the data
 
