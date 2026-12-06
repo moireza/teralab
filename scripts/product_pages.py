@@ -35,15 +35,27 @@ class Project:
 
 
 PROJECTS = (
-    Project("epftoolbox · LEAR", "jeslago/epftoolbox",
+    Project("epftoolbox · LEAR and DNN", "jeslago/epftoolbox",
             "47d6e0629f65ebd19d3c12cb5689dbad0c2ea078", "price", "Conflicting notices", "Method reference",
-            "An academic benchmark for day-ahead power prices. Our independent LEAR adaptation fits a separate LASSO for each NO2 delivery hour using earlier price curves, calendar effects and archived weather.",
+            "A day-ahead power benchmark. TeraLab fits an independent hourly NO2 LASSO. The new Nordic MLP tests a separate daily neural adaptation across all five areas.",
             "The reviewed LICENSE file contains Apache 2.0. The README describes AGPL 3.0. TeraLab cites the method and implements the regression with scikit-learn.",
             "The NO2 regression coefficients are fitted from the published training period.",
             "The upstream examples relate to their own benchmark markets. Our evaluation uses the Norwegian inputs in the price research download.",
             (("Benchmark and paper", "https://doi.org/10.1016/j.apenergy.2021.116983"),
              ("LICENSE file", GITHUB + "jeslago/epftoolbox/blob/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/LICENSE"),
              ("README licensing text", GITHUB + "jeslago/epftoolbox/blob/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/README.md"))),
+    Project("Chronos-Bolt Tiny", "amazon-science/chronos-forecasting", "fcd09fe8b6bf57643bde7847bf42a6719b7ee205",
+            "price", "Apache 2.0", "Live in all five areas",
+            "The frozen model issues regional median and interval forecasts. Both bounds receive the public NO2 anchor adjustment.",
+            "Amazon Chronos Forecasting 1.5.3.", "The 9M checkpoint is pinned and verified by SHA-256.",
+            "Each local price window contains 28 observations ending 21 days before delivery.",
+            (("Official weights", "https://huggingface.co/amazon/chronos-bolt-tiny"), ("Live comparison","/forecasts/model-portfolios/"))),
+    Project("Quantile forest", "zillow/quantile-forest", "f305d8b94e9dcf14498eaf3ccb09500f226c00f0",
+            "price", "Apache 2.0", "Live in all five areas",
+            "Five conditional forests forecast median prices and an 80% price interval. The scorecard measures coverage, width and quantile loss.",
+            "Zillow quantile-forest 1.4.1.", "TeraLab fits one forest per price area using the frozen training set.",
+            "Regional settlement history, cleared NO2 prices and calendar features.",
+            (("Electricity forecasting study", "https://arxiv.org/abs/2311.07289"), ("Live comparison","/forecasts/model-portfolios/"))),
     Project("XGBoost", "dmlc/xgboost", "99f7e9c93c56dbb62614912e561afcf8166be489",
             "price", "Apache 2.0", "Run on NO2",
             "One boosted-tree estimator pools delivery hours. Its NO2 holdout can be compared with LEAR on identical dates and data cutoffs.",
@@ -120,9 +132,9 @@ def open_models_page():
                    "The source package records the models, feature preparation, verification periods and benchmarks. The revision links above document the repository review. The training configuration belongs to the price release."),
              '<div class="actions">' + button("Download price research", "/downloads/price-research.zip", "solid") +
              button("Download challenger research", "/downloads/challenger-research.zip", "outline") +
-             button("Read the model scores", "/models/", "outline") + button("See research products", "/products/", "outline") + '</div>']
+             button("Read the model scores", "/models/", "outline") + button("Compare live challengers", "/forecasts/model-portfolios/", "outline") + '</div>']
     full("/research/open-models/", "Open-source models for Norwegian power research",
-         "Compare nine public repositories for power prices, balancing, grid optimisation and AI weather with separate code, weights and data terms.",
+         "Compare open projects for power prices, balancing, grid optimisation and weather with their code, weights and data terms.",
          '<div class="wrap content">' + ''.join(body) + '</div>', "Models")
 
 
@@ -155,7 +167,7 @@ def products_page():
                  "Compare the latest electricity price forecast for NO1, NO2, NO3, NO4 and NO5.",
                  "Four models use historical area prices, a cleared NO2 auction reference and the calendar. Each issue is frozen before the target auction.",
                  [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/regional-forecasts.csv"),
-                  ("Historic five-area results", "/data/regional-study.json")]),
+                  ("Compare model portfolios", "/forecasts/model-portfolios/"), ("Historic five-area results", "/data/regional-study.json")]),
         _product("Historical test and forward register", "NO2 hourly price study",
                  "Open the latest dated NO2 forecast, compare the four fitted models and follow each original forecast through verification.",
                  f"Across {tested['days']} eligible delivery days, the ensemble’s mean absolute error was {snum(models['ensemble']['mae'],2)} EUR/MWh. Carrying forward the previous day gave {snum(models['persistence']['mae'],2)} EUR/MWh. The forward register shows which later outcomes have been scored.",

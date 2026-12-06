@@ -1,0 +1,69 @@
+# TeraLab model portfolios
+
+Mohammad Allahdadi · 6 December 2026
+
+[Live comparisons and dated forecasts](https://teralab.no/forecasts/model-portfolios/) · [Machine-readable protocol](https://teralab.no/data/model-lab-protocol.json) · [All historical forecasts](https://teralab.no/data/model-lab-backtest.csv.gz)
+
+## What is being forecast
+
+For each local delivery day, predict the average wholesale day-ahead price in each of Norway’s five bidding areas. Every physical settlement interval contributes its actual duration, including on the 23-hour and 25-hour clock-change days. The unit is EUR/MWh. The regional four-model mean remains the published base forecast. These three separately timestamped challengers have their own forward record.
+
+## Why these three
+
+| Challenger | Evidence and implementation | What the Norwegian test asks |
+| --- | --- | --- |
+| Nordic MLP | Lago and colleagues published a dense neural network benchmark using hourly Nord Pool prices and fundamental forecasts. Their DNN ensemble recorded 1.683 EUR/MWh MAE and the LEAR ensemble 1.738 on the historical Nordic sample. Their pairwise test did not establish a significant Nordic difference. TeraLab uses an independent scikit-learn implementation for five simultaneous daily outputs. | Can learning the five areas together beat separate regressions, tree ensembles and NBEATSx with the same price and calendar inputs? |
+| Quantile forest | Meinshausen’s quantile regression forests estimate a conditional distribution. Cornell, Dinh and Pourmousavi included quantile forests in a study of volatile Australian electricity prices. TeraLab runs Zillow’s open implementation, fitting one forest per area. | How often do the 10th and 90th percentile bounds actually enclose the auction price, and how wide are they? |
+| Anchored Chronos-Bolt Tiny | Amazon publishes an Apache-2.0 checkpoint with approximately 9 million parameters. Bolt directly forecasts quantiles. Its weights predate the Norwegian evaluation period. TeraLab runs the original checkpoint on CPU and adds an observable regional price adjustment. | Can a pretrained time-series model add information beyond the price of NO2 and older local settlement history? |
+
+Sources for the three methods are the [Lago et al. paper](https://doi.org/10.1016/j.apenergy.2021.116983), [EPF Toolbox](https://github.com/jeslago/epftoolbox), [scikit-learn](https://github.com/scikit-learn/scikit-learn), [Meinshausen’s paper](https://www.jmlr.org/papers/v7/meinshausen06a.html), [Australian power study](https://arxiv.org/abs/2311.07289), [quantile-forest](https://github.com/zillow/quantile-forest), [Chronos code](https://github.com/amazon-science/chronos-forecasting) and [official Bolt checkpoint](https://huggingface.co/amazon/chronos-bolt-tiny/tree/a0e552de83495b5c28c14c71c374f3e33280b340).
+
+### Popularity and alternatives
+
+We checked public GitHub API counts on 6 December 2026. Scikit-learn had 68,500 stars, Google TimesFM 36,044, CatBoost 9,233, Amazon Chronos 6,428, Nixtla NeuralForecast 4,334, EPF Toolbox 422 and Zillow quantile-forest 257. Counts describe entire repositories. CatBoost already has a separate NO2 hourly trial at TeraLab. TimesFM is a candidate for a later, prospectively registered comparison against Bolt. We chose the small Bolt checkpoint for a first reproducible CPU deployment. The Nord Pool-specific evidence favours testing an independently written dense network even though the research repository is smaller. [GitHub public repository metadata](https://docs.github.com/en/rest/repos/repos#get-a-repository) · [TimesFM](https://github.com/google-research/timesfm) · [NeuralForecast](https://github.com/Nixtla/neuralforecast) · [CatBoost](https://github.com/catboost/catboost)
+
+The forecast origin matters as much as the architecture. A Norwegian study reports strong results when predicting the next hour using recent hourly prices. That information set differs from issuing all areas before tomorrow's auction. [Norwegian five-zone study](https://arxiv.org/abs/2604.26634) · [Nord Pool auction process](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/)
+
+## Historical design and limitations
+
+The three challengers share the incumbent’s input calendar and evaluation dates. Supervised weights use 1,351 days from 1 March 2022 to 10 November 2025. The replay covers 1 December 2025 through 5 December 2026. There are 370 matched dates and 1,850 area-days, with observations from each model, the incumbent, and both benchmarks on every date. Training uses a single fixed sample. Inputs roll forward each day. There is no shuffle of dates between training and testing, test-based model selection inside the fit or holdout-based tuning. The test period and the incumbent's results were public before the new models were designed. The prospective run is the independent test.
+
+The historical clock is 13.00 Oslo time two days before the target. The newest regional eSett reference is D minus 21, giving the reporting and revision process time. Only the last 28 such observations and eight cleared NO2 prices through D minus two enter the forecast, together with deterministic calendar variables. Earlier versions of historical source responses are unavailable. A later revision could therefore affect a historical result. Every forward addendum reuses the incumbent's exact previously captured inputs, is issued before the same auction gate and saves a separate timestamp and SHA-256. The original incumbent forecast keeps its original issue time. [eSett Open Data](https://opendata.esett.com/) · [eSett Nordic Balance Settlement Handbook](https://www.esett.com/handbook/) · [Norwegian regional study and source files](https://teralab.no/downloads/regional-study.zip)
+
+The MLP has two hidden layers with 48 and 24 units, ReLU activation and 64 Adam epochs. Training-only means and standard deviations scale the predictors. The outputs are five residuals relative to the known regional benchmark, normalized by recent local variability. The quantile forests use the same residual definition with 128 trees per area, minimum leaf size eight, maximum depth 12 and all leaf observations for quantiles. The Chronos input is 28 unadjusted local prices through D minus 21. We take step 21 of its direct forecast and add the incumbent benchmark less the seven-day local mean at that cutoff to each quantile. Crossed output quantiles are put in increasing order. The short context and the long gap to the target are material limits. Hyperparameters, checkpoint file digests and dependency versions are released with the source.
+
+## Reading the results
+
+MAE is the average absolute price error in EUR/MWh. The primary win rate counts all area-days on which a model’s absolute error is strictly below the four-model mean’s. Ties stay in the denominator. All point estimates are compared at the published precision of four decimals. The 95% intervals for relative MAE resample seven consecutive days at a time with all five areas together, 2,500 draws with seed 171. These are individual descriptive intervals without adjustment for testing several challengers. Quantile forecasts also report 80% interval coverage, mean interval width and average pinball loss across P10, P50 and P90.
+
+An additional persistence benchmark uses the previous delivery day's price in the same area. A participant with timely local auction data has fresher information than the research feed. For the live comparison, we lock the rule at issue and recover the numerical reference afterwards from CC0 eSett. The separately dated reference links to the target settlement and forecast digests. A missing reference leaves those matched comparisons pending and has no effect on primary scoring. An error win against either reference measures forecast accuracy. Exchange mispricing would need evidence about a tradable instrument.
+
+The live table includes only dated pre-auction records followed by a complete regional settlement. All models are compared on the same dates. A descriptive leader requires 30 settled delivery days, and missed issues are listed separately. A delayed or missing result never becomes a win.
+
+## Procurement case
+
+Before each auction, a price-taking operator assigns one flat 1 MWh job to either an existing NO1 or NO2 facility. Every model sees the same job and the same decision time. The alternative is 0.5 MWh at each site. Identical predicted prices retain that split. The simulator publishes the allocation, the realized bill, gross and net savings, the fixed NO1 and fixed NO2 alternatives, and the proportion of days with positive net savings.
+
+Net saving in EUR equals the bill for the 50/50 split minus the chosen energy bill minus EUR 1 times the MWh diverted from the split. That last input is illustrative. A full allocation moves 0.5 MWh for EUR 0.50. Both facilities must be able to run the workload, with a flat consumption profile and the same useful output. Local network charges, taxes, equipment, transaction constraints and site-specific efficiency can change the commercial result. [Daily paper allocations and costs](https://teralab.no/data/model-lab-procurement.csv.gz)
+
+## Other Nordic products
+
+TradeWpower publicly describes weekly energy-weather outlooks, hydrological balances, historical analogues and comparisons with futures curves. Versiro describes using forecasts for intraday decisions. A promising separate TeraLab trial would lock a weekly inflow or area-spread forecast before the latest NVE and weather releases, then compare with seasonal persistence. Statkraft and UiO's open Shyft framework is a possible hydrological component. Historical evaluation would need original publication times for reservoir reports and original weather forecast runs. These commercial services do not publish the parameters needed to reproduce their private trading systems. [TradeWpower](https://www.tradewpower.no/solutions/) · [Versiro](https://www.versiro.com/) · [Shyft](https://shyft.readthedocs.io/en/latest/content/project/what_is_shyft.html)
+
+A futures signal needs the index and full delivery period in the contract, a bid and ask available at the decision, executable size, costs and subsequent exit or settlement. A daily area forecast cannot stand in for a Nordic system month or an EPAD. TeraLab's existing paper desk accepts user-supplied quotes. The public model portfolios report physical procurement scenarios. [Paper futures desk](https://teralab.no/tools/#trader) · [Nordic system and EPAD products](https://www.nordpoolgroup.com/en/trading/euronext-nord-pool-power-futures-market/) · [Historical quote products](https://www.euronext.com/en/products-services/nexthistory) · [Market data terms](https://www.euronext.com/en/data/real-time-data/pricing-specs-agreements/market-data-pricing-policies)
+
+## Reproduce the experiment
+
+Run these commands from the project root on Linux with Python 3.12. The first trial downloads about 35 MB of Apache-licensed model files and checks both SHA-256 digests. Subsequent runs reuse that local cache. The inference loader uses safetensors with remote model code disabled.
+
+```sh
+sh research/price/ensure_runtime.sh
+.forecast-cache/models/bin/python research/regional/lab_study.py
+.forecast-cache/models/bin/python research/regional/lab_figures.py dist/data/model-lab-months.json dist/assets
+.forecast-cache/models/bin/python research/regional/lab_ledger.py replay 2026-12-08
+.forecast-cache/models/bin/python research/regional/test_model_lab.py
+python3 scripts/build_site.py
+python3 scripts/verify_site.py
+```
+
+The scheduled publisher timestamps each challenger release and links it to the original five-area forecast. It adds the first complete outcome after delivery. The source download includes the TeraLab implementation, the fixed training data, CPU settings, chart code and every forecast and procurement decision. Each upstream dependency retains its own licence. [Source download](https://teralab.no/downloads/power-observatory-source.zip)

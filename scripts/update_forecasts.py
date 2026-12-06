@@ -70,6 +70,22 @@ def regional_jobs(python, local):
         results.append({"step": label, "status": "cutoff-passed"})
     else:
         results.append(run_task(label, [python, str(cli), "issue", target.isoformat(), "--archive", str(folder)]))
+    lab = RESEARCH / "regional/lab_ledger.py"
+    lab_folder = DATA / "model-lab"
+    delivery = target.isoformat()
+    shadow = lab_folder / (delivery + ".lab.forecast.json")
+    if shadow.exists():
+        results.append({"step": "Issue model portfolios " + delivery, "status": "already-issued"})
+    elif local.hour != 12 and (folder / (delivery + ".regional.forecast.json")).exists():
+        results.append(run_task("Issue model portfolios " + delivery, [python, str(lab), "issue", delivery]))
+    elif local.hour != 12:
+        results.append({"step": "Issue model portfolios " + delivery, "status": "failed"})
+    for path in sorted(lab_folder.glob("????-??-??.lab.forecast.json")):
+        day = path.name[:10]
+        if (folder / (day + ".regional.score.json")).is_file() and not (lab_folder / (day + ".lab.score.json")).exists():
+            results.append(run_task("Score model portfolios " + day, [python, str(lab), "score", day]))
+        if (lab_folder / (day + ".lab.score.json")).is_file() and not (lab_folder / (day + ".lab.reference.json")).exists():
+            results.append(run_task("Match previous-day area prices " + day, [python, str(lab), "reference", day]))
     return results
 
 

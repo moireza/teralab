@@ -17,30 +17,37 @@ def add(tag, parent, **attrs):
     return ET.SubElement(parent, "{" + SHEET + "}" + tag, attrs)
 
 
-def regional_sheet(records):
+def cell_value(node, ref, value):
+    if value is None:
+        return
+    cell = add("c", node, r=ref)
+    if isinstance(value, str):
+        cell.set("t","inlineStr")
+        add("t", add("is",cell)).text = value
+    else:
+        add("v",cell).text = str(value)
+
+
+def regional_sheet(records, lab_records=()):
+    challenges = {r["target"]: r for r in lab_records}
     sheet = ET.Element("{" + SHEET + "}worksheet")
     views = add("sheetViews",sheet)
     view = add("sheetView",views,workbookViewId="0", tabSelected="1")
     add("pane",view,ySplit="3",topLeftCell="A4",activePane="bottomLeft",state="frozen")
     widths = add("cols", sheet)
-    for i, width in enumerate([16, 10, 27, 18, 18, 18, 18], 1):
+    for i, width in enumerate([16, 10, 27, 18, 18, 18, 18, 29, 18, 18, 18, 18, 18, 18, 18, 67], 1):
         add("col",widths,min=str(i),max=str(i),width=str(width),customWidth="1")
     data = add("sheetData",sheet)
     def row(number, values):
         node = add("row", data, r=str(number))
         for letter, value in zip(ascii_uppercase, values):
-            if value is None:
-                continue
-            cell = add("c", node, r=letter + str(number))
-            if isinstance(value, str):
-                cell.set("t","inlineStr")
-                add("t", add("is",cell)).text = value
-            else:
-                add("v",cell).text = str(value)
+            cell_value(node,letter+str(number),value)
         return node
     row(1, ["TeraLab · Norwegian day-ahead forecasts"])
     row(2, ["All values in EUR/MWh. Settled prices are verified after delivery."])
-    row(3, ["Delivery date", "Price area", "Issued in UTC", "Forecast", "Benchmark", "Settled", "Absolute error"])
+    row(3, ["Delivery date", "Price area", "Issued in UTC", "Forecast", "Benchmark", "Settled", "Absolute error",
+            "Challengers issued in UTC", "Nordic MLP", "Forest P10", "Forest P50", "Forest P90", "Chronos P10",
+            "Chronos P50", "Chronos P90", "Challenger SHA-256"])
     index = 3
     for release in reversed(records):
         for zone, item in release["zones"].items():
@@ -53,11 +60,19 @@ def regional_sheet(records):
             else:
                 cell.set("t","str")
                 add("v",cell)
-    add("autoFilter",sheet,ref=f"A3:G{index}")
+            trial=challenges.get(release["target"])
+            if trial:
+                models=trial["zones"][zone]
+                values=[trial["origin"],models["epf_mlp"]["p50"],
+                        *[models[m][q] for m in ("quantile_forest","chronos_bolt") for q in ("p10","p50","p90")],
+                        trial["sha256"]]
+                for letter,value in zip(ascii_uppercase[7:16],values,strict=True):
+                    cell_value(node,letter+str(index),value)
+    add("autoFilter",sheet,ref=f"A3:P{index}")
     return ET.tostring(sheet,encoding="utf-8",xml_declaration=True)
 
 
-def build_workbook(records):
+def build_workbook(records, lab_records=()):
     root = DIST / "downloads"
     dest = BytesIO()
     with ZipFile(root / "Power-Observatory.xlsx") as base, ZipFile(dest,"w",ZIP_DEFLATED) as out:
@@ -90,9 +105,10 @@ def build_workbook(records):
                 if item.filename in ("docProps/core.xml","xl/worksheets/sheet1.xml"):
                     value = value.replace(b"the Norwegian Power Observatory",b"TeraLab").replace(b"Norwegian Power Observatory",b"TeraLab")
             out.writestr(item,value)
-        stamp = datetime.fromisoformat(max(r["scoredAt"] or r["issuedAt"] for r in records))
+        stamp = datetime.fromisoformat(max([r["scoredAt"] or r["issuedAt"] for r in records] +
+                                           [r["scoredAt"] or r["origin"] for r in lab_records]))
         part = ZipInfo(name, stamp.timetuple()[:6])
-        out.writestr(part,regional_sheet(records),compress_type=ZIP_DEFLATED)
+        out.writestr(part,regional_sheet(records,lab_records),compress_type=ZIP_DEFLATED)
     temporary = root / "TeraLab.xlsx.tmp"
     temporary.write_bytes(dest.getvalue())
     temporary.replace(root / "TeraLab.xlsx")

@@ -16,6 +16,7 @@ from product_pages import product_pages
 from tools_page import tools_page
 from regional_pages import regional_register, national_pages, regional_area_pages, record_url
 from market_workbook import build_workbook
+from model_lab_page import model_lab_page
 from update_page import update_page
 from ui import CHART_FILES, DATA, DIST, HOST, ZONES, read
 
@@ -27,7 +28,8 @@ def build():
     regional = regional_register()
     national_pages(regional)
     regional_area_pages(regional)
-    build_workbook(regional["records"])
+    lab = model_lab_page(regional)
+    build_workbook(regional["records"], lab["records"])
     home(market, live, regional)
     models_page(prices)
     for zone in ZONES:
@@ -70,6 +72,8 @@ def build():
         changed['/forecasts/no2/' + record['date'] + '/'] = record['scoredAt'] or record['issuedAt']
     for record in regional["records"]:
         changed[record_url(record["target"])] = record["scoredAt"] or record["issuedAt"]
+    if lab["records"]:
+        changed["/forecasts/model-portfolios/"] = max(r["scoredAt"] or r["origin"] for r in lab["records"])
     for path in sorted(DIST.rglob('index.html')):
         url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
         SubElement(url,'{'+ns+'}loc').text=HOST+uri

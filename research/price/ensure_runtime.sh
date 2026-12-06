@@ -16,7 +16,7 @@ import sys
 
 root = Path(sys.argv[1]) / "research"
 requirements = ["torch==2.6.0+cpu"]
-for path in (root / "price/requirements-price.txt", root / "challenger/requirements.txt"):
+for path in (root / "price/requirements-price.txt", root / "challenger/requirements.txt", root / "regional/requirements-lab.txt"):
     requirements.extend(path.read_text().splitlines())
 try:
     for entry in requirements:
@@ -32,3 +32,4 @@ then
 fi
 "$runtime/bin/python" -m pip install --disable-pip-version-check 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu
 "$runtime/bin/python" -m pip install --disable-pip-version-check -r "$project/research/price/requirements-price.txt" -r "$project/research/challenger/requirements.txt"
+"$runtime/bin/python" -m pip install --disable-pip-version-check -r "$project/research/regional/requirements-lab.txt"

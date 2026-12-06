@@ -9,6 +9,7 @@ TeraLab, originally Norway Power Observatory, was created by Mohammad Allahdadi.
 | Native NO2 spot prices | Bundesnetzagentur / SMARD.de via Fraunhofer ISE Energy-Charts | [CC BY 4.0](https://www.smard.de/en/datennutzung) |
 | Cross-border physical flows | The sources listed by Fraunhofer ISE Energy-Charts | Dataset attribution in `dist/data/market.json` and `dist/data/market-provenance.json` |
 | Norwegian imbalance settlement prices, volumes, and historical area-price references | eSett | [CC0](https://opendata.esett.com/terms) |
+| Regional model portfolios and probability bounds | TeraLab, using scikit-learn, Zillow quantile-forest and Amazon Chronos-Bolt Tiny | TeraLab's MLP is an independent adaptation of the published Nordic benchmark. scikit-learn is BSD-3-Clause. Zillow's implementation and Amazon's pinned checkpoint are Apache 2.0. The model cache is downloaded separately. [Evidence, code and weights](research/regional/MODEL-LAB.md) |
 | ECMWF AIFS Single point predictions | ECMWF, via Open-Meteo | [ECMWF open data](https://www.ecmwf.int/en/forecasts/datasets/open-data) and [ECMWF forecast API](https://open-meteo.com/en/docs/ecmwf-api) |
 | Dated MET Norway official weather outlook | Norwegian Meteorological Institute | [MET Norway data licensing](https://api.met.no/doc/License) |
 | MET Nordic and DWD ICON-EU fixed-lead archives | MET Norway, DWD, Open-Meteo | [Historical runs](https://open-meteo.com/en/docs/previous-runs-api), [CC BY 4.0 data and API access conditions](https://open-meteo.com/en/terms) |

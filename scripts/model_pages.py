@@ -30,7 +30,7 @@ def models_page(p):
     monthplot=chart("monthly-errors","Error by month","Separate means for the scored delivery days in each calendar month.",[[x['month'],x['ensemble'],x['persistence'],x['baseline']] for x in monthly],[("Ensemble",GREEN),("Previous day",CORAL),("Previous week",DARKBLUE)],"EUR/MWh",downloads="/data/price-ledger.csv")
     protocol=''.join('<li>'+e(t)+'</li>' for t in p['protocol'])
     ints=p['intervalEvaluation'];ci=m['maeAdvantageVsPriorDayCI95']
-    parts=[head("Day-ahead price backtests.","Compare four NO2 models with the previous day and the same weekday last week."),linkrow([("Forward results","/forecasts/"),("GitHub model review","/research/open-models/")]),
+    parts=[head("Day-ahead price backtests.","Compare four NO2 models with the previous day and the same weekday last week."),linkrow([("Forward results","/forecasts/"),("Five-area model portfolios","/forecasts/model-portfolios/"),("GitHub model review","/research/open-models/")]),
            score, f'<div class="start-grid">{trace}{forecast_card(p)}</div>',
            major("The four-model test",f'Weights were fitted on {per["trainingDays"]} days ending {day(per["trainEnd"])}. The following holdout spans {day(per["testStart"])} to {day(per["testEnd"])}.'),
            card("Out-of-sample scorecard",model_table(p)+f'<p class="footnote rule">Errors in EUR/MWh. ¹ Compared with the previous-day benchmark on identical dates. {per["days"]} of {per["scheduledDays"]} scheduled days had usable inputs. Missing weather excluded 7 to 11 April 2026.</p>'),

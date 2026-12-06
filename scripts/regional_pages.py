@@ -144,7 +144,7 @@ def national_pages(register):
             card("Delivery on " + day(latest["target"]), region_values(latest),
                  "Local daily mean · EUR/MWh · Issued " + oslo_time(latest["issuedAt"])) +
             '<p class="hint space">EUR/MWh. Results use each area’s first complete eSett reference after delivery. The benchmark uses the same data available to the model.</p>' +
-            linkrow([("Dated forecast", record_url(latest["target"])), ("Download CSV","/data/regional-forecasts.csv")]) +
+            linkrow([("Compare model portfolios","/forecasts/model-portfolios/"),("Dated forecast", record_url(latest["target"])), ("Download CSV","/data/regional-forecasts.csv")]) +
             disclosure("Forecast history", archive) + historical_accuracy() +
             disclosure("Model evidence and sources", '<p>Four price and calendar models use lagged area prices from eSett and the latest eligible NO2 auction. The regional forecasts use a 21-day lag for eSett inputs.</p><p>' + str(register["issuedDeliveries"]) + ' issued delivery days · ' +
                        str(register["settledDeliveries"]) + ' verified. The NO2 hourly study has a separate publication history.</p>' +

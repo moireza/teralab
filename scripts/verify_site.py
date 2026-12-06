@@ -34,6 +34,74 @@ def sha256_file(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_model_portfolios():
+    protocol = json.loads((DATA / "model-lab-protocol.json").read_bytes())
+    study = json.loads((DATA / "model-lab-study.json").read_bytes())
+    live = json.loads((DATA / "model-lab-scorecard.json").read_bytes())
+    areas = set(protocol["zones"])
+    models = ("ensemble", *protocol["models"])
+    assert study["protocolSha256"] == sha256_file(DATA / "model-lab-protocol.json")
+    for key, name in (("incumbent","regional-backtest.csv"),("challengers","model-lab-backtest.csv.gz")):
+        assert study["sourceLedgers"][key] == sha256_file(DATA/name)
+    with gzip.open(DATA/"model-lab-backtest.csv.gz","rt") as source:
+        rows = list(csv.DictReader(source))
+    assert len(rows) == study["areaDays"] == len({(r["delivery"],r["zone"]) for r in rows})
+    assert len(rows) == len(areas) * study["days"]
+    assert {r["zone"] for r in rows} == areas
+    for model in (*models,"previousDayMarket"):
+        errors = [abs(float(r[model])-float(r["actual"])) for r in rows]
+        gains = [abs(float(r["ensemble"])-float(r["actual"]))-err for r,err in zip(rows,errors,strict=True)]
+        metric = study["overall"][model]
+        assert abs(mean(errors)-metric["mae"]) < 0.00001, model
+        assert metric["wins"] == sum(g > 1e-8 for g in gains), model
+        assert metric["losses"] == sum(g < -1e-8 for g in gains), model
+        assert metric["wins"]+metric["losses"]+metric["ties"] == len(rows)
+        if model in ("quantile_forest","chronos_bolt"):
+            coverage = mean(float(r[model+"_p10"]) <= float(r["actual"]) <= float(r[model+"_p90"]) for r in rows)
+            assert abs(coverage-metric["interval"]["coverage80"]) < 1e-6
+    with gzip.open(DATA/"model-lab-procurement.csv.gz","rt") as source:
+        decisions = list(csv.DictReader(source))
+    assert len(decisions) == study["days"]*len(study["paper"])
+    for policy, result in study["paper"].items():
+        entries = [r for r in decisions if r["policy"]==policy]
+        assert len({r["delivery"] for r in entries}) == study["days"]
+        assert abs(sum(float(r["net"]) for r in entries)-result["netEUR"]) < 0.001
+    months = json.loads((DATA/"model-lab-months.json").read_bytes())
+    assert sum(months["daysPerMonth"]) == study["days"]
+    for model in models:
+        assert (DIST/"assets"/f"model-error-{model}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+        assert len(months["models"][model]["mae"]) == len(months["months"])
+    assert live["issuedDays"] == len(live["records"])
+    assert live["settledDays"] == sum(bool(r["scorePath"]) for r in live["records"])
+    assert live["areaDays"] == live["settledDays"]*len(areas)
+    for r in live["records"]:
+        raw = DIST/r["forecastPath"].lstrip("/")
+        issue = json.loads(raw.read_bytes())
+        assert r["sha256"] == sha256_file(raw)
+        assert r["parentSha256"] == issue["parentSha256"] == sha256_file(DIST/issue["parentPath"].lstrip("/"))
+        assert issue["zones"] == r["zones"] and set(r["zones"]) == areas
+        if r["scorePath"]:
+            score = json.loads((DIST/r["scorePath"].lstrip("/")).read_bytes())
+            assert score["forecastSha256"] == r["sha256"] and score["actuals"] == r["actuals"]
+    with (DATA/"model-lab-forward.csv").open() as source:
+        forward = list(csv.DictReader(source))
+    assert len(forward) == live["issuedDays"]*len(areas)*len(protocol["models"])
+    with ZipFile(DIST/"downloads/TeraLab.xlsx") as wb:
+        directory = ElementTree.fromstring(wb.read("xl/_rels/workbook.xml.rels"))
+        name = next(r.get("Target").lstrip("/") for r in directory if r.get("Id")=="rIdTeraLabAreas")
+        sheet = ElementTree.fromstring(wb.read(name))
+        saved = {}
+        for row in sheet.findall(".//{*}row"):
+            cells = {c.get("r").rstrip("0123456789"):c for c in row}
+            if "P" in cells and int(row.get("r"))>3:
+                def label(col):
+                    return cells[col].findtext("{*}is/{*}t")
+                saved[label("A"),label("B")] = (label("H"), float(cells["K"].findtext("{*}v")), label("P"))
+        expected = {(r["target"],z):(r["origin"],q["quantile_forest"]["p50"],r["sha256"])
+                    for r in live["records"] for z,q in r["zones"].items()}
+        assert saved == expected
+
+
 def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
@@ -115,6 +183,7 @@ def verify():
     with ZipFile(DIST / "downloads/TeraLab.xlsx") as wb:
         assert wb.testzip() is None and b'Norway prices' in wb.read("xl/workbook.xml")
     with ZipFile(DIST/'downloads/Power-Observatory.xlsx') as wb:assert wb.testzip() is None
-    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes and the regional and hourly model scorecards.')
+    verify_model_portfolios()
+    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes, the model portfolios, Excel register and existing scorecards.')
 
 if __name__=='__main__':verify()

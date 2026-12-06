@@ -198,8 +198,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 62152,
-      "sha256": "646fd3d661ad892a06fb0ab718214953ae6357ce3a8077a8b5167dac8fd94199"
+      "bytes": 62733,
+      "sha256": "229977bd19c8b40601aa795c36d1da8c205aa6d40374821f01e68c06e657fa07"
     },
     {
       "path": "/data/inflow-nowcasts.csv",
@@ -235,6 +235,51 @@
       "path": "/data/metered-exchange.csv",
       "bytes": 1279,
       "sha256": "eeb5585f30d0e8d8158d7d9e4cc78368f6b0f92ffc3b01c1b37b2875c6b37e63"
+    },
+    {
+      "path": "/data/model-lab/2026-12-08.lab.forecast.json",
+      "bytes": 3574,
+      "sha256": "0aa8a71cbbe5aafbd79c74a313e75adae728e99499ba52406e110ac3efd78f95"
+    },
+    {
+      "path": "/data/model-lab-backtest.csv.gz",
+      "bytes": 109925,
+      "sha256": "d6aadb13c9b1ce0df2c2288dfc7ce908958f280c54eae73e625e1c31ed405051"
+    },
+    {
+      "path": "/data/model-lab-forward.csv",
+      "bytes": 3934,
+      "sha256": "567fd49e1c3f301f128d4b6d95c3094930af714fe65a78f6f98739dc0da0b18c"
+    },
+    {
+      "path": "/data/model-lab-method.md",
+      "bytes": 12028,
+      "sha256": "32deb1070406b6218f92c5fa71185b8e7c3343b49da5645a249f356c96970812"
+    },
+    {
+      "path": "/data/model-lab-months.json",
+      "bytes": 6634,
+      "sha256": "8c06ff7ae08bd529dc4cb51d8efa8b2b184871ce56d7f33c707b1193cfb95212"
+    },
+    {
+      "path": "/data/model-lab-procurement.csv.gz",
+      "bytes": 24397,
+      "sha256": "1b65a3bb568e5481e7788bfcabaae51f21bcdeb829721ed8d17b9a9aafaf16e8"
+    },
+    {
+      "path": "/data/model-lab-protocol.json",
+      "bytes": 3638,
+      "sha256": "ca0291a48c9ed45853e04fe8976342672d44ff5c7220a7e0b4d409b4a79fdc12"
+    },
+    {
+      "path": "/data/model-lab-scorecard.json",
+      "bytes": 9649,
+      "sha256": "fc7894674219f1efddc45a1df32694cf1409ff0416a9e2f8c6b4c79eb73b6da5"
+    },
+    {
+      "path": "/data/model-lab-study.json",
+      "bytes": 21495,
+      "sha256": "dca570f2987070cc4ded24f2b9cd2bf6e943558a52f9f2f281dc77a4debdda13"
     },
     {
       "path": "/data/nordic-generation.csv",

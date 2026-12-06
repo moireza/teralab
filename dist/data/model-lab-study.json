@@ -1,0 +1,951 @@
+{
+  "type": "retrospective_fixed_weight_replay",
+  "version": "no-area-challengers-v1",
+  "dates": {
+    "trainingStart": "2022-03-01",
+    "lastTrainingTarget": "2025-11-10",
+    "testStart": "2025-12-01",
+    "testEnd": "2026-12-05",
+    "settlementLagDays": 21,
+    "regionalContextDays": 28,
+    "anchorLagDays": 2,
+    "anchorContextDays": 8
+  },
+  "protocolSha256": "ca0291a48c9ed45853e04fe8976342672d44ff5c7220a7e0b4d409b4a79fdc12",
+  "versions": {
+    "scikit-learn": "1.8.0",
+    "torch": "2.6.0+cpu",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "quantile-forest": "1.4.1",
+    "chronos-forecasting": "1.5.3",
+    "transformers": "4.52.4",
+    "accelerate": "1.10.1",
+    "safetensors": "0.6.2"
+  },
+  "trainingInputSha256": {
+    "regional-daily.csv": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+    "no2-anchor.csv": "d77540f8c274144298929f8fa3fb1073c90bdc6e062608bed05e0c78fd41ce2e"
+  },
+  "sourceLedgers": {
+    "incumbent": "83a3524a7f212e1efb6cdd2795f745e5a46b21eed022c81894c88c3c47312bf0",
+    "challengers": "d6aadb13c9b1ce0df2c2288dfc7ce908958f280c54eae73e625e1c31ed405051"
+  },
+  "modelNames": {
+    "epf_mlp": "Nordic MLP",
+    "quantile_forest": "Quantile forest",
+    "chronos_bolt": "Anchored Chronos-Bolt",
+    "ensemble": "Four-model mean",
+    "availableBaseline": "Input-matched benchmark",
+    "previousDayMarket": "Previous-day area price",
+    "lasso": "LASSO",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "nbeatsx": "NBEATSx"
+  },
+  "days": 370,
+  "areaDays": 1850,
+  "againstPreviousDay": {
+    "ensemble": {
+      "areaDays": 1850,
+      "wins": 646,
+      "losses": 1204,
+      "ties": 0,
+      "winRate": 0.349189,
+      "mae": 22.54146,
+      "rmse": 31.33701,
+      "bias": -9.88959,
+      "gain": -7.46541
+    },
+    "epf_mlp": {
+      "areaDays": 1850,
+      "wins": 424,
+      "losses": 1426,
+      "ties": 0,
+      "winRate": 0.229189,
+      "mae": 34.05182,
+      "rmse": 44.4262,
+      "bias": -23.59531,
+      "gain": -18.97578
+    },
+    "quantile_forest": {
+      "areaDays": 1850,
+      "wins": 633,
+      "losses": 1217,
+      "ties": 0,
+      "winRate": 0.342162,
+      "mae": 23.77236,
+      "rmse": 33.60286,
+      "bias": -10.9797,
+      "gain": -8.69631,
+      "interval": {
+        "coverage80": 0.622162,
+        "meanWidth": 48.42666,
+        "meanPinball": 8.141
+      }
+    },
+    "chronos_bolt": {
+      "areaDays": 1850,
+      "wins": 545,
+      "losses": 1305,
+      "ties": 0,
+      "winRate": 0.294595,
+      "mae": 25.54912,
+      "rmse": 35.1806,
+      "bias": -5.13065,
+      "gain": -10.47307,
+      "interval": {
+        "coverage80": 0.742703,
+        "meanWidth": 81.66393,
+        "meanPinball": 8.74548
+      }
+    },
+    "previousDayMarket": {
+      "areaDays": 1850,
+      "wins": 0,
+      "losses": 0,
+      "ties": 1850,
+      "winRate": 0.0,
+      "mae": 15.07605,
+      "rmse": 24.1136,
+      "bias": -0.2862,
+      "gain": 0.0
+    }
+  },
+  "overall": {
+    "ensemble": {
+      "areaDays": 1850,
+      "wins": 0,
+      "losses": 0,
+      "ties": 1850,
+      "winRate": 0.0,
+      "mae": 22.54146,
+      "rmse": 31.33701,
+      "bias": -9.88959,
+      "gain": 0.0,
+      "gainCI95": [
+        0.0,
+        0.0
+      ]
+    },
+    "epf_mlp": {
+      "areaDays": 1850,
+      "wins": 532,
+      "losses": 1318,
+      "ties": 0,
+      "winRate": 0.287568,
+      "mae": 34.05182,
+      "rmse": 44.4262,
+      "bias": -23.59531,
+      "gain": -11.51036,
+      "gainCI95": [
+        -14.024,
+        -9.2941
+      ]
+    },
+    "quantile_forest": {
+      "areaDays": 1850,
+      "wins": 842,
+      "losses": 1008,
+      "ties": 0,
+      "winRate": 0.455135,
+      "mae": 23.77236,
+      "rmse": 33.60286,
+      "bias": -10.9797,
+      "gain": -1.2309,
+      "interval": {
+        "coverage80": 0.622162,
+        "meanWidth": 48.42666,
+        "meanPinball": 8.141
+      },
+      "gainCI95": [
+        -2.3035,
+        -0.235
+      ]
+    },
+    "chronos_bolt": {
+      "areaDays": 1850,
+      "wins": 793,
+      "losses": 1057,
+      "ties": 0,
+      "winRate": 0.428649,
+      "mae": 25.54912,
+      "rmse": 35.1806,
+      "bias": -5.13065,
+      "gain": -3.00766,
+      "interval": {
+        "coverage80": 0.742703,
+        "meanWidth": 81.66393,
+        "meanPinball": 8.74548
+      },
+      "gainCI95": [
+        -4.7683,
+        -1.3301
+      ]
+    },
+    "lasso": {
+      "areaDays": 1850,
+      "wins": 910,
+      "losses": 939,
+      "ties": 1,
+      "winRate": 0.491892,
+      "mae": 22.88614,
+      "rmse": 31.06735,
+      "bias": -10.55127,
+      "gain": -0.34468
+    },
+    "xgboost": {
+      "areaDays": 1850,
+      "wins": 841,
+      "losses": 1009,
+      "ties": 0,
+      "winRate": 0.454595,
+      "mae": 23.61522,
+      "rmse": 33.01885,
+      "bias": -10.6184,
+      "gain": -1.07376
+    },
+    "lightgbm": {
+      "areaDays": 1850,
+      "wins": 738,
+      "losses": 1112,
+      "ties": 0,
+      "winRate": 0.398919,
+      "mae": 25.12124,
+      "rmse": 34.60515,
+      "bias": -13.07269,
+      "gain": -2.57978
+    },
+    "nbeatsx": {
+      "areaDays": 1850,
+      "wins": 861,
+      "losses": 989,
+      "ties": 0,
+      "winRate": 0.465405,
+      "mae": 23.84475,
+      "rmse": 33.04519,
+      "bias": -5.31598,
+      "gain": -1.30329
+    },
+    "availableBaseline": {
+      "areaDays": 1850,
+      "wins": 826,
+      "losses": 1024,
+      "ties": 0,
+      "winRate": 0.446486,
+      "mae": 24.88197,
+      "rmse": 34.42475,
+      "bias": -2.05877,
+      "gain": -2.34051
+    },
+    "previousDayMarket": {
+      "areaDays": 1850,
+      "wins": 1204,
+      "losses": 646,
+      "ties": 0,
+      "winRate": 0.650811,
+      "mae": 15.07605,
+      "rmse": 24.1136,
+      "bias": -0.2862,
+      "gain": 7.46541
+    }
+  },
+  "zones": {
+    "NO1": {
+      "ensemble": {
+        "areaDays": 370,
+        "wins": 0,
+        "losses": 0,
+        "ties": 370,
+        "winRate": 0.0,
+        "mae": 21.13624,
+        "rmse": 28.36207,
+        "bias": -11.70557,
+        "gain": 0.0
+      },
+      "epf_mlp": {
+        "areaDays": 370,
+        "wins": 95,
+        "losses": 275,
+        "ties": 0,
+        "winRate": 0.256757,
+        "mae": 35.12895,
+        "rmse": 44.14702,
+        "bias": -25.56888,
+        "gain": -13.99271
+      },
+      "quantile_forest": {
+        "areaDays": 370,
+        "wins": 183,
+        "losses": 187,
+        "ties": 0,
+        "winRate": 0.494595,
+        "mae": 21.68664,
+        "rmse": 29.74341,
+        "bias": -8.12294,
+        "gain": -0.5504,
+        "interval": {
+          "coverage80": 0.62973,
+          "meanWidth": 47.17047,
+          "meanPinball": 7.28229
+        }
+      },
+      "chronos_bolt": {
+        "areaDays": 370,
+        "wins": 151,
+        "losses": 219,
+        "ties": 0,
+        "winRate": 0.408108,
+        "mae": 24.01906,
+        "rmse": 32.47169,
+        "bias": -5.50897,
+        "gain": -2.88282,
+        "interval": {
+          "coverage80": 0.789189,
+          "meanWidth": 85.59299,
+          "meanPinball": 8.2831
+        }
+      },
+      "lasso": {
+        "areaDays": 370,
+        "wins": 176,
+        "losses": 194,
+        "ties": 0,
+        "winRate": 0.475676,
+        "mae": 21.77813,
+        "rmse": 28.24313,
+        "bias": -12.9535,
+        "gain": -0.64189
+      },
+      "xgboost": {
+        "areaDays": 370,
+        "wins": 186,
+        "losses": 184,
+        "ties": 0,
+        "winRate": 0.502703,
+        "mae": 21.65199,
+        "rmse": 29.76,
+        "bias": -11.41878,
+        "gain": -0.51575
+      },
+      "lightgbm": {
+        "areaDays": 370,
+        "wins": 133,
+        "losses": 237,
+        "ties": 0,
+        "winRate": 0.359459,
+        "mae": 24.15433,
+        "rmse": 32.06698,
+        "bias": -15.66061,
+        "gain": -3.01809
+      },
+      "nbeatsx": {
+        "areaDays": 370,
+        "wins": 180,
+        "losses": 190,
+        "ties": 0,
+        "winRate": 0.486486,
+        "mae": 21.58398,
+        "rmse": 29.03133,
+        "bias": -6.7894,
+        "gain": -0.44774
+      },
+      "availableBaseline": {
+        "areaDays": 370,
+        "wins": 177,
+        "losses": 193,
+        "ties": 0,
+        "winRate": 0.478378,
+        "mae": 23.25134,
+        "rmse": 31.5302,
+        "bias": -2.22869,
+        "gain": -2.1151
+      },
+      "previousDayMarket": {
+        "areaDays": 370,
+        "wins": 228,
+        "losses": 142,
+        "ties": 0,
+        "winRate": 0.616216,
+        "mae": 15.65829,
+        "rmse": 23.80484,
+        "bias": -0.40058,
+        "gain": 5.47795
+      }
+    },
+    "NO2": {
+      "ensemble": {
+        "areaDays": 370,
+        "wins": 0,
+        "losses": 0,
+        "ties": 370,
+        "winRate": 0.0,
+        "mae": 18.29174,
+        "rmse": 25.51666,
+        "bias": -4.29263,
+        "gain": 0.0
+      },
+      "epf_mlp": {
+        "areaDays": 370,
+        "wins": 144,
+        "losses": 226,
+        "ties": 0,
+        "winRate": 0.389189,
+        "mae": 22.91809,
+        "rmse": 30.84251,
+        "bias": -10.21656,
+        "gain": -4.62635
+      },
+      "quantile_forest": {
+        "areaDays": 370,
+        "wins": 158,
+        "losses": 212,
+        "ties": 0,
+        "winRate": 0.427027,
+        "mae": 19.62737,
+        "rmse": 27.93764,
+        "bias": -3.81059,
+        "gain": -1.33563,
+        "interval": {
+          "coverage80": 0.689189,
+          "meanWidth": 47.82701,
+          "meanPinball": 6.58331
+        }
+      },
+      "chronos_bolt": {
+        "areaDays": 370,
+        "wins": 124,
+        "losses": 246,
+        "ties": 0,
+        "winRate": 0.335135,
+        "mae": 23.85779,
+        "rmse": 33.02213,
+        "bias": -4.77359,
+        "gain": -5.56605,
+        "interval": {
+          "coverage80": 0.805405,
+          "meanWidth": 89.08247,
+          "meanPinball": 8.27689
+        }
+      },
+      "lasso": {
+        "areaDays": 370,
+        "wins": 134,
+        "losses": 236,
+        "ties": 0,
+        "winRate": 0.362162,
+        "mae": 20.82545,
+        "rmse": 28.23741,
+        "bias": -10.25279,
+        "gain": -2.53371
+      },
+      "xgboost": {
+        "areaDays": 370,
+        "wins": 190,
+        "losses": 180,
+        "ties": 0,
+        "winRate": 0.513514,
+        "mae": 18.48833,
+        "rmse": 25.85289,
+        "bias": -2.31392,
+        "gain": -0.19659
+      },
+      "lightgbm": {
+        "areaDays": 370,
+        "wins": 178,
+        "losses": 192,
+        "ties": 0,
+        "winRate": 0.481081,
+        "mae": 18.62894,
+        "rmse": 25.92997,
+        "bias": -3.40832,
+        "gain": -0.3372
+      },
+      "nbeatsx": {
+        "areaDays": 370,
+        "wins": 174,
+        "losses": 196,
+        "ties": 0,
+        "winRate": 0.47027,
+        "mae": 19.38059,
+        "rmse": 27.06359,
+        "bias": -1.1955,
+        "gain": -1.08885
+      },
+      "availableBaseline": {
+        "areaDays": 370,
+        "wins": 130,
+        "losses": 240,
+        "ties": 0,
+        "winRate": 0.351351,
+        "mae": 23.23709,
+        "rmse": 32.26976,
+        "bias": -1.2713,
+        "gain": -4.94535
+      },
+      "previousDayMarket": {
+        "areaDays": 370,
+        "wins": 203,
+        "losses": 167,
+        "ties": 0,
+        "winRate": 0.548649,
+        "mae": 16.63565,
+        "rmse": 24.81066,
+        "bias": -0.42998,
+        "gain": 1.65609
+      }
+    },
+    "NO3": {
+      "ensemble": {
+        "areaDays": 370,
+        "wins": 0,
+        "losses": 0,
+        "ties": 370,
+        "winRate": 0.0,
+        "mae": 27.66163,
+        "rmse": 36.13786,
+        "bias": -16.92555,
+        "gain": 0.0
+      },
+      "epf_mlp": {
+        "areaDays": 370,
+        "wins": 74,
+        "losses": 296,
+        "ties": 0,
+        "winRate": 0.2,
+        "mae": 45.67442,
+        "rmse": 55.30624,
+        "bias": -35.11337,
+        "gain": -18.01279
+      },
+      "quantile_forest": {
+        "areaDays": 370,
+        "wins": 151,
+        "losses": 219,
+        "ties": 0,
+        "winRate": 0.408108,
+        "mae": 30.73557,
+        "rmse": 39.78731,
+        "bias": -20.48413,
+        "gain": -3.07394,
+        "interval": {
+          "coverage80": 0.613514,
+          "meanWidth": 60.50731,
+          "meanPinball": 10.02719
+        }
+      },
+      "chronos_bolt": {
+        "areaDays": 370,
+        "wins": 193,
+        "losses": 177,
+        "ties": 0,
+        "winRate": 0.521622,
+        "mae": 29.13306,
+        "rmse": 38.22976,
+        "bias": -4.91516,
+        "gain": -1.47142,
+        "interval": {
+          "coverage80": 0.735135,
+          "meanWidth": 87.3426,
+          "meanPinball": 9.89464
+        }
+      },
+      "lasso": {
+        "areaDays": 370,
+        "wins": 192,
+        "losses": 177,
+        "ties": 1,
+        "winRate": 0.518919,
+        "mae": 27.29277,
+        "rmse": 35.91246,
+        "bias": -14.34627,
+        "gain": 0.36887
+      },
+      "xgboost": {
+        "areaDays": 370,
+        "wins": 131,
+        "losses": 239,
+        "ties": 0,
+        "winRate": 0.354054,
+        "mae": 30.66399,
+        "rmse": 39.78349,
+        "bias": -22.71129,
+        "gain": -3.00236
+      },
+      "lightgbm": {
+        "areaDays": 370,
+        "wins": 133,
+        "losses": 237,
+        "ties": 0,
+        "winRate": 0.359459,
+        "mae": 33.28344,
+        "rmse": 42.86851,
+        "bias": -24.11534,
+        "gain": -5.62181
+      },
+      "nbeatsx": {
+        "areaDays": 370,
+        "wins": 187,
+        "losses": 183,
+        "ties": 0,
+        "winRate": 0.505405,
+        "mae": 29.02671,
+        "rmse": 37.22858,
+        "bias": -6.52929,
+        "gain": -1.36508
+      },
+      "availableBaseline": {
+        "areaDays": 370,
+        "wins": 185,
+        "losses": 185,
+        "ties": 0,
+        "winRate": 0.5,
+        "mae": 29.22412,
+        "rmse": 38.08186,
+        "bias": -2.08164,
+        "gain": -1.56249
+      },
+      "previousDayMarket": {
+        "areaDays": 370,
+        "wins": 250,
+        "losses": 120,
+        "ties": 0,
+        "winRate": 0.675676,
+        "mae": 16.42716,
+        "rmse": 23.57754,
+        "bias": -0.21543,
+        "gain": 11.23447
+      }
+    },
+    "NO4": {
+      "ensemble": {
+        "areaDays": 370,
+        "wins": 0,
+        "losses": 0,
+        "ties": 370,
+        "winRate": 0.0,
+        "mae": 23.10101,
+        "rmse": 34.78666,
+        "bias": -2.59427,
+        "gain": 0.0
+      },
+      "epf_mlp": {
+        "areaDays": 370,
+        "wins": 140,
+        "losses": 230,
+        "ties": 0,
+        "winRate": 0.378378,
+        "mae": 29.05807,
+        "rmse": 40.68736,
+        "bias": -17.44199,
+        "gain": -5.95706
+      },
+      "quantile_forest": {
+        "areaDays": 370,
+        "wins": 169,
+        "losses": 201,
+        "ties": 0,
+        "winRate": 0.456757,
+        "mae": 24.14393,
+        "rmse": 37.45814,
+        "bias": -11.27384,
+        "gain": -1.04292,
+        "interval": {
+          "coverage80": 0.602703,
+          "meanWidth": 45.33912,
+          "meanPinball": 8.75758
+        }
+      },
+      "chronos_bolt": {
+        "areaDays": 370,
+        "wins": 156,
+        "losses": 214,
+        "ties": 0,
+        "winRate": 0.421622,
+        "mae": 26.65019,
+        "rmse": 39.24883,
+        "bias": -3.92802,
+        "gain": -3.54917,
+        "interval": {
+          "coverage80": 0.645946,
+          "meanWidth": 67.61301,
+          "meanPinball": 9.05116
+        }
+      },
+      "lasso": {
+        "areaDays": 370,
+        "wins": 215,
+        "losses": 155,
+        "ties": 0,
+        "winRate": 0.581081,
+        "mae": 22.51888,
+        "rmse": 33.67333,
+        "bias": -1.7784,
+        "gain": 0.58213
+      },
+      "xgboost": {
+        "areaDays": 370,
+        "wins": 157,
+        "losses": 213,
+        "ties": 0,
+        "winRate": 0.424324,
+        "mae": 24.10828,
+        "rmse": 35.9925,
+        "bias": -4.26097,
+        "gain": -1.00727
+      },
+      "lightgbm": {
+        "areaDays": 370,
+        "wins": 166,
+        "losses": 204,
+        "ties": 0,
+        "winRate": 0.448649,
+        "mae": 24.00764,
+        "rmse": 35.18905,
+        "bias": -4.54779,
+        "gain": -0.90663
+      },
+      "nbeatsx": {
+        "areaDays": 370,
+        "wins": 145,
+        "losses": 225,
+        "ties": 0,
+        "winRate": 0.391892,
+        "mae": 25.83503,
+        "rmse": 38.33462,
+        "bias": 0.21009,
+        "gain": -2.73402
+      },
+      "availableBaseline": {
+        "areaDays": 370,
+        "wins": 149,
+        "losses": 221,
+        "ties": 0,
+        "winRate": 0.402703,
+        "mae": 25.53213,
+        "rmse": 37.93774,
+        "bias": -0.69796,
+        "gain": -2.43112
+      },
+      "previousDayMarket": {
+        "areaDays": 370,
+        "wins": 258,
+        "losses": 112,
+        "ties": 0,
+        "winRate": 0.697297,
+        "mae": 14.27913,
+        "rmse": 27.24707,
+        "bias": -0.01425,
+        "gain": 8.82188
+      }
+    },
+    "NO5": {
+      "ensemble": {
+        "areaDays": 370,
+        "wins": 0,
+        "losses": 0,
+        "ties": 370,
+        "winRate": 0.0,
+        "mae": 22.51667,
+        "rmse": 30.63461,
+        "bias": -13.92991,
+        "gain": 0.0
+      },
+      "epf_mlp": {
+        "areaDays": 370,
+        "wins": 79,
+        "losses": 291,
+        "ties": 0,
+        "winRate": 0.213514,
+        "mae": 37.47957,
+        "rmse": 47.47604,
+        "bias": -29.63578,
+        "gain": -14.9629
+      },
+      "quantile_forest": {
+        "areaDays": 370,
+        "wins": 181,
+        "losses": 189,
+        "ties": 0,
+        "winRate": 0.489189,
+        "mae": 22.66827,
+        "rmse": 31.53467,
+        "bias": -11.20698,
+        "gain": -0.1516,
+        "interval": {
+          "coverage80": 0.575676,
+          "meanWidth": 41.28938,
+          "meanPinball": 8.05465
+        }
+      },
+      "chronos_bolt": {
+        "areaDays": 370,
+        "wins": 169,
+        "losses": 201,
+        "ties": 0,
+        "winRate": 0.456757,
+        "mae": 24.0855,
+        "rmse": 32.27253,
+        "bias": -6.5275,
+        "gain": -1.56883,
+        "interval": {
+          "coverage80": 0.737838,
+          "meanWidth": 78.68859,
+          "meanPinball": 8.22161
+        }
+      },
+      "lasso": {
+        "areaDays": 370,
+        "wins": 193,
+        "losses": 177,
+        "ties": 0,
+        "winRate": 0.521622,
+        "mae": 22.01548,
+        "rmse": 28.41264,
+        "bias": -13.42541,
+        "gain": 0.50119
+      },
+      "xgboost": {
+        "areaDays": 370,
+        "wins": 177,
+        "losses": 193,
+        "ties": 0,
+        "winRate": 0.478378,
+        "mae": 23.16351,
+        "rmse": 31.92188,
+        "bias": -12.38703,
+        "gain": -0.64684
+      },
+      "lightgbm": {
+        "areaDays": 370,
+        "wins": 128,
+        "losses": 242,
+        "ties": 0,
+        "winRate": 0.345946,
+        "mae": 25.53182,
+        "rmse": 34.7987,
+        "bias": -17.6314,
+        "gain": -3.01515
+      },
+      "nbeatsx": {
+        "areaDays": 370,
+        "wins": 175,
+        "losses": 195,
+        "ties": 0,
+        "winRate": 0.472973,
+        "mae": 23.39745,
+        "rmse": 32.08047,
+        "bias": -12.27581,
+        "gain": -0.88078
+      },
+      "availableBaseline": {
+        "areaDays": 370,
+        "wins": 185,
+        "losses": 185,
+        "ties": 0,
+        "winRate": 0.5,
+        "mae": 23.16516,
+        "rmse": 31.62792,
+        "bias": -4.01427,
+        "gain": -0.64849
+      },
+      "previousDayMarket": {
+        "areaDays": 370,
+        "wins": 265,
+        "losses": 105,
+        "ties": 0,
+        "winRate": 0.716216,
+        "mae": 12.38,
+        "rmse": 20.6588,
+        "bias": -0.37075,
+        "gain": 10.13667
+      }
+    }
+  },
+  "paper": {
+    "ensemble": {
+      "days": 370,
+      "wins": 241,
+      "losses": 129,
+      "ties": 0,
+      "winRate": 0.651351,
+      "grossEUR": 1159.6422,
+      "netEUR": 974.6422,
+      "netPerMWh": 2.63417,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "epf_mlp": {
+      "days": 370,
+      "wins": 238,
+      "losses": 132,
+      "ties": 0,
+      "winRate": 0.643243,
+      "grossEUR": 1070.6154,
+      "netEUR": 885.6154,
+      "netPerMWh": 2.39356,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "quantile_forest": {
+      "days": 370,
+      "wins": 247,
+      "losses": 123,
+      "ties": 0,
+      "winRate": 0.667568,
+      "grossEUR": 1156.2941,
+      "netEUR": 971.2941,
+      "netPerMWh": 2.62512,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "chronos_bolt": {
+      "days": 370,
+      "wins": 214,
+      "losses": 156,
+      "ties": 0,
+      "winRate": 0.578378,
+      "grossEUR": 808.1447,
+      "netEUR": 623.1447,
+      "netPerMWh": 1.68417,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "fixedNO1": {
+      "days": 370,
+      "wins": 205,
+      "losses": 165,
+      "ties": 0,
+      "winRate": 0.554054,
+      "grossEUR": 706.6746,
+      "netEUR": 521.6746,
+      "netPerMWh": 1.40993,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "fixedNO2": {
+      "days": 370,
+      "wins": 97,
+      "losses": 273,
+      "ties": 0,
+      "winRate": 0.262162,
+      "grossEUR": -706.6746,
+      "netEUR": -891.6746,
+      "netPerMWh": -2.40993,
+      "movedMWh": 185.0,
+      "flatBillEUR": 42674.7132
+    },
+    "flat": {
+      "days": 370,
+      "wins": 0,
+      "losses": 0,
+      "ties": 370,
+      "winRate": 0.0,
+      "grossEUR": 0.0,
+      "netEUR": 0.0,
+      "netPerMWh": 0.0,
+      "movedMWh": 0.0,
+      "flatBillEUR": 42674.7132
+    }
+  }
+}

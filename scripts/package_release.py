@@ -30,9 +30,11 @@ def package():
     DOWNLOADS.mkdir(exist_ok=True)
     # Treat issue times in the source as data. This makes the authorship metadata and ZIP reproducible.
     stamp=json.loads((DIST/'data/price-forecast-2026-12-07.json').read_text())['origin']
-    for record in sorted((DIST/'data/forward').glob('*.json')):
-        fields=json.loads(record.read_text());candidate=fields.get('scoredAt',fields.get('origin',stamp))
-        if datetime.fromisoformat(candidate)>datetime.fromisoformat(stamp):stamp=candidate
+    for folder in ('forward','regional','model-lab'):
+        for record in sorted((DIST/'data'/folder).glob('*.json')):
+            fields=json.loads(record.read_text())
+            candidate=fields.get('scoredAt') or fields.get('origin') or fields.get('observedAt') or stamp
+            if datetime.fromisoformat(candidate)>datetime.fromisoformat(stamp):stamp=candidate
     runs=sorted((DIST/'data/runs').glob('*.json'))
     if runs:
         last=json.loads(runs[-1].read_text())['finishedAt']
