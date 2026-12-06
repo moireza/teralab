@@ -30,7 +30,9 @@ def embedded(x):return json.dumps(x,ensure_ascii=False,separators=(",",":"),allo
 def read(name):
     return json.loads((DATA/name).read_text())
 def href(label,url,cl="textlink",new=False):
-    return f'<a class="{e(cl)}" href="{e(url)}"'+(' target="_blank" rel="noreferrer"' if new else '')+'>'+e(label)+'</a>'
+    downloads = {"/downloads/power-observatory-source.zip": "TeraLab-source.zip", "/downloads/norway-power-observatory.bundle": "TeraLab.bundle"}
+    attachment = ' download="' + downloads[url] + '"' if url in downloads else ""
+    return f'<a class="{e(cl)}" href="{e(url)}"' + attachment +(' target="_blank" rel="noreferrer"' if new else '')+'>'+e(label)+'</a>'
 def button(label,url,cl=""):
     return href(label,url,"button "+cl)
 def zone_url(section,zone):
@@ -80,6 +82,14 @@ def page_schema(path, title, desc, modified):
                        "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": HOST + "/data/price-ledger.csv"}}
         graph.append(dataset)
         page["mainEntity"] = {"@id": dataset["@id"]}
+    if path == "/forecasts/":
+        record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
+                  "name":"TeraLab Norwegian day-ahead price forecast register",
+                  "description":"Dated forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
+                  "creator":{"@id":author["@id"]}, "spatialCoverage":"Norway, NO1 through NO5",
+                  "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST + "/data/regional-forecasts.csv"}}
+        graph.append(record)
+        page["mainEntity"] = {"@id":record["@id"]}
     return {"@context": "https://schema.org", "@graph": graph}
 
 

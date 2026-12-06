@@ -156,7 +156,7 @@ def tools_page(spot=None, settled=None):
                  ("eSett reference data", "/data/esett-reference.json")])),
         local_method,
         major("Downloads"),
-        '<div class="actions">'+button("Excel workbook", "/downloads/Power-Observatory.xlsx", "solid")+
+        '<div class="actions">'+button("Excel workbook", "/downloads/TeraLab.xlsx", "solid")+
         button("Download open source", "/downloads/power-observatory-source.zip", "outline")+'</div>',
         '<script src="/assets/tools.js" defer></script>',
     ]

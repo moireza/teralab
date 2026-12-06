@@ -22,15 +22,15 @@ def metric(label, icon, value, unit, period, url, values, tone):
             + mini_trace(values,tone) + f'<span class="metric-period">{e(period)}</span></a>')
 
 
-def hero(latest):
+def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norway’s<br>power<br><span>outlook.</span></h1>'
-            '<p class="hero-deck">Open price forecasts for NO2. Weather, water and power data across all five Norwegian bidding zones.</p>'
+            '<p class="hero-deck">Day-ahead price forecasts for all five Norwegian bidding zones. Explore the weather, water and power data behind the markets.</p>'
             '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Open forecast tracker">'
             '<span class="flight-label"><span>Open forecast tracker</span><span aria-hidden="true">Get the latest call</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
             '<a class="hero-secondary" href="#market-pulse">Explore the data <span aria-hidden="true">↓</span></a></div></div>'
-            '<div class="hero-field">'+instrument(latest)+'</div></div></section>')
+            '<div class="hero-field">'+instrument(latest, country)+'</div></div></section>')
 
 
 def providers():
@@ -72,14 +72,16 @@ def market_desks():
             '<span aria-hidden="true">↗</span></a></div><div class="capability-list">'+rows+'</div></div></section>')
 
 
-def live_band(live):
-    lead = live["leader"]
+def live_band(regional):
+    lead = regional["leader"]
     if lead:
-        value = (f'<strong>{e(lead["label"])}</strong><span>Mean absolute error {snum(lead["mae"],2)} EUR/MWh. '
-                 f'Closer than the previous-day price on {snum(lead["winRatePct"],1)}% of {lead["scored"]} matched days.</span>')
+        names = {"ensemble":"Equal-weight ensemble", "lasso":"LASSO", "lightgbm":"LightGBM", "xgboost":"XGBoost", "nbeatsx":"NBEATSx"}
+        value = (f'<strong>{e(names[lead["model"]])} · lowest live error</strong><span>{snum(lead["mae"],2)} EUR/MWh '
+                 f'across five areas over {lead["days"]} verified delivery days.</span>')
     else:
-        value = (f'<strong>{live["issued"]} {"forecast" if live["issued"] == 1 else "forecasts"} issued · {live["scored"]} verified</strong>'
-                 f'<span>Rankings open after {live["minimumForLeader"]} matched auction outcomes.</span>')
+        total = regional["issuedDeliveries"]
+        value = (f'<strong>Five areas · {total} published delivery {"day" if total == 1 else "days"}</strong>'
+                 f'<span>{regional["settledDeliveries"]} delivery days verified against settlement.</span>')
     return ('<aside class="record-strip" aria-label="Forward record">'+glyph("forecast")+'<div>'+value+'</div>'
             + '<div class="record-links">' + href('Live scorecard','/forecasts/','section-link')
             + href('Forecast results','/research/','section-link') + '</div></aside>')
@@ -109,13 +111,13 @@ def work_with_data():
                     '<i aria-hidden="true">↗</i></span></a>' for icon,label,text,url in entries)
     details = disclosure("Data, code and methods",
                          '<p>Forecasts are archived before the auction. Each source has its own publication date and unit.</p>'
-                         + '<p class="footlinks">'+href("Data library","/data/")+href("Excel workbook","/downloads/Power-Observatory.xlsx")
+                         + '<p class="footlinks">'+href("Data library","/data/")+href("Excel workbook","/downloads/TeraLab.xlsx")
                          +href("Source code","/downloads/power-observatory-source.zip")+href("Methods and author","/about/")+'</p>')
     return ('<section class="usecases" aria-labelledby="tools-title"><div class="wrap"><h2 id="tools-title">Work with the data.</h2>'
             '<div class="audience-grid">'+cards+'</div>'+details+'</div></section>')
 
 
-def home(market, live):
+def home(market, live, regional):
     area = reservoir_now(market,"NO2")
     balancing = read("balancing.json")
     latest_balance = balancing["latest_day"]["zones"]["NO2"]["metrics"]
@@ -131,9 +133,9 @@ def home(market, live):
                      [r["zones"]["NO2"]["mean_abs_spread_eur_mwh"] for r in balancing["daily"][-14:]],"sea"))
     price_chart = chart("spot-monitor","Day-ahead prices","NO2 · Southwestern Norway",curve,[("Cleared price","#ff8174")],
                         "EUR/MWh",[("7D",7),("30D",30),("90D",90)],30,"/data/spot-daily.csv")
-    body = (hero(live["latest"])+providers()+'<section class="market-snapshot wrap" id="market-pulse" aria-labelledby="snapshot-title">'
+    body = (hero(live["latest"], regional["records"][-1])+providers()+'<section class="market-snapshot wrap" id="market-pulse" aria-labelledby="snapshot-title">'
             '<h2 id="snapshot-title">Market snapshot.</h2><div class="pulse-grid">'+pulse+'</div>'
-            '<div class="monitors">'+price_chart+atlas+'</div>'+live_band(live)+'</section>'
+            '<div class="monitors">'+price_chart+atlas+'</div>'+live_band(regional)+'</section>'
             +market_desks()+field_note(area)+work_with_data())
-    full("/", "TeraLab", "Norwegian day-ahead price forecasts, reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
+    full("/", "TeraLab", "Day-ahead electricity price forecasts for NO1 to NO5, Norwegian reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
          body,payload={"areas":areas})

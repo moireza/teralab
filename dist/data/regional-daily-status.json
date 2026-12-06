@@ -1,0 +1,56 @@
+{
+  "dataset": "Five-area Norwegian daily day-ahead settlement reference",
+  "status": "current",
+  "checkedAt": "2026-12-06T12:27:17Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-06T12:27:23Z",
+  "lastCompleteVerificationAt": "2026-12-06T12:27:17Z",
+  "requestedThrough": "2026-12-05",
+  "firstCompleteDay": "2021-11-01",
+  "lastCompleteDay": "2026-12-05",
+  "completeDays": 1861,
+  "unit": "EUR/MWh",
+  "zoneOrder": [
+    "NO1",
+    "NO2",
+    "NO3",
+    "NO4",
+    "NO5"
+  ],
+  "timezone": "Europe/Oslo",
+  "revisionDays": 15,
+  "verifiedDaysThisRun": 15,
+  "addedDates": [],
+  "revisedDates": [],
+  "incompleteSourceDays": [],
+  "unpublishedDates": [],
+  "providerErrors": [],
+  "requests": [
+    {
+      "from": "2026-11-21",
+      "stopExclusive": "2026-12-06",
+      "observedAt": "2026-12-06T12:27:23Z",
+      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-11-20T23%3A00%3A00.000Z&end=2026-12-05T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+      "sourceSha256": "e0ac6e2624a3f5a860b0f9e23687e2890872debf3f15ff1b75268a687faa7e0b",
+      "sourceAreaRows": 7200,
+      "usableAreaRows": 7200,
+      "expectedAreaRows": 7200,
+      "allExpected": true,
+      "invalid": {}
+    }
+  ],
+  "seed": {
+    "file": "regional-daily.csv",
+    "sha256": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+    "firstDate": "2021-11-01",
+    "lastDate": "2026-12-05"
+  },
+  "output": "regional-daily-latest.csv",
+  "outputSha256": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+  "reconciledPriorHashMismatch": false,
+  "rowObservationLog": [],
+  "description": "Completely observed days from eSett EXP14. Existing rows survive partial or unavailable provider data. The row observation log starts with additions or changes after the tracked historical seed.",
+  "source": "https://api.opendata.esett.com/EXP14/Prices",
+  "publisherLicenseDeclaration": "https://opendata.esett.com/",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "terms": "https://opendata.esett.com/terms"
+}

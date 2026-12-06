@@ -31,12 +31,18 @@ def source_dates():
         period = r.get("period") or "Unavailable"
         rows.append([href(r["name"],r["source"],"textlink",True), e(r["cadence"]),e(period),
                      e(oslo_time(r.get("lastSuccessfulCheck"))),chip(r["status"])])
+    regional_path = DATA / "regional-daily-status.json"
+    if regional_path.exists():
+        hist = read(regional_path.name)
+        rows.append([href("eSett · five-area price history", "/data/regional-daily-status.json"), "Daily",
+                     e(day(hist["lastCompleteDay"])), e(oslo_time(hist.get("lastSuccessfulSourceCheckAt"))),
+                     chip({"current":"ok","source_unavailable":"retained"}.get(hist["status"],hist["status"]))])
     note = ('<p class="hint rule">The source period is the period represented by the figures. A check can succeed while a provider is still preparing its next release.</p>'
             + linkrow([('Source receipts and provider details','/data/fundamentals-status.json'),('Official statistical releases','/data/official-statistics-status.json'),('Available series','/data/')]))
     return table(['Source','Publication cycle','Source period','Last successful check','State'],rows,'update-dates',True)+note
 
 
-def update_page(live):
+def update_page(live, regional):
     paths = sorted((DATA/'runs').glob('*.json'),reverse=True)
     history = [(p.name, json.loads(p.read_bytes())) for p in paths]
     latest = history[0][1] if history else {}
@@ -55,8 +61,10 @@ def update_page(live):
     weather = read("weather-forward.json")
     balance = read("balancing.json")
     weather_time = max((f["target_at"] for zone in weather["latest"].values() for f in zone.values()),default=None)
+    regional_issue = regional["records"][-1]
     model_rows = [
-        [href("NO2 price models","/forecasts/"),e(day(forecast["date"])+" delivery") if forecast else "Awaiting issue",e(oslo_time(forecast["issuedAt"])) if forecast else "Pending"],
+        [href("Price models · all five areas","/forecasts/"), e(day(regional_issue["target"])+" delivery"), e(oslo_time(regional_issue["issuedAt"]))],
+        [href("Hourly NO2 study","/forecasts/no2/"),e(day(forecast["date"])+" delivery") if forecast else "Awaiting issue",e(oslo_time(forecast["issuedAt"])) if forecast else "Pending"],
         [href("Weather verification","/weather/forward/"),e(day(weather_time)+" station target"),e(oslo_time(weather["updated_at"]))],
         [href("Imbalance settlement","/market/balancing/"),e(day(balance["latest_complete_date"])+" complete price day"),e(oslo_time(balance["as_of_utc"]))]]
     runs=[]

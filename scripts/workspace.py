@@ -44,9 +44,12 @@ def glyph(name, extra=""):
     return f'<svg class="glyph {escape(extra)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
 
 
-MARK = ('<svg class="observatory-mark" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true">'
-        '<g stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="square">'
-        '<path d="M2 25 14 5l6 10 5-8 11 18"/><path d="m5 29 9-15 6 10 5-8 8 13"/></g></svg>')
+MARK = '''<svg xmlns="http://www.w3.org/2000/svg" class="teralab-mark" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-width="2.7" stroke-linecap="butt" stroke-linejoin="round">
+    <path d="M2 25 13.25 5.5h2.1l5.4 9.35 4.5-7.8L36 25.05"/>
+    <path d="m5.5 29 8.95-15.5 6.3 10.9 4.5-7.8 7.15 12.4"/>
+  </g>
+</svg>'''
 
 
 def brand():
@@ -58,7 +61,7 @@ def brand():
 AREAS = {"NO1": "Eastern Norway", "NO2": "Southwestern Norway", "NO3": "Central Norway", "NO4": "Northern Norway", "NO5": "Western Norway"}
 PAGES = {
     "overview": ("Overview", "/", "overview", "Workspace", "home briefing dashboard market pulse"),
-    "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live price prediction accuracy win rate ledger auction NO2"),
+    "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas"),
     "prices": ("Spot prices", "/market/prices/", "trade", "Markets", "day ahead wholesale electricity history NOK EUR"),
     "reservoirs": ("Reservoirs & inflow", "/market/", "hydro", "Markets", "water hydro hydrology NVE magazines storage"),
     "weather": ("Weather stations", "/weather/", "weather", "Markets", "MET temperature wind rain Oslo Kristiansand"),
@@ -78,7 +81,7 @@ PAGES = {
     "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
     "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
     "source": ("Download source code", "/downloads/power-observatory-source.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
-    "excel": ("Download Excel workbook", "/downloads/Power-Observatory.xlsx", "download", "Downloads", "xlsx spreadsheet"),
+    "excel": ("Download Excel workbook", "/downloads/TeraLab.xlsx", "download", "Downloads", "xlsx spreadsheet"),
 }
 
 
@@ -131,7 +134,7 @@ def navigation(current):
 
 
 def rail_tail():
-    return ('<div class="rail-tail"><a class="source-mark" href="/downloads/power-observatory-source.zip" download>'
+    return ('<div class="rail-tail"><a class="source-mark" href="/downloads/power-observatory-source.zip" download="TeraLab-source.zip">'
             + glyph("code") + '<span>Open source<small>Apache 2.0</small></span></a>'
             + '<a class="creator" href="/about/"><span class="initials" aria-hidden="true">MA</span>'
               '<span>Mohammad Allahdadi<small>Project creator</small></span></a></div>')
@@ -186,7 +189,7 @@ def chrome(path):
 def command_palette():
     items = list(PAGES.values())
     for zone, area in AREAS.items():
-        for label, section, icon in [("Reservoirs","market","hydro"),("Weather","weather","weather"),("Balancing","market/balancing","balance")]:
+        for label, section, icon in [("Price forecast","forecasts","forecast"),("Reservoirs","market","hydro"),("Weather","weather","weather"),("Balancing","market/balancing","balance")]:
             items.append((f"{zone} {label.lower()}",f"/{section}/{zone.lower()}/",icon,area,area + " bidding zones"))
     actions = []
     for idx,(label, url, icon, section, keywords) in enumerate(items):

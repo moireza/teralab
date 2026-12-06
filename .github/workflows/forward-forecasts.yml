@@ -1,4 +1,4 @@
-name: Publish prospective NO2 forecasts
+name: Publish Norwegian power forecasts
 on:
   workflow_dispatch:
   schedule:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: no2-forward-ledger
+  group: power-forecast-ledger
   cancel-in-progress: false
 jobs:
   research:

@@ -14,6 +14,8 @@ from live_pages import live_page
 from market_live import balance_pages, weather_forward_page
 from product_pages import product_pages
 from tools_page import tools_page
+from regional_pages import regional_register, national_pages, regional_area_pages, record_url
+from market_workbook import build_workbook
 from update_page import update_page
 from ui import CHART_FILES, DATA, DIST, HOST, ZONES, read
 
@@ -22,7 +24,11 @@ def build():
     CHART_FILES.clear()
     market, prices, weather = (read(n+'.json') for n in ('market','price','weather'))
     live=build_live()
-    home(market, live)
+    regional = regional_register()
+    national_pages(regional)
+    regional_area_pages(regional)
+    build_workbook(regional["records"])
+    home(market, live, regional)
     models_page(prices)
     for zone in ZONES:
         market_page(market, zone)
@@ -33,10 +39,10 @@ def build():
     prices_page()
     for release in live["releases"]:
         dated_forecast(release)
-    evidence(prices,live)
+    evidence(prices,live,regional)
     flexible()
-    live_page(live)
-    update_page(live)
+    live_page(live, regional)
+    update_page(live, regional)
     balance_pages()
     weather_forward_page()
     product_pages()
@@ -62,6 +68,8 @@ def build():
     changed = {'/updates/': live['lastCompletedRun']['finishedAt']} if live['lastCompletedRun'] else {}
     for record in live['releases']:
         changed['/forecasts/no2/' + record['date'] + '/'] = record['scoredAt'] or record['issuedAt']
+    for record in regional["records"]:
+        changed[record_url(record["target"])] = record["scoredAt"] or record["issuedAt"]
     for path in sorted(DIST.rglob('index.html')):
         url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
         SubElement(url,'{'+ns+'}loc').text=HOST+uri

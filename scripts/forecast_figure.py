@@ -2,7 +2,7 @@
 from datetime import datetime
 from math import ceil, floor, isfinite, log10
 from zoneinfo import ZoneInfo
-from ui import DATA, day, e, href, read, snum
+from ui import DATA, ZONES, day, e, href, read, snum
 from workspace import glyph
 
 
@@ -88,33 +88,46 @@ def model_comparison(release):
             f'<span class="figure-zone">Scale {snum(lo,0)} to {snum(hi,0)}</span></div>')
 
 
-def instrument(release):
-    if not release:
-        return ('<article class="forecast-instrument"><h2>NO2 price forecast</h2><p class="instrument-empty">'
-                'Waiting for the first published issue.</p>'+href("Open the tracker","/forecasts/")+'</article>')
-    rows, replay = hourly_profile(release)
-    status = "Auction verified" if release["actual"] is not None else "Outcome pending"
-    profile = hourly_chart(rows,release["date"])
-    models = model_comparison(release)
-    hourly_label = "Hourly replay" if replay else "Hourly profile"
-    original_path = release["forecastPath"]
-    profile_path = f'/data/forward/{release["date"]}.hourly-replay.json' if replay else original_path
-    def tab(name, label, active):
-        return (f'<button type="button" role="tab" id="tab-{name}" aria-controls="figure-{name}" '
-                f'aria-selected="{str(active).lower()}" tabindex="{0 if active else -1}">{label}</button>')
-    active = bool(rows)
-    return ('<article class="forecast-instrument" aria-labelledby="instrument-title">'
-            '<header class="instrument-title"><h2 id="instrument-title">'+glyph("activity")+'NO2 price forecast</h2>'
-            f'<time datetime="{e(release["date"])}">{day(release["date"])}</time></header>'
-            '<div class="instrument-readout"><div><p class="instrument-number">'+snum(release["models"]["ensemble"],2)
-            +'<small>€/MWh</small></p><p class="instrument-unit">Day-ahead ensemble mean</p></div>'
-            f'<span class="outcome"><i></i>{status}</span></div>'
-            +'<div class="instrument-foot"><div class="figure-tabs" role="tablist" aria-label="Forecast view">'
-            +tab('hours',hourly_label,active)+tab('models','Model comparison',not active)+'</div>'
-            +f'<a class="figure-source" href="{e(profile_path if active else original_path)}" data-hours="{e(profile_path)}" '
-            f'data-models="{e(original_path)}" aria-label="Open data for the selected forecast view">JSON '+glyph("download")+'</a></div>'
-            +f'<div class="instrument-view" id="figure-hours" role="tabpanel" tabindex="0" aria-labelledby="tab-hours"'
-            +('' if active else ' hidden')+'>'+profile+'</div>'
-            +'<div class="instrument-view" id="figure-models" role="tabpanel" tabindex="0" aria-labelledby="tab-models"'
-            +(' hidden' if active else '')+'>'+models+'</div>'
-            +'</article>')
+def instrument(release, country):
+    estimates = [x["forecast"] for x in country["zones"].values()]
+    minimum, maximum = min(estimates), max(estimates)
+    area_rows = []
+    for zone, area in ZONES.items():
+        value = country["zones"][zone]["forecast"]
+        marker = 100 * (value - minimum) / (maximum - minimum) if maximum != minimum else 50
+        area_rows.append(f'<tr><th scope="row">{href(zone, "/forecasts/" + zone.lower() + "/")} <span>{e(area.replace(" Norway", ""))}</span></th>'
+                         f'<td class="model-scale" aria-hidden="true"><i style="--point:{marker:.2f}%"></i></td><td>{snum(value, 2)}</td></tr>')
+    areas = ('<table class="model-dots area-dots"><caption class="sr-only">Regional ensemble forecasts, EUR per MWh</caption><tbody>' +
+             ''.join(area_rows) + '</tbody></table><div class="figure-key"><span>Daily mean · EUR/MWh</span>' +
+             href("All area forecasts", "/forecasts/") + '</div>')
+    tabs = [("areas", "Price areas", areas, country["target"], "Norwegian price forecasts",
+             snum(minimum, 1) + " to " + snum(maximum, 1), "Lowest to highest area estimate",
+             "Settlement verified" if country["scorePath"] else "Outcome pending", country["forecastPath"])]
+    if release:
+        rows, replay = hourly_profile(release)
+        source = release["forecastPath"]
+        profile_file = "/data/forward/" + release["date"] + ".hourly-replay.json" if replay else source
+        fixed = (release["date"], "NO2 price forecast", snum(release["models"]["ensemble"],2), "Hourly study · Four-model daily mean",
+                 "Auction verified" if release["actual"] is not None else "Outcome pending")
+        if rows:
+            tabs.append(("hours", "NO2 replay" if replay else "NO2 hourly", hourly_chart(rows,release["date"]), *fixed, profile_file))
+        tabs.append(("models","NO2 models",model_comparison(release), *fixed, source))
+    controls, panels = [], []
+    for i, (key, label, content, target, heading, value, unit, state, source) in enumerate(tabs):
+        active = i == 0
+        controls.append(f'<button type="button" role="tab" id="tab-{key}" aria-controls="figure-{key}" aria-selected="{str(active).lower()}" '
+                        f'tabindex="{0 if active else -1}" data-date="{e(target)}" data-day="{e(day(target))}" data-title="{e(heading)}" '
+                        f'data-value="{e(value)}" data-unit="{e(unit)}" data-state="{e(state)}" data-source="{e(source)}">{e(label)}</button>')
+        panels.append(f'<div class="instrument-view" id="figure-{key}" role="tabpanel" tabindex="0" aria-labelledby="tab-{key}"'
+                      + ('' if active else ' hidden') + '>' + content + '</div>')
+    _, _, _, first_date, first_title, first_value, first_unit, first_state, first_source = tabs[0]
+    return ('<article class="forecast-instrument regional-instrument" aria-labelledby="instrument-title">'
+            '<header class="instrument-title"><h2 id="instrument-title">' + glyph("activity") +
+            '<span id="instrument-heading">' + e(first_title) + '</span></h2>' +
+            f'<time id="instrument-day" datetime="{e(first_date)}">{day(first_date)}</time></header>' +
+            '<div class="instrument-readout"><div><p class="instrument-number"><span id="instrument-value">' + e(first_value) +
+            '</span><small>€/MWh</small></p><p class="instrument-unit" id="instrument-unit">' + e(first_unit) + '</p></div>' +
+            '<span class="outcome"><i></i><span id="instrument-state">' + e(first_state) + '</span></span></div>' +
+            '<div class="instrument-foot"><div class="figure-tabs" role="tablist" aria-label="Forecast view">' + ''.join(controls) +
+            '</div><a class="figure-source" href="' + e(first_source) + '" aria-label="Download data for this view">JSON ' +
+            glyph("download") + '</a></div>' + ''.join(panels) + '</article>')

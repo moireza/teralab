@@ -15,17 +15,17 @@
     {
       "id": "power",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "7ca67cf22ac640e43cba440bdcc782207365c13c3879d3c5ad2638b9864cf5a9"
+      "sha256": "9be7b00dcd8e8953b3dd6a3902f2e3bbe3fab1813fecbebba6072bb0bdeff865"
     },
     {
       "id": "demand",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "595279d97b8ee2c281ab284d7290811273ac2e11adbff997c4b4a4687ab91f56"
+      "sha256": "e59101e77da315d0a96b525b660fd3dcf981650798bdb87c23f6e533d947c52f"
     },
     {
       "id": "exchange",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-06&endDate=2026-12-06",
-      "sha256": "76e1f85e2ca32a243e55b4b2542eeb3698649f5a6ec1f6bb7fa0af69b0097964"
+      "sha256": "e7f951fa0eb367737224fb512bd0323f3ca7c329d07335d9299c94fa5929ffe4"
     },
     {
       "id": "norgespris",
@@ -65,7 +65,7 @@
     {
       "id": "physicalFlow",
       "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-11-23&end=2026-11-29",
-      "sha256": "6f7adfe237c307c1732838a17e8d08ccc3b296dbd4037c02a81d3785142efa50"
+      "sha256": "18eb18f14d979425f5f7e04ecf5f35f60c9df07d59b4f29fdabddcdfbfb1870d"
     }
   ],
   "reports": [

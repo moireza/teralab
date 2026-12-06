@@ -1,8 +1,12 @@
 # TeraLab
 
-Created by **Mohammad Allahdadi, PhD in Finance**. An English-language public research site for Norwegian electricity forecasts, reservoirs, physical markets and reproducible financial simulations.
+Created by **Mohammad Allahdadi, PhD in Finance**. Open electricity price forecasts for all five Norwegian bidding zones, with reservoirs, weather and paper trading tools.
 
 [Open TeraLab](https://kraftobservatoriet-no2.moireza.chatgpt.site/)
+
+## Norwegian price forecasts
+
+The national desk publishes one local daily mean in EUR/MWh for each of NO1 to NO5. Both the four regional models and the separate hourly NO2 experiment record their inputs and estimates before the target auction. The national register and its CSV distinguish open calls from verified outcomes. The English TeraLab workbook includes the five-area register alongside the original trading sheets.
 
 ## Run the entire site
 
@@ -21,10 +25,10 @@ The archive contains the editable source and a ready-to-serve `dist` directory. 
 ## Clone the public code
 
 ```sh
-git clone https://kraftobservatoriet-no2.moireza.chatgpt.site/source.git norway-power-observatory
+git clone https://kraftobservatoriet-no2.moireza.chatgpt.site/source.git teralab
 ```
 
-Alternatively, download `norway-power-observatory.bundle` from the catalogue and use `git clone norway-power-observatory.bundle norway-power-observatory`. The commit uses an `.invalid` address to avoid publishing a personal email address.
+Alternatively, download `norway-power-observatory.bundle` from the catalogue and use `git clone TeraLab.bundle teralab`. The commit uses an `.invalid` address to avoid publishing a personal email address.
 
 ## What the release measures
 

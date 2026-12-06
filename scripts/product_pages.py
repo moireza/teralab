@@ -151,10 +151,15 @@ def products_page():
     estimate = reservoir["deltaMae"]
     ci = reservoir["meanGainCI95"]
     offerings = [
-        _product("Historical test and forward register", "NO2 price forecasts",
+        _product("Five-area forecast and forward register", "Norwegian day-ahead prices",
+                 "Compare the latest electricity price forecast for NO1, NO2, NO3, NO4 and NO5.",
+                 "Four models use historical area prices, a cleared NO2 auction reference and the calendar. Each issue is frozen before the target auction.",
+                 [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/regional-forecasts.csv"),
+                  ("Historic five-area results", "/data/regional-study.json")]),
+        _product("Historical test and forward register", "NO2 hourly price study",
                  "Open the latest dated NO2 forecast, compare the four fitted models and follow each original forecast through verification.",
                  f"Across {tested['days']} eligible delivery days, the ensemble’s mean absolute error was {snum(models['ensemble']['mae'],2)} EUR/MWh. Carrying forward the previous day gave {snum(models['persistence']['mae'],2)} EUR/MWh. The forward register shows which later outcomes have been scored.",
-                 [("Forward register", "/forecasts/"), ("Model scorecard", "/models/"), ("Daily observations", "/data/price-ledger.csv")]),
+                 [("NO2 hourly register", "/forecasts/no2/"), ("Model scorecard", "/models/"), ("Daily observations", "/data/price-ledger.csv")]),
         _product("Weekly public estimates and paired test", "Hydrology and reservoir risk",
                  "Track reservoir levels in the five bidding zones, then inspect how NVE’s within-week inflow estimates compared with its following bulletin.",
                  f"On {hydro['n']} Norwegian weeks the national inflow nowcast had {snum(hydro['mae'],2)} TWh mean absolute error versus {snum(hydro['baselineMae'],2)} TWh for the previous week. In the separate NO2 price test, adding delayed reservoir figures reduced MAE by {snum(estimate,3)} EUR/MWh. Its paired 95% interval ran from {snum(ci[0],3)} to {snum(ci[1],3)} and includes zero.",
@@ -176,7 +181,7 @@ def products_page():
                  "Find the cheapest continuous charging session for a household or fleet.",
                  "The tool identifies the price source, bidding zone and local delivery day. Energy, charging power, exchange rate, tariff and available hours are editable.",
                  [("Find a charging window", "/tools/#household"), ("Prices by area", "/market/prices/"),
-                  ("English workbook", "/downloads/Power-Observatory.xlsx")]),
+                  ("English workbook", "/downloads/TeraLab.xlsx")]),
     ]
     hypotheses = [
         _hypothesis("Can a public spread alert identify tight transmission days?",

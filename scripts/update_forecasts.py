@@ -54,13 +54,32 @@ def write_receipt(record):
         Path(temp.name).unlink(missing_ok=True)
 
 
+def regional_jobs(python, local):
+    folder = DATA / "regional"
+    cli = RESEARCH / "regional/regional_ledger.py"
+    target = local.date() + timedelta(days=2 if local.hour >= 13 else 1)
+    results = []
+    for path in sorted(folder.glob("????-??-??.regional.forecast.json")):
+        day = path.name.split(".")[0]
+        if day < local.date().isoformat() and not (folder / (day + ".regional.score.json")).exists():
+            results.append(run_task("Score five areas " + day, [python, str(cli), "score", day, "--archive", str(folder)]))
+    label = "Issue five areas " + target.isoformat()
+    if (folder / (target.isoformat() + ".regional.forecast.json")).exists():
+        results.append({"step": label, "status": "already-issued"})
+    elif local.hour == 12:
+        results.append({"step": label, "status": "cutoff-passed"})
+    else:
+        results.append(run_task(label, [python, str(cli), "issue", target.isoformat(), "--archive", str(folder)]))
+    return results
+
+
 def issue_and_score(python, options):
     now = clock()
     local = now.astimezone(OSLO)
     # Between the noon deadline and the next issue window, report the call already due.
     between_windows = 12 <= local.hour < 14
     delivery = local.date() + timedelta(days=1 if local.hour < 14 else 2)
-    results = []
+    results = regional_jobs(python, local)
     cli = RESEARCH / "price/forward_ledger.py"
     settled_through = local.date() + timedelta(days=1 if local.hour >= 14 else 0)
     for path in sorted(ARCHIVE.glob("????-??-??.forecast.json")):
@@ -95,6 +114,7 @@ def issue_and_score(python, options):
             if outcome.exists() and not (ARCHIVE / (day + ".challenger.score.json")).exists():
                 results.append(run_task("Score shadow CatBoost " + day,
                                         [python,str(challenger),"score",day,"--archive",str(ARCHIVE),"--outcome",str(outcome)]))
+    results.append(run_task("Check five-area price history", [sys.executable, str(ROOT / "scripts/refresh_regional_daily.py"), "--out", str(DATA)]))
     weather = RESEARCH / "weather-live/live_weather.py"
     if weather.is_file():
         results.append(run_task("Update five weather stations", [sys.executable, str(weather), "run",

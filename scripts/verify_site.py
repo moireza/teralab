@@ -30,6 +30,10 @@ class Page(HTMLParser):
             if a.get(key):self.hrefs.append(a[key])
 
 
+def sha256_file(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
@@ -94,7 +98,23 @@ def verify():
     assert abs(sum(float(x['savingVsPreviousDayEur']) for x in flex)-1091.5581)<0.005
     assert (DATA/'forward/2026-12-07.forecast.json').read_bytes()==(DATA/'price-forecast-2026-12-07.json').read_bytes()
     w=json.loads((DATA/'weather.json').read_text());assert len(w['locations'])==5 and w['metrics']['temperature']['n']==1554
+    regional = json.loads((DATA / "regional-scorecard.json").read_bytes())
+    regions = {"NO1", "NO2", "NO3", "NO4", "NO5"}
+    for issue in regional["records"]:
+        assert set(issue["zones"]) == regions
+        assert sha256_file(DIST / issue["forecastPath"].lstrip("/")) == issue["sha256"]
+        assert all(abs(z["forecast"] - mean(z["models"][m] for m in ("lasso","xgboost","lightgbm","nbeatsx"))) < 0.00011 for z in issue["zones"].values())
+    study = json.loads((DATA / "regional-study.json").read_bytes())
+    with (DATA / "regional-backtest.csv").open() as source:
+        backtest = list(csv.DictReader(source))
+    assert len(backtest) == study["period"]["zoneDays"] == len({(r["date"],r["zone"]) for r in backtest})
+    for zone in regions:
+        sample = [r for r in backtest if r["zone"] == zone]
+        for model in ("ensemble","availableBaseline","previousDayMarket"):
+            assert abs(mean(abs(float(r["actual"])-float(r[model])) for r in sample)-study["zones"][zone]["metrics"][model]["mae"]) < 0.0001
+    with ZipFile(DIST / "downloads/TeraLab.xlsx") as wb:
+        assert wb.testzip() is None and b'Norway prices' in wb.read("xl/workbook.xml")
     with ZipFile(DIST/'downloads/Power-Observatory.xlsx') as wb:assert wb.testzip() is None
-    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes and all seven daily forecast MAEs.')
+    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes and the regional and hourly model scorecards.')
 
 if __name__=='__main__':verify()

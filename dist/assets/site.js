@@ -39,7 +39,14 @@
         document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
       }
       const source = figures.parentElement.querySelector('.figure-source');
-      source.href = tab.id === 'tab-hours' ? source.dataset.hours : source.dataset.models;
+      source.href = tab.dataset.source;
+      set('instrument-heading', tab.dataset.title);
+      set('instrument-value', tab.dataset.value);
+      set('instrument-unit', tab.dataset.unit);
+      set('instrument-state', tab.dataset.state);
+      const dateNode = document.getElementById('instrument-day');
+      dateNode.dateTime = tab.dataset.date;
+      dateNode.textContent = tab.dataset.day;
       if (moveFocus) tab.focus();
     }
     for (const tab of tabs) {

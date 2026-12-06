@@ -407,8 +407,8 @@ def market_page(m, zone, overview=False):
                     "Weather in " + zone,
                     ui.zone_url("weather", zone) if zone in ui.ZONES else "/weather/no2/",
                 ),
-                ("NO2 price models", "/models/"),
-                ("Open Excel workbook", "/downloads/Power-Observatory.xlsx"),
+                ("Price forecast for " + zone, ui.zone_url("forecasts", zone)),
+                ("Open Excel workbook", "/downloads/TeraLab.xlsx"),
                 ("Source data and licences", "/data/"),
             ]
         ),
@@ -943,7 +943,7 @@ def system_page(m):
             [
                 ("NO2 spot model evidence", "/models/"),
                 ("Southwestern weather outlook", "/weather/no2/"),
-                ("Power workbook", "/downloads/Power-Observatory.xlsx"),
+                ("Power workbook", "/downloads/TeraLab.xlsx"),
                 ("Research data and sources", "/data/"),
             ]
         ),

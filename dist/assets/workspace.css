@@ -28,7 +28,7 @@ body {background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--type);let
 .workspace-top {position:sticky;top:0;z-index:15;border-bottom:1px solid var(--line)}
 .top-inner {width:min(calc(100% - 2 * clamp(1.1rem,2.5vw,3rem)),94rem);height:var(--mast);margin:auto;display:flex;align-items:center;gap:clamp(1rem,3.4vw,4rem)}
 .wordmark {display:inline-flex;align-items:center;gap:.62rem;text-decoration:none;color:var(--ink);width:fit-content;flex:none}
-.observatory-mark {color:var(--salmon);width:2.17rem;height:2.02rem;flex:none}
+.teralab-mark {color:var(--salmon);width:2.17rem;height:2.02rem;flex:none}
 .wordmark>span {display:block;font:550 1.02rem/.99 var(--type);letter-spacing:-.046em}
 .wordmark strong {display:block;font:inherit}
 .mast-links,.top-actions,.top-freshness,.command-trigger,.icon-btn,.mobile-toggle,.rail-toggle {display:flex;align-items:center}
@@ -408,7 +408,7 @@ body dialog:not([open]) {display:none}
   .top-actions {gap:.4rem}
   .top-freshness {font-size:.59rem;gap:.05rem}
   .wordmark span {font-size:.93rem}
-  .observatory-mark {width:1.9rem}
+  .teralab-mark {width:1.9rem}
   .wordmark {gap:.36rem}
   .figure-key,.instrument-foot,.instrument-title time,.instrument-unit {font-size:.61rem}
   .instrument-plot text {font-size:13px}
@@ -465,4 +465,15 @@ body dialog:not([open]) {display:none}
 @media (max-width:620px) {
   .record-strip .record-links {margin-inline-start:0}
   .calculator .cols {gap:.75rem}
+}
+
+.regional-instrument .instrument-number {font-size:clamp(2rem,3.85vw,3.4rem)}
+.regional-instrument .instrument-number small {margin-inline-start:.4rem}
+.area-dots th a {color:var(--link);text-decoration:none}
+.area-dots th a:hover,.area-dots th a:focus-visible {text-decoration:underline}
+.area-dots th span {font:400 .77rem var(--type);color:var(--dim);margin-inline-start:.25rem}
+.area-dots .model-scale {width:24%}
+@media (max-width:500px) {
+  .regional-instrument .figure-tabs {gap:.5rem}
+  .area-dots th span {font-size:.71rem}
 }
