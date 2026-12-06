@@ -137,6 +137,14 @@ def verify():
                 archive = DIST / spec["archive"].lstrip("/")
                 assert archive.is_file() and len(json.loads(archive.read_bytes())) == spec["count"]
     assert urls == expected_urls
+    from discovery import MANIFEST, signature
+    search_pages = json.loads((DIST / MANIFEST).read_text())
+    assert search_pages["origin"] == HOST
+    for item in sitemap.findall("{*}url"):
+        route = item.findtext("{*}loc")[len(HOST):]
+        entry = search_pages["pages"][route]
+        assert item.findtext("{*}lastmod") == entry["modified"]
+        assert signature((DIST / route.lstrip("/") / "index.html").read_text()) == entry["sha256"], route
     for raw in (DATA / "forward").glob("????-??-??.forecast.json"):
         target = raw.name.split(".")[0]
         record = (DIST / "forecasts/no2" / target / "index.html").read_text()

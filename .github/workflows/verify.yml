@@ -24,3 +24,4 @@ jobs:
         run: |
           python3 scripts/verify_site.py
           python3 -m unittest discover -s scripts -p 'test_*.py'
+          node --test scripts/test_analytics.mjs

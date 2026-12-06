@@ -7,7 +7,7 @@ import math
 from zoneinfo import ZoneInfo
 from statistics import mean
 
-from ui import DATA, ZONES, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
+from ui import AREA_CITIES, DATA, ZONES, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 from workspace import oslo_time
 from individual_forecasts import LABELS as INDIVIDUAL_LABELS, MODELS, point_table, single_history, times
 
@@ -139,13 +139,31 @@ def national_pages(register):
           +card("Delivery on "+day(latest["target"]),point_table(latest)+area_links,"Local daily mean · EUR/MWh")
           +linkrow([("Compare model accuracy","/forecasts/model-portfolios/"),("Dated forecasts",record_url(latest["target"])),
                     ("Download seven-model CSV","/data/individual-price-forecasts.csv")])
-          +disclosure("When were the forecasts issued?",times(latest)+"<p>Each group uses the same archived inputs. Prices are scored after delivery.</p>")
+          +disclosure("How are forecasts verified?",times(latest)+"<p>Each forecast is fixed before the auction. After delivery, we compare the daily mean with the first complete eSett reference for that area. A live leader needs 30 delivery days with all seven models and all five areas.</p>"
+                      +linkrow([("Latest dated record",record_url(latest["target"])),("eSett Open Data","https://opendata.esett.com/")]))
           +disclosure("Forecast history",archive)+historical_accuracy()
           +disclosure("Methods and data",linkrow([("Individual live scorecard","/data/individual-price-scorecard.json"),
                              ("Model combinations","/forecasts/model-portfolios/#combinations"),("Data sources","/updates/")])))
     full("/forecasts/","Norwegian electricity price forecasts for NO1 to NO5",
          "Compare seven open day-ahead power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
          '<div class="wrap content">'+body+'</div>',modified=updated)
+
+
+def area_title(code):
+    return f"{code} electricity price forecast for {AREA_CITIES[code]}"
+
+
+def area_answer(code, register):
+    latest = register["records"][-1]
+    values = latest["individuals"][code].values()
+    date_label = day(latest["target"])
+    location = f"{AREA_CITIES[code]} and the rest of {ZONES[code]}"
+    if not values:
+        return f"The daily wholesale price forecast for {location} is pending for {date_label}."
+    spread = f"{price(min(values))} to {price(max(values))} EUR/MWh"
+    answer = f"For delivery on {date_label}, {len(values)} models put the daily wholesale price for {location} at {spread}."
+    actual = latest["zones"][code]["actual"]
+    return answer + (" Settlement is pending." if actual is None else f" The settlement reference was {price(actual)} EUR/MWh.")
 
 
 def region_section(code,register):
@@ -165,14 +183,15 @@ def region_section(code,register):
                    str(tracker["settledDays"])+" matched delivery days")
     else:
         body+="<p class='hint space'>Live errors appear after the first settled delivery.</p>"
-    return body+linkrow([("All price areas","/forecasts/"),("Model comparisons","/forecasts/model-portfolios/")])
+    return body+linkrow([("Dated forecast", record_url(r["target"])),("All price areas","/forecasts/"),
+                         (code+" market data","/market/"+code.lower()+"/"),("Model accuracy","/forecasts/model-portfolios/")])
 
 
 def regional_area_pages(register):
     for code, area in ZONES.items():
         if code == "NO2":
             continue
-        title = code + " electricity price forecast"
-        description = "Track day-ahead prices in " + area + ". Compare TeraLab’s local estimates with subsequent settlement."
+        title = area_title(code)
+        description = area_answer(code, register)
         body = head(title + ".",description) + region_section(code, register)
         full("/forecasts/" + code.lower() + "/", title, description, '<div class="wrap content">' + body + '</div>')

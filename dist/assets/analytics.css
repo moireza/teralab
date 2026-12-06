@@ -1,0 +1,17 @@
+.analytics-consent[hidden], .analytics-choice[hidden] { display: none }
+.analytics-choice { color: inherit; background: none; border: 0; padding: 0; font: inherit; cursor: pointer }
+.analytics-choice:hover, .analytics-choice:focus-visible { text-decoration: underline }
+.analytics-consent {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20; max-width: 25rem;
+  margin-left: 1rem; padding: .9rem 1rem; border: 1px solid #5c5c5c; border-radius: .75rem;
+  background: #242424; color: #f3f3f3; box-shadow: 0 5px 25px #0004;
+}
+.analytics-consent p { font-size: .875rem; line-height: 1.45; margin: 0 0 .65rem }
+.analytics-consent strong { display: block; font-weight: 600 }
+.analytics-consent a { color: inherit; text-decoration: underline }
+.analytics-consent div { display: flex; gap: .5rem }
+.analytics-consent button {
+  border: 1px solid #818181; border-radius: .35rem; background: transparent;
+  color: inherit; font: inherit; font-size: .85rem; min-height: 2.75rem; padding: .3rem 1rem; cursor: pointer;
+}
+.analytics-consent button:hover, .analytics-consent button:focus-visible { background: #414141 }

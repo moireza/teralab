@@ -342,10 +342,13 @@
     function bind(slug, calculate, onChange) {
       const form = control(slug + "-form");
       const render = () => {
-        try { calculate(); }
+        try { calculate(); return true; }
         catch (error) { draw(control(slug + "-result"), "Check the inputs", [], error.message); }
       };
-      form.addEventListener("submit", event => { event.preventDefault(); render(); });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (render()) document.dispatchEvent(new CustomEvent("teralab:calculated", {detail: slug}));
+      });
       form.addEventListener("input", event => {
         if (event.target.tagName === "INPUT" && event.target.type !== "date") render();
       });

@@ -210,6 +210,11 @@ def command_palette():
             '<div class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></dialog>')
 
 
-def footer():
+def footer(analytics=False):
+    choice = '<button type="button" class="analytics-choice" data-analytics-settings>Analytics choices</button>' if analytics else ""
+    consent = ('<section class="analytics-consent" role="region" aria-label="Optional analytics" hidden>'
+               '<p><strong>Share usage statistics?</strong> Help TeraLab measure page visits, downloads and tool use with PostHog. '
+               '<a href="/about/#privacy">Privacy details</a></p><div><button type="button" data-analytics-choice="no">Decline</button>'
+               '<button type="button" data-analytics-choice="yes">Allow</button></div></section>') if analytics else ""
     return (f'<footer class="workspace-footer wrap"><span>TeraLab · <a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn">Mohammad Allahdadi</a></span>'
-            f'<div><a href="{repository_url()}">Source repository</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a></div></footer>')
+            f'<div><a href="{repository_url()}">Source repository</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>{choice}</div></footer>{consent}')

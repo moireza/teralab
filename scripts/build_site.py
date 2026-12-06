@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from xml.etree.ElementTree import Element, SubElement, ElementTree, register_namespace
+from discovery import write_discovery
 from home import home
 from library_pages import about, catalogue, dated_forecast, evidence, open_source, prices_page
 from market_pages import market_page, system_page
@@ -14,7 +14,7 @@ from live_pages import live_page
 from market_live import balance_pages, weather_forward_page
 from product_pages import product_pages
 from tools_page import tools_page
-from regional_pages import regional_register, national_pages, regional_area_pages, record_url
+from regional_pages import regional_register, national_pages, regional_area_pages
 from market_workbook import build_workbook
 from model_lab_page import model_lab_page
 from update_page import update_page
@@ -67,21 +67,7 @@ def build():
         if path.is_file() and not any(part.startswith('.') for part in path.relative_to(DATA).parts) and path.name!='manifest.json':
             output.append({'path':'/'+path.relative_to(DIST).as_posix(),'bytes':path.stat().st_size,'sha256':sha256(path.read_bytes()).hexdigest()})
     (DATA/'manifest.json').write_text(json.dumps({'publishedThrough':release,'files':output},indent=2)+'\n')
-    ns='http://www.sitemaps.org/schemas/sitemap/0.9';register_namespace('',ns);root=Element('{'+ns+'}urlset')
-    changed = {'/updates/': live['lastCompletedRun']['finishedAt']} if live['lastCompletedRun'] else {}
-    for record in live['releases']:
-        changed['/forecasts/no2/' + record['date'] + '/'] = record['scoredAt'] or record['issuedAt']
-    for record in regional["records"]:
-        changed[record_url(record["target"])] = record["scoredAt"] or record["issuedAt"]
-    if lab["records"]:
-        changed["/forecasts/model-portfolios/"] = max([r["scoredAt"] or r["origin"] for r in lab["records"]]+[r["scoredAt"] or r["issuedAt"] for r in read("combination-scorecard.json")["records"]])
-    for path in sorted(DIST.rglob('index.html')):
-        url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
-        SubElement(url,'{'+ns+'}loc').text=HOST+uri
-        if uri in changed:
-            SubElement(url,'{'+ns+'}lastmod').text=changed[uri]
-    ElementTree(root).write(DIST/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+HOST+'/sitemap.xml\n')
+    write_discovery(DIST, HOST)
     print(f'{len(list(DIST.rglob("index.html")))} English pages and {len(output)} downloadable datasets')
 
 if __name__=='__main__':build()

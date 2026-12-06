@@ -1,6 +1,6 @@
 """Present forward evidence and paper-market diagnostics without mixing historical tests."""
 from live_scorecard import MODELS
-from regional_pages import region_section
+from regional_pages import area_answer, area_title, region_section
 from ui import *
 
 
@@ -55,7 +55,8 @@ def live_page(x, regional):
     proof = card("Publication method", "<p>Forecast JSON is written once. A score is added separately after the auction and carries the forecast’s SHA-256. Site releases and the Git history preserve public versions. A hash verifies file integrity. The public release history establishes when it was visible.</p>"
                  "<p class=\"footnote rule\">The previous delivery day is an observable benchmark. An executable futures bid or ask for the same contract would require licensed pre-decision quotes and actual execution assumptions.</p>"
                  + linkrow([("Market rules","https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/"),("Paper futures desk","/tools/#trader"),("Complete historical tests","/models/")]))
-    body = head("NO2 electricity price forecast.", "Southwestern Norway. Compare seven regional daily models and a separate hourly price study.")
+    description = area_answer("NO2", regional)
+    body = head(area_title("NO2")+".", description)
     body += region_section("NO2", regional) + major("Hourly price study")
     body += '<div class="start-grid">' + live_headline(x) + comparison + '</div>'
     f=x["latest"]
@@ -87,5 +88,5 @@ def live_page(x, regional):
         text+=table(["Delivery","Issued in UTC","EUR/MWh","Record","Score"],shadow_rows,safe=True)
     body += disclosure("Read more about the CatBoost challenger",text+linkrow([("Daily challenger predictions","/data/challenger-daily.csv"),("Method and measured runtime","/data/challenger.json"),("Open model review","/research/open-models/")]))
     body += disclosure("How releases are verified",proof)+disclosure("Run history and coverage",live_health(x)+status+runs+f'<p class="footnote rule">Recent missing targets · {e(failed)}</p>'+href("Full update log","/updates/"))
-    full("/forecasts/no2/","NO2 electricity price forecast","Prospective NO2 price forecasts, verified auction outcomes, rolling win rate and daily run receipts.",
+    full("/forecasts/no2/",area_title("NO2"),description,
          '<div class="wrap content">'+body+'</div>',"Models")

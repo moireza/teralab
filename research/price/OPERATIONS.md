@@ -15,6 +15,12 @@ Run `sh research/price/ensure_runtime.sh` in each new checkout. It verifies or i
 
 The standalone GitHub Actions workflow also updates a repository when an operator enables it. It does not publish to the Sites deployment unless the linked Site task performs its own release. Use a compatible commercial endpoint or self-hosted weather archive for commercial traffic, under the provider’s terms.
 
+## Search discovery
+
+The public sitemap uses the last change to each page’s main content or search metadata. The open-source mirror runs `python3 scripts/notify_indexnow.py` after publication and caches accepted page hashes across runs. It validates the public key, reads the production sitemap and submits only added, changed or removed URLs. A failed submission leaves its previous checkpoint intact. An acknowledgement confirms receipt. Google Search Console and Bing Webmaster Tools use `https://teralab.no/sitemap.xml` as the permanent sitemap.
+
+Only public ownership tokens and the PostHog project token belong in `scripts/search-settings.json`. Optional keys are `google`, `bing`, `posthog` and `region` (EU by default). A valid project token enables consent controls. Visits, broad referral categories, download clicks and completed tool submissions are measured after opt-in. Verify receipt in the project's live event view after connecting a real token.
+
 ## Leaderboard and market comparison
 
 The national publisher also runs the three model portfolios after the original five-area issue. It stores their own pre-auction receipt under `dist/data/model-lab/`, matches a separate score to the first complete regional settlement and captures the previous-day area benchmark independently. A delayed component release leaves the available individual estimates visible with their own timestamps. Verify `/data/model-lab-scorecard.json`, the referenced forecast digest, all five zones and the projected procurement allocation after deploying. The first installation downloads the two hash-pinned Chronos files into the ignored local model cache. The regional historical study and figures are frozen and only require rebuilding when the research protocol changes. [Model portfolios operating notes](../regional/MODEL-LAB.md)

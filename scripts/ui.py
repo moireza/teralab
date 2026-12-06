@@ -2,6 +2,7 @@
 from datetime import date, datetime
 from html import escape
 from hashlib import sha256
+from discovery import integration_tags, search_settings
 import json
 import math
 from site_host import GITHUB, LINKEDIN, public_origin, repository_url
@@ -16,6 +17,7 @@ HOST=public_origin()
 BRAND="TeraLab"
 OWNER="Mohammad Allahdadi"
 ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
+AREA_CITIES={"NO1":"Oslo","NO2":"Kristiansand","NO3":"Trondheim","NO4":"Tromsø","NO5":"Bergen"}
 DARKBLUE="#8da6ff"; GREEN="#83d2bb"; CORAL="#ff8174"; GREY="#b4b4b4"
 def e(v):return escape(str(v),quote=True)
 def snum(v,d=1):
@@ -65,7 +67,8 @@ def page_schema(path, title, desc, modified):
     if path != "/":
         links = [("TeraLab", "/")]
         parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
-                   ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker")]
+                   ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker"),
+                   ("/forecasts/no2/", "NO2 price forecasts")]
         links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
         links.append((title, path))
         crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",
@@ -83,13 +86,43 @@ def page_schema(path, title, desc, modified):
         graph.append(dataset)
         page["mainEntity"] = {"@id": dataset["@id"]}
     if path == "/forecasts/":
+        issues = read("individual-price-scorecard.json")["records"]
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
                   "name":"TeraLab Norwegian day-ahead price forecast register",
                   "description":"Seven individual forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
-                  "creator":{"@id":author["@id"]}, "spatialCoverage":"Norway, NO1 through NO5",
-                  "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST + "/data/individual-price-forecasts.csv"}}
+                  "creator":{"@id":author["@id"]}, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
+                  "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":{"@id":HOST+"/data/#catalog"},
+                  "measurementTechnique":"Timestamped model estimates of the local delivery-day mean, matched to the first complete eSett settlement reference.",
+                  "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":"EUR/MWh"} for name in ("Model forecast","Settlement reference","Absolute error")],
+                  "distribution":[{"@type":"DataDownload","encodingFormat":kind,"contentUrl":HOST + "/data/" + file} for kind,file in
+                                  (("text/csv","individual-price-forecasts.csv"),("application/json","individual-price-scorecard.json"))]}
+        if issues:
+            record["temporalCoverage"] = issues[0]["target"] + "/" + issues[-1]["target"]
         graph.append(record)
         page["mainEntity"] = {"@id":record["@id"]}
+    if path == "/market/":
+        market = read("market.json")
+        provider = next(item for item in market["sources"] if item["id"] == "reservoirs")
+        series = market["areas"]["NO1"]["reservoir"]
+        record = {"@type":"Dataset", "@id":HOST+path+"#reservoir-data", "url":HOST+path,
+                  "name":"Weekly Norwegian hydropower reservoir levels",
+                  "description":"Weekly filling percentage, stored energy and capacity for Norway and its five bidding zones, published in a downloadable CSV.",
+                  "creator":{"@type":"Organization","name":provider["source"],"url":provider["url"]},
+                  "isBasedOn":provider["api"], "license":provider["terms"], "isAccessibleForFree":True,
+                  "includedInDataCatalog":{"@id":HOST+"/data/#catalog"}, "spatialCoverage":"Norway",
+                  "temporalCoverage":series["historySince"]+"/"+series["date"],
+                  "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":unit} for name,unit in
+                                      (("Reservoir fill","percent"),("Stored energy","TWh"),("Capacity","TWh"))],
+                  "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST+"/data/reservoirs.csv"}}
+        graph.append(record)
+        page["about"] = {"@id":record["@id"]}
+    if path == "/data/":
+        catalog = {"@type":"DataCatalog","@id":HOST+path+"#catalog","name":"TeraLab Norwegian power market data",
+                   "url":HOST+path,"description":desc,"inLanguage":"en","creator":{"@id":author["@id"]},
+                   "dataset":[{"@id":HOST+fragment} for fragment in
+                              ("/forecasts/#regional-register","/market/#reservoir-data","/models/#daily-ledger")]}
+        graph.append(catalog)
+        page["mainEntity"] = {"@id":catalog["@id"]}
     if path == "/open-source/":
         software = {"@type": "SoftwareSourceCode", "@id": HOST + path + "#code", "name": BRAND,
                     "programmingLanguage": "Python", "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -104,6 +137,8 @@ def layout(path,title,desc,body,active="",payload=None,modified=None):
     prefix = "Norwegian power prices and forecasts" if path == "/" else title
     rail, top, drawer = chrome(path)
     schema = page_schema(path, prefix, desc, modified)
+    settings = search_settings() if HOST == "https://teralab.no" else {}
+    integrations = integration_tags(settings, path == "/")
     features = '<script src="/assets/workspace.js" defer></script>'
     if (payload and ("areas" in payload or "ledger" in payload)) or any(tag in body for tag in ('class="plot-data"', 'class="figure-tabs"', 'data-desk-checked')):
         features += '<script src="/assets/site.js" defer></script>'
@@ -115,9 +150,9 @@ def layout(path,title,desc,body,active="",payload=None,modified=None):
 <meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
-{features}</head>
+{features}{integrations}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
-<main id="main" tabindex="-1">{body}</main>{footer()}</div>{drawer}{command_palette()}
+<main id="main" tabindex="-1">{body}</main>{footer("posthog" in settings)}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
 def full(path,title,desc,body,active="",payload=None,modified=None):
     filename=DIST/path.lstrip("/")/"index.html"

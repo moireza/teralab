@@ -155,4 +155,14 @@ def about():
     method='<div class="resource-grid">'+''.join(card(t,'<p>'+e(d)+'</p>'+cite('Inspect details',u)) for t,d,u in modules)+'</div>'
     visual=card('Visual and data credits','<p>Ringedalsvatnet is photographed by Robin Stumm. The image is resized and cropped for display. The bidding-zone outline uses NVE’s area geometry. Geist, Barlow, Barlow Condensed and IBM Plex Mono are distributed with their SIL Open Font Licences. The second photograph shows Blåsjø in Rogaland and was released into the public domain by Reinhardheydt.</p>'+linkrow([('Ringedalsvatnet by Robin Stumm','https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg'),('Ringedalsvatnet licence · CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),('Blåsjø photograph',PHOTO),('NVE reservoir methodology','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Dataset licences','/data/')]))
     body=head('About TeraLab.','Open research on Norwegian electricity prices, weather and water.')+'<div class="cols">'+author+key+'</div>'+disclosure('How to reproduce the work',method)+disclosure('Visual credits and licences',visual+linkrow([('Layout reference · Inngest','https://github.com/inngest/website')]),'credits')
+    settings = search_settings() if HOST == "https://teralab.no" else {}
+    if "posthog" in settings:
+        region = "European Union" if settings.get("region","eu") == "eu" else "United States"
+        privacy = ("If you choose Allow, TeraLab sends PostHog the page, broad referral source, download type and calculator used. "
+                   "PostHog receives the request in the "+region+". Form values, URL queries and visitor profiles are excluded. "
+                   "Your choice stays in this browser. A random identifier lasts for the tab session. "
+                   "Choose Analytics choices in the footer to withdraw. Global Privacy Control and Do Not Track disable measurement.")
+    else:
+        privacy = "Visitor analytics are off. TeraLab’s calculators process your inputs in your browser."
+    body += disclosure("Visitor privacy","<p>"+e(privacy)+"</p>","privacy")
     full('/about/','Methods and creator Mohammad Allahdadi','Methods, attribution and open-source licences for TeraLab, created by Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')

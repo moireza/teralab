@@ -426,7 +426,8 @@ def market_page(m, zone, overview=False):
                             fmt(power["generationGwh"], 1), ui.day(power["date"])])
         parts.insert(1, ui.table(["Price area", "Reservoir fill, %", "Week ending", "Generation, GWh", "Metered day"],
                                  current, safe=True))
-        parts.insert(2, ui.major("Southwestern Norway", "NO2 is shown below. Select another area to explore its local data."))
+        parts.insert(2, ui.linkrow([("Weekly reservoir levels (CSV)", DATA + "reservoirs.csv"), ("NVE reservoir statistics", SOURCE_NVE)]))
+        parts.insert(3, ui.major("Southwestern Norway", "NO2 is shown below. Select another area to explore its local data."))
     path = "/market/" if overview else ui.zone_url("market", zone)
     ui.full(
         path,

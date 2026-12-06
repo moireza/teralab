@@ -25,3 +25,18 @@ jobs:
           if git merge-base --is-ancestor HEAD refs/remotes/teralab/published; then
             git push origin refs/remotes/teralab/published:refs/heads/main
           fi
+      - name: Use the verified production release
+        run: git checkout --detach refs/remotes/teralab/published
+      - name: Restore last accepted IndexNow submission
+        uses: actions/cache/restore@v4
+        with:
+          path: .forecast-cache/indexnow.json
+          key: teralab-indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: teralab-indexnow-v1-
+      - name: Notify search engines of changed live pages
+        run: python3 scripts/notify_indexnow.py
+      - name: Retain last accepted page hashes
+        uses: actions/cache/save@v4
+        with:
+          path: .forecast-cache/indexnow.json
+          key: teralab-indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
