@@ -1,5 +1,6 @@
 """Notify participating search engines after a release is publicly readable."""
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -44,6 +45,7 @@ def notify(state_path):
         return
     if any(not re.fullmatch(r"/(?:[a-z0-9-]+/)*", route) for route in changed):
         raise ValueError("A route is outside the canonical site")
+    status = 200
     for first in range(0, len(changed), 10000):
         urls = [ORIGIN + route for route in changed[first:first+10000]]
         payload = {"host":"teralab.no", "key":key, "keyLocation":ORIGIN+"/"+key+".txt", "urlList":urls}
@@ -52,10 +54,12 @@ def notify(state_path):
         with urlopen(request, timeout=30) as response:
             if response.status not in (200,202):
                 raise ValueError(f"Unexpected IndexNow response {response.status}")
+            status = max(status, response.status)
             print(f"IndexNow HTTP {response.status} for {len(urls)} URLs.")
     state_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = state_path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"pages":current}, sort_keys=True) + "\n")
+    ack = {"pages":current, "httpStatus":status, "receivedAt":datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    tmp.write_text(json.dumps(ack, sort_keys=True, indent=2) + "\n")
     os.replace(tmp, state_path)
 
 
