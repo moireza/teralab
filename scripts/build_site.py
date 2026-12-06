@@ -15,10 +15,11 @@ from market_live import balance_pages, weather_forward_page
 from product_pages import product_pages
 from tools_page import tools_page
 from update_page import update_page
-from ui import DATA, DIST, HOST, ZONES, read
+from ui import CHART_FILES, DATA, DIST, HOST, ZONES, read
 
 
 def build():
+    CHART_FILES.clear()
     market, prices, weather = (read(n+'.json') for n in ('market','price','weather'))
     live=build_live()
     home(market, live)
@@ -30,8 +31,9 @@ def build():
     weather_page(weather,'NO2',True)
     system_page(market)
     prices_page()
-    dated_forecast(prices)
-    evidence(prices,weather)
+    for release in live["releases"]:
+        dated_forecast(release)
+    evidence(prices,live)
     flexible()
     live_page(live)
     update_page(live)
@@ -41,6 +43,9 @@ def build():
     catalogue(market,weather)
     tools_page()
     about()
+    for obsolete in (DIST / 'assets/chart-data').glob('*.json'):
+        if obsolete not in CHART_FILES:
+            obsolete.unlink()
     version_dates=[prices['builtAt'][:10]]
     for p in (DATA/'forward').glob('*.json'):
         record=json.loads(p.read_text());stamp=record.get('scoredAt',record.get('origin',''))
@@ -54,10 +59,14 @@ def build():
             output.append({'path':'/'+path.relative_to(DIST).as_posix(),'bytes':path.stat().st_size,'sha256':sha256(path.read_bytes()).hexdigest()})
     (DATA/'manifest.json').write_text(json.dumps({'publishedThrough':release,'files':output},indent=2)+'\n')
     ns='http://www.sitemaps.org/schemas/sitemap/0.9';register_namespace('',ns);root=Element('{'+ns+'}urlset')
+    changed = {'/updates/': live['lastCompletedRun']['finishedAt']} if live['lastCompletedRun'] else {}
+    for record in live['releases']:
+        changed['/forecasts/no2/' + record['date'] + '/'] = record['scoredAt'] or record['issuedAt']
     for path in sorted(DIST.rglob('index.html')):
         url=SubElement(root,'{'+ns+'}url');slug=path.parent.relative_to(DIST).as_posix();uri='/' if slug=='.' else '/'+slug+'/'
         SubElement(url,'{'+ns+'}loc').text=HOST+uri
-        SubElement(url,'{'+ns+'}lastmod').text=release
+        if uri in changed:
+            SubElement(url,'{'+ns+'}lastmod').text=changed[uri]
     ElementTree(root).write(DIST/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+HOST+'/sitemap.xml\n')
     print(f'{len(list(DIST.rglob("index.html")))} English pages and {len(output)} downloadable datasets')

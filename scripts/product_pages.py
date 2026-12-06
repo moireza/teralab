@@ -38,7 +38,7 @@ PROJECTS = (
     Project("epftoolbox · LEAR", "jeslago/epftoolbox",
             "47d6e0629f65ebd19d3c12cb5689dbad0c2ea078", "price", "Conflicting notices", "Method reference",
             "An academic benchmark for day-ahead power prices. Our independent LEAR adaptation fits a separate LASSO for each NO2 delivery hour using earlier price curves, calendar effects and archived weather.",
-            "The reviewed LICENSE file contains Apache 2.0. The README describes AGPL 3.0. The Observatory cites the method and implements the regression with scikit-learn.",
+            "The reviewed LICENSE file contains Apache 2.0. The README describes AGPL 3.0. TeraLab cites the method and implements the regression with scikit-learn.",
             "The NO2 regression coefficients are fitted from the published training period.",
             "The upstream examples relate to their own benchmark markets. Our evaluation uses the Norwegian inputs in the price research download.",
             (("Benchmark and paper", "https://doi.org/10.1016/j.apenergy.2021.116983"),
@@ -111,7 +111,7 @@ def open_models_page():
                  "See which price and weather models run here, which have been tested and which are still being considered."),
             '<nav class="toolnav" aria-label="Technology groups">' +
             ''.join(href(title, "#" + key, "pill") for key, title in groups) + '</nav>',
-            table(["Project", "Status in the Observatory", "Software terms"],
+            table(["Project", "Status in TeraLab", "Software terms"],
                   [[href(p.name, p.tree, "textlink", True), e(p.status), e(p.license_name)] for p in PROJECTS], safe=True)]
     for key, title in groups:
         body.append(f'<section id="{key}">' + major(title) +
@@ -173,7 +173,7 @@ def products_page():
                  "The desk accounts for displayed depth, contract hours and costs. The accompanying audit takes private dated quotes and official final settlements. Its results describe a scenario at the prices supplied by the user.",
                  [("Paper futures desk", "/tools/#trader"), ("Business hedge", "/tools/#company"), ("Source and audit", "/downloads/power-observatory-source.zip")]),
         _product("Observed prices and editable tariffs", "Charging and retail costs",
-                 "Compare a household or small fleet’s cheapest continuous charging session with starting as soon as the charger is available.",
+                 "Find the cheapest continuous charging session for a household or fleet.",
                  "The tool identifies the price source, bidding zone and local delivery day. Energy, charging power, exchange rate, tariff and available hours are editable.",
                  [("Find a charging window", "/tools/#household"), ("Prices by area", "/market/prices/"),
                   ("English workbook", "/downloads/Power-Observatory.xlsx")]),
@@ -203,13 +203,13 @@ def products_page():
         "Benchmark station weather and near-term wind and load inputs at five locations.",
         "Original weather forecasts are timestamped. Airport observations verify temperature and wind as they become available.",
         [("Live station verification", "/weather/forward/"), ("Weather methods", "/weather/")]))
-    body = [head("Research for power-market decisions.",
-                 "Choose a forecast, market dataset or calculator. Each product links to its evidence and source data."),
+    body = [head("Power market tools.",
+                 "Find price forecasts, market data and calculators for Norwegian electricity."),
             '<nav class="toolnav" aria-label="Product navigation">' +
             href("Available products", "#available", "pill") + href("Research questions", "#designs", "pill") +
             href("Open model catalogue", "/research/open-models/", "pill") + '</nav>',
             '<section id="available">' + major("Available products",
-                f"The published NO2 price holdout covers {day(tested['testStart'])} through {day(tested['testEnd'])}. Each product identifies its own data and evidence.") +
+                f"NO2 price tests cover {day(tested['testStart'])} to {day(tested['testEnd'])}.") +
             '<div class="resource-grid">' + ''.join(offerings) + '</div></section>',
             '<section id="designs">' + major("Research questions awaiting a scored trial",
                 "These designs address questions that professionals also ask of commercial analytics. The public tests specify a decision, a benchmark and an outcome in advance.") +
@@ -217,7 +217,7 @@ def products_page():
             disclosure("Read more about commercial hydrology comparisons", '<p>SMHI’s Hydro GWh service describes daily 15-day and eight-month inflow forecasts from its E-HYPE model. Our public inflow study evaluates a within-week NVE estimate against the next bulletin. Matching horizon, issue time and target would be necessary to compare either service on forecast accuracy.</p>' +
                  linkrow([("SMHI Hydro GWh", SMHI), ("Public evaluation records", "/data/inflow-nowcasts.json")])),
             '<div class="actions">' + button("Compare open-source projects", "/research/open-models/", "solid") +
-            button("Open evidence archive", "/research/", "outline") + '</div>']
+            button("Forecast results", "/research/", "outline") + '</div>']
     full("/products/", "Power market research products for analysts and energy buyers",
          "Explore published Norwegian price forecasts, hydro risk, flexible procurement, editable hedge scenarios and testable professional research designs.",
          '<div class="wrap content">' + ''.join(body) + '</div>', "Products")

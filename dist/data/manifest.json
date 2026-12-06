@@ -62,19 +62,34 @@
       "sha256": "904d765e3ad311de83f8aaca093504b354b997270a2427fed1abc7d67426f2be"
     },
     {
+      "path": "/data/balancing-archive/2026-12-06T095359Z/balancing-risk.csv.gz",
+      "bytes": 85404,
+      "sha256": "a6bee360c0ef9ec1955a843b0c9bb8076bb669649151611c1af2ea33269468c5"
+    },
+    {
+      "path": "/data/balancing-archive/2026-12-06T095359Z/balancing.csv.gz",
+      "bytes": 1084789,
+      "sha256": "468a7b2eb71424433ff48245611056b180f4a56cb05b019d87939ce2a7e90cac"
+    },
+    {
+      "path": "/data/balancing-archive/2026-12-06T095359Z/balancing.json.gz",
+      "bytes": 44465,
+      "sha256": "c422fe317feb3ffef370e4cb3372c6af5629a51e5112f483674149a509d34d30"
+    },
+    {
       "path": "/data/balancing-risk.csv",
       "bytes": 2150377,
       "sha256": "f266853fba577d9b5967ba6b26d77f0570595c77bce64766fa6440944d137055"
     },
     {
       "path": "/data/balancing.csv",
-      "bytes": 3727038,
-      "sha256": "270bc02890cc0d6993df8c9a71dd4231fa68ab089a299ec0f1971eb696835fdc"
+      "bytes": 3728231,
+      "sha256": "044e07e22c230274f4e4606f904041f9f8ead5ba69545dadf347363a7592e357"
     },
     {
       "path": "/data/balancing.json",
-      "bytes": 386936,
-      "sha256": "a45af639f33d0a162164bee46069949c73aa06298799e6ded2d058b49fb5d45a"
+      "bytes": 387178,
+      "sha256": "6d0118e6efe3d724f56bac332e1fce6d0ff033a812f37f880ebafb44ac45910b"
     },
     {
       "path": "/data/challenger-daily.csv",
@@ -153,8 +168,8 @@
     },
     {
       "path": "/data/fundamentals-status.json",
-      "bytes": 4245,
-      "sha256": "06142ea3e245f73e066d4aeaaa06a1a9207860db8abfb437f8042804c73f2d83"
+      "bytes": 4261,
+      "sha256": "14c2ce5adaee5b1c1a2cc2913173753a590909ce30727c8d59f4559a27fcd69f"
     },
     {
       "path": "/data/hydrology-evaluation.csv",
@@ -168,8 +183,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 57254,
-      "sha256": "ce3fd38848a8d9b8e3c7cf6b652fe0677892bf0c95e748f2918fd990a66d50f8"
+      "bytes": 58215,
+      "sha256": "cdfe23a3a9e6af430de40297556ec89d67c28c7b16d4e7f9b18a2b5629ca20a9"
     },
     {
       "path": "/data/inflow-nowcasts.csv",
@@ -183,13 +198,13 @@
     },
     {
       "path": "/data/live-scorecard.json",
-      "bytes": 12526,
-      "sha256": "dceeda67d08e0adaea9fe1f7979ec06752daa58c48f837d351e183bc99fc0ad3"
+      "bytes": 14853,
+      "sha256": "2961cfc2ac60abee2b53c9f474c5d8cc526f7d21b4e7d293e9f28ef854d43cd0"
     },
     {
       "path": "/data/market-provenance.json",
       "bytes": 8302,
-      "sha256": "1d0b1639ca349b49a224bf714f3f11616112c7a587d37ded75d0bb2bc4b50f4b"
+      "sha256": "d0831863b12677972028e2af733e6b972284a975df341106b2f7fdb5f9246a08"
     },
     {
       "path": "/data/market.json",
@@ -199,7 +214,7 @@
     {
       "path": "/data/met-forecast-snapshot.json",
       "bytes": 3804,
-      "sha256": "7c83f62e96573a8b34b716d91b492ffd46beb4ad4bb6b0977fa428c280110706"
+      "sha256": "b2e9ebbdbd082542867c9fdd931fa4a8b076f66a8c5c0bccc90c5c37ba4e096b"
     },
     {
       "path": "/data/metered-exchange.csv",
@@ -224,7 +239,7 @@
     {
       "path": "/data/official-statistics-status.json",
       "bytes": 2273,
-      "sha256": "43d13d565b2d7d085d0bc18eb48805d9a5929ab83d9218e028aaf8bad4f76c60"
+      "sha256": "42235deecadcbae3132f5385d7f481ef4833d7da9ff5181fe13aed98c44ca014"
     },
     {
       "path": "/data/physical-exchange.csv",
@@ -290,6 +305,11 @@
       "path": "/data/runs/20261206T095523Z.json",
       "bytes": 3535,
       "sha256": "085e13b121ed245cb24287596c24777e5cb5f16b8c0ec18b34d5ba599a3eb503"
+    },
+    {
+      "path": "/data/runs/20261206T121103Z.json",
+      "bytes": 3533,
+      "sha256": "fb0610df5f93a0df4700488b4cf5130484807a338c3c7de06f13c6bc9f631e09"
     },
     {
       "path": "/data/source-checks/20261206T094504Z.json",
@@ -377,6 +397,11 @@
       "sha256": "1a07e6503be943e15eefcafd89e9fe780d1f31b2f5ca2c45c655a9fb7a676126"
     },
     {
+      "path": "/data/weather-forward/inputs/1a300a697ba4caea1e6ab25a50f26efa037dbb1994b884f062ac72b697491caa.json",
+      "bytes": 1222,
+      "sha256": "1a300a697ba4caea1e6ab25a50f26efa037dbb1994b884f062ac72b697491caa"
+    },
+    {
       "path": "/data/weather-forward/inputs/1afcb40684830d76c70aaa5a60cb50d06477d1257aab9235addb93e3baaffcff.json",
       "bytes": 1130,
       "sha256": "1afcb40684830d76c70aaa5a60cb50d06477d1257aab9235addb93e3baaffcff"
@@ -395,6 +420,11 @@
       "path": "/data/weather-forward/inputs/4268de1dbd44532c8a80d9fb91e5909d3a1a28f2bf7813cd87ed627c46530736.json",
       "bytes": 38047,
       "sha256": "4268de1dbd44532c8a80d9fb91e5909d3a1a28f2bf7813cd87ed627c46530736"
+    },
+    {
+      "path": "/data/weather-forward/inputs/4d243f23edf23c405c8b33e98997c019c673bf3a6534fcb3e649350039d938d0.json",
+      "bytes": 1220,
+      "sha256": "4d243f23edf23c405c8b33e98997c019c673bf3a6534fcb3e649350039d938d0"
     },
     {
       "path": "/data/weather-forward/inputs/5cc1ad3f2a00862a3b53591460caf338af92eaff44dac53f3bf5068ccaeb58de.json",
@@ -462,14 +492,29 @@
       "sha256": "c16073b4e4e881eb0373dcc1a2f9c8481fd4d5b6695819ab5ce0acfccc4b40f4"
     },
     {
+      "path": "/data/weather-forward/inputs/cf211e73e3fb4d4348a036e3a70eb7e4a572dd7e0653d55e03c05e3471ac254c.json",
+      "bytes": 1223,
+      "sha256": "cf211e73e3fb4d4348a036e3a70eb7e4a572dd7e0653d55e03c05e3471ac254c"
+    },
+    {
       "path": "/data/weather-forward/inputs/d0a983bc884f339b41d39a5718d4ddab02de8fd86fd28d1e33d8709bbdc8e21f.json",
       "bytes": 37515,
       "sha256": "d0a983bc884f339b41d39a5718d4ddab02de8fd86fd28d1e33d8709bbdc8e21f"
     },
     {
+      "path": "/data/weather-forward/inputs/d677af1eba4c4af7628e391889f3b00abe053fbac6cb1c071c48b3a6ad8c9fb2.json",
+      "bytes": 1222,
+      "sha256": "d677af1eba4c4af7628e391889f3b00abe053fbac6cb1c071c48b3a6ad8c9fb2"
+    },
+    {
       "path": "/data/weather-forward/inputs/dc85b0b27eebfa13116fe923aa688ad139ee192b2f2a7088d9a7668852cf0054.json",
       "bytes": 1150,
       "sha256": "dc85b0b27eebfa13116fe923aa688ad139ee192b2f2a7088d9a7668852cf0054"
+    },
+    {
+      "path": "/data/weather-forward/inputs/e66d0b55c615bd4a7c191f03ee2b3ca705768bac5db08665a3912c595df25991.json",
+      "bytes": 1240,
+      "sha256": "e66d0b55c615bd4a7c191f03ee2b3ca705768bac5db08665a3912c595df25991"
     },
     {
       "path": "/data/weather-forward/inputs/e764e2e142217d17bb2ef50c117f7c058da444c8991e768348cd6c869b61d24e.json",
@@ -567,6 +612,11 @@
       "sha256": "9d0e75867ba9103d4b559213849e0f75bf75a7fedc4afbd38cb7c142ca8f8d09"
     },
     {
+      "path": "/data/weather-forward/issues/2026-12-07/NO1-calibrated.json",
+      "bytes": 1521,
+      "sha256": "56f6514fdc64858deeab65bf20742be8f7e63ab000299b717b2509856e4822a0"
+    },
+    {
       "path": "/data/weather-forward/issues/2026-12-07/NO1-official.json",
       "bytes": 990,
       "sha256": "4859a15477fc830474ddeb67bc40acf392950e9349d3af320afde3d074ebef28"
@@ -575,6 +625,11 @@
       "path": "/data/weather-forward/issues/2026-12-07/NO2-aifs.json",
       "bytes": 1240,
       "sha256": "0a3be6820aa13bd00b85b49fcfadebefbbf0a6343a7fe794ee69e8bdfc830b53"
+    },
+    {
+      "path": "/data/weather-forward/issues/2026-12-07/NO2-calibrated.json",
+      "bytes": 1530,
+      "sha256": "aa724fa28e2f8b87ea362a4dc2264764dcedff55aca467adcbf4490c3f4daab7"
     },
     {
       "path": "/data/weather-forward/issues/2026-12-07/NO2-official.json",
@@ -587,6 +642,11 @@
       "sha256": "abee2eef38de56584c523f30afdcb954b74180a7c17178dc98d29e24c62282f6"
     },
     {
+      "path": "/data/weather-forward/issues/2026-12-07/NO3-calibrated.json",
+      "bytes": 1526,
+      "sha256": "b2a6e55b5cb7e7e409bdb223c2ef4a858928f6d479f0e05ef0afa76d04804756"
+    },
+    {
       "path": "/data/weather-forward/issues/2026-12-07/NO3-official.json",
       "bytes": 998,
       "sha256": "44fa17c5903785a128ebe430b99202dd286dc77ad9305845265b47f902cb8c39"
@@ -595,6 +655,11 @@
       "path": "/data/weather-forward/issues/2026-12-07/NO4-aifs.json",
       "bytes": 1240,
       "sha256": "1b0654ef701f75ed24537fd28c6b01238b7add7c107c7bb0ae34e0f91fe16788"
+    },
+    {
+      "path": "/data/weather-forward/issues/2026-12-07/NO4-calibrated.json",
+      "bytes": 1526,
+      "sha256": "3925e99b09658b680339ef146f4479e599e200857924be2b3a4d49513d768695"
     },
     {
       "path": "/data/weather-forward/issues/2026-12-07/NO4-official.json",
@@ -607,14 +672,19 @@
       "sha256": "7d2a54d5ecb597a73818142f454bb354985b23637d15e74699a3b515defca157"
     },
     {
+      "path": "/data/weather-forward/issues/2026-12-07/NO5-calibrated.json",
+      "bytes": 1523,
+      "sha256": "ff2294bcdab4bd61dc77339c1928a73f76929762cf8f796a597ec0ab75c4eed0"
+    },
+    {
       "path": "/data/weather-forward/issues/2026-12-07/NO5-official.json",
       "bytes": 994,
       "sha256": "a24b6b5e0dab47cc2b7cf94c940cea4a78ef35bd7155a0f7a777677252285fcb"
     },
     {
       "path": "/data/weather-forward.json",
-      "bytes": 61893,
-      "sha256": "dc2e7e73fdf3f9cf231765b1565dea5a22c270980f659422e77a7f660a354d51"
+      "bytes": 69553,
+      "sha256": "96a836281becb2de2e54bd1eddbfdcab57f90fe6a8cabcf60d470fabbed07363"
     },
     {
       "path": "/data/weather-inputs.csv",

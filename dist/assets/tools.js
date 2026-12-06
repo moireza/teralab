@@ -175,14 +175,15 @@
     return {hours, filled, unfilled: requested - filled, volume, entry, mid, fees, gross, net, edge, errors};
   }
 
-  function draw(node, title, rows, note) {
+  function draw(node, title, rows, note, primaryCount = rows.length) {
+    const expanded = Boolean(node.querySelector("details[open]"));
     node.replaceChildren();
     const heading = document.createElement("h3");
     heading.textContent = title;
     node.append(heading);
-    if (rows.length) {
+    function pairList(items) {
       const list = document.createElement("dl");
-      for (const [label, value] of rows) {
+      for (const [label, value] of items) {
         const row = document.createElement("div");
         row.className = "pair";
         const term = document.createElement("dt");
@@ -192,13 +193,25 @@
         row.append(term, description);
         list.append(row);
       }
-      node.append(list);
+      return list;
+    }
+    if (rows.length) node.append(pairList(rows.slice(0, primaryCount)));
+    let noteParent = node;
+    if (rows.length > primaryCount) {
+      const details = document.createElement("details");
+      details.className = "inline-note calculation-breakdown";
+      details.open = expanded;
+      const summary = document.createElement("summary");
+      summary.textContent = "Cost breakdown";
+      details.append(summary, pairList(rows.slice(primaryCount)));
+      node.append(details);
+      noteParent = details;
     }
     if (note) {
       const foot = document.createElement("p");
       foot.className = "footnote rule";
       foot.textContent = note;
-      node.append(foot);
+      noteParent.append(foot);
     }
   }
 
@@ -257,6 +270,15 @@
       setEnabled("charge-extra", basis === "retail");
       setEnabled("charge-fixed", basis === "fixed");
     }
+    function sessionTime(start, end) {
+      const first = new Date(start * 1000), last = new Date(end * 1000);
+      const part = (date, kind) => clock.formatToParts(date).find(p => p.type === kind)?.value;
+      if (["month", "day", "timeZoneName"].some(kind => part(first, kind) !== part(last, kind)) || end % 60 !== 0) {
+        return timeText(start) + " to " + timeText(end);
+      }
+      return part(first, "hour") + ":" + part(first, "minute") + " to " +
+             part(last, "hour") + ":" + part(last, "minute") + " Oslo time";
+    }
     function chargeResult() {
       const day = value("charge-day");
       const zone = value("charge-zone");
@@ -266,18 +288,19 @@
         fx: value("charge-fx"), vat: value("charge-vat"), extra: value("charge-extra"), flat: value("charge-fixed"),
         from: value("charge-from"), to: value("charge-to")};
       const r = charging(source.rows, params);
-      const line = params.basis === "fixed" ? "A flat marginal rate makes every feasible window cost the same." :
-        "Compared with beginning at the selected earliest start at the same power.";
+      const basis = {spot: "Auction energy only", retail: "Spot plus retail charges", fixed: "Fixed marginal rate"};
       const attribution = titles[source.source] || source.source;
       draw(control("household-result"), withUnit(r.bestCost, "NOK"), [
-        ["Cheapest continuous session", timeText(r.start) + " to " + timeText(r.end)],
-        ["Energy and run time", withUnit(r.kWh, "kWh") + " · " + withUnit(r.durationHours, "h")],
-        ["Effective marginal rate", withUnit(r.rate, "NOK/kWh", 3)],
-        ["Earliest feasible session", withUnit(r.firstCost, "NOK")],
-        ["Saving from shifting", withUnit(r.savings, "NOK")],
+        ["Best hours", sessionTime(r.start, r.end)],
+        ["Saved vs earliest start", withUnit(r.savings, "NOK")],
+        ["Earliest start", withUnit(r.firstCost, "NOK")],
+        ["Energy and duration", withUnit(r.kWh, "kWh") + " · " + withUnit(r.durationHours, "h")],
+        ["Effective rate", withUnit(r.rate, "NOK/kWh", 3)],
         ["Price series", zone + " · " + attribution],
-        ["Local delivery day", withUnit(r.dayHours, "hours", 0)]
-      ], line + " Time stamps use Oslo time with their UTC offset. The archive supplies actual delivery intervals.");
+        ["Delivery day", withUnit(r.dayHours, "hours", 0)]
+      ], basis[params.basis] + ". Savings use the earliest start within your available hours.", 2);
+      const label = control("household-result").parentElement.querySelector("h2");
+      label.textContent = params.basis === "spot" ? "Estimated energy cost · spot only" : "Estimated energy cost";
     }
     function companyResult() {
       const r = business({load: value("hedge-load"), share: value("hedge-share"), area: value("hedge-area"),
@@ -289,7 +312,7 @@
         ["Hedge fee", withUnit(r.fees, "EUR")], ["Effective price", withUnit(r.effective, "EUR/MWh")],
         ["Savings against buying at spot", withUnit(r.saving, "EUR")],
         ["NO2 minus hedge index", withUnit(r.basis, "EUR/MWh")]
-      ], "Cash receipt equals hedged MWh multiplied by settlement index less fixed price. A negative receipt increases the buyer’s cost.");
+      ], "Cash receipt equals hedged MWh multiplied by settlement index less fixed price. A negative receipt increases the buyer’s cost.", 3);
     }
     function tradeResult() {
       const r = trade({side: value("trade-side"), week: value("trade-week"), bid: value("trade-bid"), ask: value("trade-ask"),
@@ -313,7 +336,7 @@
       let heading = r.net === null ? "Settlement pending" : withUnit(r.net, "EUR") + " net";
       if (r.filled === 0) heading = "No fill · 0 EUR";
       draw(control("trader-result"), heading, rows,
-        "This hypothetical cash outcome uses your quantity, available depth, entry touch, final price and costs. It does not establish an executed return.");
+        "This hypothetical cash outcome uses your quantity, available depth, entry touch, final price and costs. All figures are hypothetical.", 3);
     }
 
     function bind(slug, calculate, onChange) {

@@ -1,6 +1,6 @@
 # Attribution
 
-Norway Power Observatory was created by Mohammad Allahdadi. The project code and original modelling and website implementation are distributed under Apache 2.0. Other rights are listed below.
+TeraLab, originally Norway Power Observatory, was created by Mohammad Allahdadi. The project code and original modelling and website implementation are distributed under Apache 2.0. Other rights are listed below.
 
 | Material | Provider | Terms or primary reference |
 | --- | --- | --- |

@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from ui import ZONES, button, day, e, full, head, href, linkrow, major, read
+from ui import ZONES, button, day, disclosure, e, full, head, href, linkrow, major, read
 
 
 def charging_curves(spot, settled):
@@ -51,14 +51,14 @@ def select(name, label, options):
             f'<select id="{e(name)}">{opts}</select></label>')
 
 
-def calculator(slug, title, description, fields, caption, action, result_label):
+def calculator(slug, title, description, fields, caption, action, result_label, settings=""):
     return (f'<details id="{slug}" class="read-more calculator" name="market-calculator"><summary id="{slug}-heading">{e(title)}</summary>'
             f'<div class="read-body"><p class="calc-intro">{e(description)}</p><div class="cols"><div class="card"><form id="{slug}-form" method="dialog" aria-labelledby="{slug}-heading" autocomplete="off">'
-            f'<div class="params">{fields}</div><div class="actions"><button type="submit" class="button">{e(action)}</button></div>'
-            f'<details class="inline-note"><summary>Assumptions and costs</summary><p>{caption}</p></details></form></div>'
+            f'<div class="params">{fields}</div>{settings}<div class="actions"><button type="submit" class="button">{e(action)}</button></div>'
+            f'<details class="inline-note"><summary>How this is calculated</summary><p>{caption}</p></details></form></div>'
             f'<div class="card tool-result"><h2>{e(result_label)}</h2>'
             f'<div id="{slug}-result" role="status" aria-live="polite" aria-atomic="true">'
-            '<p class="hint">The interactive result appears here when JavaScript is available.</p></div></div></div></div></details>')
+            '<p class="hint">Enter your details to see the estimate.</p></div></div></div></div></details>')
 
 
 def tools_page(spot=None, settled=None):
@@ -71,20 +71,23 @@ def tools_page(spot=None, settled=None):
     available = sorted(curves[default_zone], reverse=True)
     named_zones = [default_zone] + [z for z in ZONES if z != default_zone and curves[z]]
     household = ''.join([
-        select("charge-zone", "Norwegian bidding zone", [(z, z + " · " + ZONES[z]) for z in named_zones]),
-        select("charge-day", "Delivery date", [(d, day(d)) for d in available] or [("", "No complete delivery dates")]),
-        select("charge-basis", "Tariff basis", [
-            ("spot", "Auction energy only"), ("retail", "Spot with retail adjustments"),
-            ("fixed", "Flat all-in marginal rate")]),
-        number("charge-kwh", "Energy drawn from grid · kWh", 28, 0),
-        number("charge-kw", "Charging power · kW", 7, 0),
-        select("charge-from", "Available from · Oslo time", [("", "Start of delivery day")]),
-        select("charge-to", "Must finish by · Oslo time", [("", "End of delivery day")]),
-        number("charge-fx", "Assumed exchange rate · NOK per EUR", 11.5, 0),
-        number("charge-vat", "Tax added to spot energy · %", 25, 0, 100),
-        number("charge-extra", "Additional all-in marginal cost · NOK/kWh", 0.35),
-        number("charge-fixed", "Flat all-in marginal rate · NOK/kWh", 1.1),
+        select("charge-zone", "Price area", [(z, z + " · " + ZONES[z]) for z in named_zones]),
+        select("charge-day", "Date", [(d, day(d)) for d in available] or [("", "No complete day available")]),
+        number("charge-kwh", "Energy · kWh", 28, 0),
+        number("charge-kw", "Charger power · kW", 7, 0),
     ])
+    hours = (select("charge-from", "From · Oslo time", [("", "Start of day")]) +
+             select("charge-to", "Until · Oslo time", [("", "End of day")]))
+    rates = ''.join([
+        select("charge-basis", "Tariff", [("spot", "Auction energy only"), ("retail", "Spot plus retail charges"),
+                                          ("fixed", "Fixed marginal rate")]),
+        number("charge-fx", "Exchange rate · NOK/EUR", 11.5, 0),
+        number("charge-vat", "Tax on energy · %", 25, 0, 100),
+        number("charge-extra", "Other charges · NOK/kWh", 0.35),
+        number("charge-fixed", "Fixed rate · NOK/kWh", 1.1),
+    ])
+    settings = (disclosure("Available hours", '<div class="params">' + hours + '</div>') +
+                disclosure("Tariff and exchange rate", '<div class="params">' + rates + '</div>'))
     company = ''.join([
         number("hedge-load", "Electricity consumed · MWh", 100, 0),
         number("hedge-share", "Share hedged · % of consumption", 60, 0, 100),
@@ -127,33 +130,33 @@ def tools_page(spot=None, settled=None):
     series_source = spot.get("source") or "NO2 auction archive"
     source_url = spot.get("sourceUrl") or "/data/"
     sections = [
-        head("Electricity cost and trading tools.",
-             "Find a charging window, budget a business hedge, or size a paper trade. You can change every scenario price and position."),
+        head("Electricity calculators.",
+             "Plan a charge, compare a hedge or test a futures trade."),
         '<noscript><p class="notebox">Enable JavaScript to calculate scenarios in your browser. '
         'You can also download the English workbook or run the source locally.</p></noscript>',
         calculator("trader", "Size a paper futures trade",
-                   "Enter a hypothetical two-sided quote for an outright NO2 baseload week. A long pays the ask and a short receives the bid.",
+                   "Test a weekly NO2 position using your bid and ask. The starting values are examples.",
                    trader,
                    "The initial quote and settlement are invented examples. The calculation assumes a fill up to the specified depth, one price level, and a position held to settlement. "
                    "Include your fees, slippage allowance and financing in the round-trip cost. Changing any field recalculates locally.",
                    "Calculate paper outcome", "Paper position"),
         calculator("household", "Find a charging window",
-                   "Choose a Norwegian price area, delivery day and the hours when the charger is available. Compare the cheapest continuous session with starting as soon as you plug in.",
+                   "Find the cheapest continuous charge on your chosen day.",
                    household,
-                   "Exchange rate and tariff inputs are illustrative. Retail mode adds your tax percentage to the converted spot rate, then adds your all-in marginal charge. "
-                   "Fixed fees, capacity steps and support rules require your own tariff assumptions.",
-                   "Find cheapest window", "Household result"),
+                   "The default estimate uses auction prices and an assumed exchange rate. Retail mode adds your tax and per-kWh charges. "
+                   "Fixed fees, capacity charges and subsidies are excluded.",
+                   "Find cheapest hours", "Estimated charging cost", settings),
         calculator("company", "Budget a business hedge",
-                   "Model the energy cost of buying electricity in NO2 while a fixed-price financial hedge settles against the area or system index.",
+                   "Compare your NO2 energy bill with and without a fixed-price hedge.",
                    company,
                    "Use one delivery period for consumption and both price assumptions. Area and system prices can diverge. "
                    "The budget covers energy and the entered hedge fee. Add contract-specific grid charges and taxes separately.",
                    "Calculate energy budget", "Business result"),
-        linkrow([(series_source, source_url), ("Direct auction intervals", "/data/spot-intervals.csv"),
-                 ("eSett historical reference", "/data/esett-reference.json")]),
+        disclosure("Price sources and downloads", linkrow([(series_source, source_url), ("Auction intervals", "/data/spot-intervals.csv.gz"),
+                 ("eSett reference data", "/data/esett-reference.json")])),
         local_method,
-        major("Take the calculations with you"),
-        '<div class="actions">'+button("Download English Excel workbook", "/downloads/Power-Observatory.xlsx", "solid")+
+        major("Downloads"),
+        '<div class="actions">'+button("Excel workbook", "/downloads/Power-Observatory.xlsx", "solid")+
         button("Download open source", "/downloads/power-observatory-source.zip", "outline")+'</div>',
         '<script src="/assets/tools.js" defer></script>',
     ]

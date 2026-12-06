@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
+from site_host import promote
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dist/data"
@@ -34,6 +35,9 @@ def run_task(name, cmd):
         return {"step": name, "status": "ok" if result.returncode == 0 else "failed"}
     except subprocess.TimeoutExpired:
         return {"step": name, "status": "timeout"}
+    except OSError as exc:
+        print(f"{name} could not start ({type(exc).__name__})", file=sys.stderr)
+        return {"step": name, "status": "failed"}
 
 
 def write_receipt(record):
@@ -53,8 +57,9 @@ def write_receipt(record):
 def issue_and_score(python, options):
     now = clock()
     local = now.astimezone(OSLO)
-    # After noon and before the prior auction is observable, retain the next eligible evening call.
-    delivery = local.date() + timedelta(days=1 if local.hour < 12 else 2)
+    # Between the noon deadline and the next issue window, report the call already due.
+    between_windows = 12 <= local.hour < 14
+    delivery = local.date() + timedelta(days=1 if local.hour < 14 else 2)
     results = []
     cli = RESEARCH / "price/forward_ledger.py"
     settled_through = local.date() + timedelta(days=1 if local.hour >= 14 else 0)
@@ -66,6 +71,8 @@ def issue_and_score(python, options):
     forecast = ARCHIVE / (target + ".forecast.json")
     if forecast.exists():
         results.append({"step": "Issue NO2 " + target, "status": "already-issued"})
+    elif between_windows:
+        results.append({"step": "Issue NO2 " + target, "status": "cutoff-passed"})
     else:
         attempt = run_task("Issue NO2 " + target, [python, str(cli), "issue", target, "--archive", str(ARCHIVE),
                                                  "--cache", str(ROOT / ".forecast-cache" / target)])
@@ -77,6 +84,8 @@ def issue_and_score(python, options):
         shadow = ARCHIVE / (target + ".challenger.forecast.json")
         if shadow.exists():
             results.append({"step": "Shadow CatBoost " + target, "status": "already-issued"})
+        elif between_windows:
+            results.append({"step": "Shadow CatBoost " + target, "status": "cutoff-passed"})
         else:
             results.append(run_task("Issue shadow CatBoost " + target,
                                     [python,str(challenger),"issue",target,"--archive",str(ARCHIVE)]))
@@ -112,9 +121,10 @@ def issue_and_score(python, options):
         assert options.skip_receipt is False
     if not options.skip_receipt:
         write_receipt({"startedAt": now.isoformat(), "finishedAt": clock().isoformat(), "target": target, "operator": options.audit_origin,
-                       "steps": results, "status": "complete" if all(r["status"] not in ("failed","timeout") for r in results) else "partial"})
+                       "steps": results, "status": "complete" if all(r["status"] not in ("failed","timeout","cutoff-passed") for r in results) else "partial"})
+    promote()
     subprocess.run([sys.executable, str(ROOT / "scripts/build_site.py")], check=True)
-    return any(r["status"] in ("failed","timeout") for r in results)
+    return any(r["status"] in ("failed","timeout","cutoff-passed") for r in results)
 
 
 if __name__ == "__main__":

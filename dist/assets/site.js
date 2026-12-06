@@ -103,17 +103,46 @@
   }
   for(const plot of document.querySelectorAll('.plot')){
     const spec=JSON.parse(query('.plot-data',plot).textContent),buttons=[...plot.querySelectorAll('[data-last]')],details=query('details',plot);
-    let current=Number(buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.last) || spec.rows.length;
-    const showTable=()=>{
-      if(!details.open)return;
-      const rows=spec.rows.slice(-current).reverse().map(row=>[row[0],...row.slice(1).map(v=>number(v))]);
-      query('.plot-table',plot).replaceChildren(makeTable(['Date / period',...spec.series.map(s=>s[0])],rows));
+    let current = Number(buttons.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.last) || spec.count || spec.rows.length;
+    let loading, revision = 0;
+    const report = document.createElement('span');
+    report.setAttribute('role', 'status');
+    report.className = 'hint';
+    query('.chart-foot', plot).append(report);
+    const showTable = () => {
+      if (!details.open) return;
+      const rows = spec.rows.slice(-current).reverse().map(row => [row[0], ...row.slice(1).map(v => number(v))]);
+      query('.plot-table',plot).replaceChildren(makeTable(['Date / period', ...spec.series.map(s => s[0])], rows));
     };
-    details.addEventListener('toggle', showTable);
-    for(const b of buttons) b.addEventListener('click',()=>{
-      current=Number(b.dataset.last);for(const other of buttons) other.setAttribute('aria-pressed',String(b===other));
-      query('.chart-wrap',plot).replaceChildren(draw(spec,spec.rows.slice(-current)));showTable();
-    });
+    async function display(count, redraw) {
+      const request = ++revision;
+      if (spec.archive && count > spec.rows.length) {
+        report.textContent = 'Loading history…';
+        try {
+          loading ??= fetch(spec.archive).then(async response => {
+            if (!response.ok) throw Error();
+            const rows = await response.json();
+            if (!Array.isArray(rows) || rows.length !== spec.count) throw Error();
+            return rows;
+          });
+          spec.rows = await loading;
+        } catch {
+          loading = undefined;
+          if (request === revision) report.textContent = 'History unavailable. Try again or download the data.';
+          return;
+        }
+      }
+      if (request !== revision) return;
+      report.textContent = '';
+      current = count;
+      if (redraw) {
+        for (const button of buttons) button.setAttribute('aria-pressed', String(Number(button.dataset.last) === count));
+        query('.chart-wrap', plot).replaceChildren(draw(spec, spec.rows.slice(-current)));
+      }
+      showTable();
+    }
+    details.addEventListener('toggle', () => { if (details.open) display(current, false); });
+    for (const button of buttons) button.addEventListener('click', () => display(Number(button.dataset.last), true));
   }
   if (page.ledger) {
     const model=query('#ledger-model'),outcome=query('#ledger-outcome'),count=query('#ledger-count'),holder=query('#ledger-table');

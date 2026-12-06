@@ -1,10 +1,8 @@
 """Publish the evidence, data catalogue, provenance and public author page."""
-from hashlib import sha256
 from ui import *
-from model_pages import cases, NAMES
+from model_pages import NAMES
 from current import current_panel
 
-RECEIPT='/forecasts/no2/2026-12-07/'
 PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
 
 
@@ -20,20 +18,71 @@ def prices_page():
     full('/market/prices/','Electricity prices by bidding zone','Daily Norwegian spot histories and a verified quarter-hour price comparison across five zones.','<div class="wrap content">'+body+'</div>','Market')
 
 
-def dated_forecast(p):
-    f=p['forecast']; raw=DATA/'price-forecast-2026-12-07.json';digest=sha256(raw.read_bytes()).hexdigest();ev=p['intervalEvaluation'];ir=f['empiricalInterval90']
-    items=[(NAMES[k],snum(f['models'][k],4)) for k in ['ensemble','lear','xgboost','lightgbm','nbeatsx','persistence','baseline']]
-    body=head('The 7 December forecast.','A dated forecast for the mean wholesale price of the full local delivery day in Southwestern Norway.')+stats([('Forecast',snum(f['models']['ensemble'],2),'EUR/MWh','Equal-weight ensemble'),('Lower estimate',snum(ir['lower'],2),'EUR/MWh','Empirical 90% interval'),('Upper estimate',snum(ir['upper'],2),'EUR/MWh','Same calibration protocol'),('Status','Open','','Outcome pending at release')])+'<div class="cols">'+card('Frozen before the target auction',pairs([('Model completed, UTC','5 Dec 2026 · 22.21.41'),('Delivery','7 Dec 2026 · Europe/Oslo'),('Latest cleared delivery used',day(f['lastPublishedDeliveryDate'])),('Input weather horizon','72 hours'),('Empirical interval coverage',f'{ev["covered"]} of {ev["evaluated"]} historical cases')])+cite('Download the original JSON','/data/price-forecast-2026-12-07.json'),'The 6 December delivery price was already available. The auction for the 7 December delivery had yet to clear when this record was generated.')+card('Individual forecasts',table(['Model or benchmark','EUR/MWh'],items),'Every model was fitted without the target outcome.')+'</div><div class="space">'+card('Verify this forecast file','<p>Download the original JSON and calculate its SHA-256 hash. A future score can reference that hash while retaining the initial forecast.</p><p class="hash rule">'+digest+'</p>'+linkrow([('Open the historical scorecard','/models/'),('Download model code and exact inputs','/downloads/price-research.zip')]))+'</div>'
-    full(RECEIPT,'NO2 price forecast for 7 December 2026','Prospective wholesale price forecast with a timestamp, individual model values, range and integrity hash.','<div class="wrap content">'+body+'</div>','Models')
+def dated_forecast(release):
+    delivery = release["date"]
+    title = "NO2 price forecast for " + day(delivery)
+    observed = release["actual"]
+    value = release["models"]["ensemble"]
+    stamp = release["issuedAt"].replace("T", " ")[:16] + " UTC"
+    summary = f"The four-model mean for Southwestern Norway was {snum(value, 2)} EUR/MWh."
+    summary += (" The auction result is pending." if observed is None else
+                f" The auction cleared at {snum(observed, 2)} EUR/MWh.")
+    source = read("forward/" + delivery + ".forecast.json")
+    metrics = [("Issued", stamp), ("Previous cleared day", day(source["lastPublishedDeliveryDate"])),
+               ("Previous-day price", snum(release["models"]["persistence"], 2) + " EUR/MWh")]
+    if observed is not None:
+        metrics.append(("Absolute error", snum(abs(observed - value), 2) + " EUR/MWh"))
+    band = release["estimatedRange"]
+    if band:
+        metrics.append(("Empirical 90% range", snum(band["lower"], 2) + " to " + snum(band["upper"], 2) + " EUR/MWh"))
+    links = [("Original forecast", release["forecastPath"])]
+    if release["scorePath"]:
+        links.append(("Verified auction", release["scorePath"]))
+    proof = disclosure("Original data and integrity check",
+                       linkrow(links) + '<p class="hash">SHA-256 · ' + e(release["sha256"]) + '</p>')
+    rows = [(NAMES[k], snum(release["models"][k], 2)) for k in NAMES]
+    body = (head(title, summary) + '<div class="cols">' + card("Auction record", pairs(metrics)) +
+            card("Model estimates", table(["Model or benchmark", "EUR/MWh"], rows)) + '</div>' +
+            proof + href("All forecast results", "/forecasts/"))
+    full("/forecasts/no2/" + delivery + "/", title, summary, '<div class="wrap content">' + body + '</div>',
+         modified=release["scoredAt"] or release["issuedAt"])
 
 
-def evidence(p,w):
-    m=p['models'][0];worst=p['examples']['largestError'];h=read('inflow-nowcasts.json');s=h['summary']['NO2'];f=p['forecast']; wm=w['metrics']
-    grid='<div class="cols">'+card('First prospective price call',pairs([('NO2 delivery date',day(f['target'])),('Point forecast',snum(f['models']['ensemble'],2)+' EUR/MWh'),('Status','Awaiting auction at time of release')])+linkrow([('Open the frozen record',RECEIPT),('Forward forecast register','/forecasts/')]),'Completed on 5 December 2026 at 22.21 UTC.')+card('Prospective station forecasts',pairs([('Target','6 Dec 2026 at 12 UTC'),('Stations',str(len(w['locations']))),('Kristiansand temperature',snum(w['locations']['NO2']['forecast']['values']['temperature']['value'],2)+' °C')])+cite('Open weather forecasts','/weather/'),'Each official outlook has its own issue time. Our released forecast preserves the archived input and the time the correction ran.')+'</div>'
-    ev=major('The first price backtest','The frozen specifications use a strictly later test period. This historical simulation was reconstructed in December 2026. The dated forecast above starts the prospective record.')+stats([('Scored',str(m['days']),'days','Five scheduled days excluded for missing weather'),('Closer than previous day',str(m['winsPersistence']),'days',str(m['lossesPersistence'])+' days further away'),('Direction',snum(m['directionAccuracyPct'],1),'%','Relative to the previous delivery mean'),('Worst absolute miss',snum(abs(worst['actual']-worst['ensemble']),2),'EUR/MWh',day(worst['date']))])+cases(p)+'<div class="space">'+card('The largest price error','<p>On '+day(worst['date'])+' the ensemble estimated '+snum(worst['ensemble'],2)+' EUR/MWh. The auction cleared at '+snum(worst['actual'],2)+' EUR/MWh, above the model’s upper bound of '+snum(worst['upper90'],2)+'. The full daily ledger preserves that observation alongside each success.</p>'+linkrow([('Inspect each price prediction','/models/'),('Download the ledger','/data/price-ledger.csv')]))+'</div>'
-    hy=major('Two independent checks','Weather skill and useful reservoir inflow have different observations, forecast horizons and units.')+'<div class="cols">'+card('Local weather verification',pairs([('Station temperature MAE',snum(wm['temperature']['mae'],2)+' °C'),('Previous-day temperature MAE',snum(wm['temperature']['baseline_mae'],2)+' °C'),('Station wind MAE',snum(wm['wind']['mae'],2)+' m/s'),('Corrected / raw rain MAE',snum(wm['rain']['mae'],3)+' / '+snum(wm['rain']['raw_mae'],3)+' mm')])+cite('Weather verification for each zone','/weather/'),'Wind and temperature are verified against observations. Rain uses ERA5 as the common gridded reference.')+card('Official hydropower inflow nowcasts',pairs([('NO2 weeks verified',str(s['n'])),('NVE / persistence MAE',snum(s['mae'],3)+' / '+snum(s['baselineMae'],3)+' TWh'),('Closer / further / tied',f'{s["wins"]} / {s["losses"]} / {s["ties"]}'),('Pending official value',h['pending']['week'])])+cite('Every bulletin and outcome','/data/inflow-nowcasts.csv'),'NVE issues the forecast during the target week. The following bulletin supplies its verification estimate.')+'</div>'
-    portfolio=major('Apply the forecast to a decision')+'<div class="cols">'+card('Flexible demand portfolio','<p>See what a buyer would have paid by scheduling 1 MWh per day in the four hours selected by the forecast. Compare the cumulative electricity bill with flat procurement and yesterday’s curve.</p>'+cite('Open the operating backtest','/research/flexible-demand/'))+card('Paper futures desk','<p>A signed forecast difference becomes a trading claim only with a matching contract, a decision-time executable quote, available depth and a subsequent settlement or exit. Enter your own bid and ask to test that cash flow.</p>'+linkrow([('Try the paper desk','/tools/#trader'),('Download the English trading workbook','/downloads/Power-Observatory.xlsx')]))+'</div>'
-    full('/research/','Forecast evidence and paper portfolios','Prospective releases, observed hits and misses, historical weather and power tests, and paper portfolio methods.','<div class="wrap content">'+head('Every call has a record.','Follow the first dated forecasts and check historical results at the level of a day, an hour or an individual station.')+grid+portfolio+disclosure('Historical price results and case studies',ev)+disclosure('Weather and water verification',hy)+'</div>','Models')
+def evidence(p, live):
+    ensemble = next(model for model in p["models"] if model["id"] == "ensemble")
+    moved = [row for row in p["history"] if abs(row["actual"] - row["persistence"]) >= 20]
+    examples = sorted(moved, key=lambda row: (abs(row["actual"] - row["ensemble"]), row["date"]))[:2]
+    rows = [(day(row["date"]), snum(row["persistence"], 2), snum(row["ensemble"], 2),
+             snum(row["actual"], 2), snum(abs(row["ensemble"] - row["actual"]), 2)) for row in examples]
+    wins = [row for row in live["releases"] if row["actual"] is not None and
+            abs(row["models"]["ensemble"] - row["actual"]) < abs(row["models"]["persistence"] - row["actual"]) - 1e-8]
+    release = wins[-1] if wins else live["latest"]
+    record = ""
+    if release:
+        result = "Awaiting auction" if release["actual"] is None else snum(release["actual"], 2) + " EUR/MWh"
+        name = "Latest verified win" if wins else "Latest published forecast"
+        record = card(name, pairs([("NO2 delivery", day(release["date"])),
+                                  ("Four-model mean", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
+                                  ("Auction", result)]) +
+                      href("Dated forecast", "/forecasts/no2/" + release["date"] + "/"))
+    tracker = card("Live record", pairs([("Issued delivery days", str(live["issued"])),
+                                         ("Verified outcomes", str(live["scored"])),
+                                         ("Awaiting outcome", str(live["pending"]))]) +
+                   href("Compare every model", "/forecasts/"))
+    backtest = ('<section class="research-result">' + major("Selected backtest results",
+                f"The ensemble beat the previous-day price on {ensemble['winsPersistence']} of {ensemble['days']} historical days.") +
+                table(["NO2 delivery", "Previous day", "Forecast", "Auction", "Error"], rows) +
+                '<p class="hint">EUR/MWh. The two closest forecasts among ' + str(len(moved)) +
+                ' days when the price moved by at least 20 EUR/MWh.</p>' +
+                href("All backtest days and model errors", "/models/") + '</section>')
+    more = disclosure("Weather, water and trading studies",
+                      linkrow([("Station forecasts and outcomes", "/weather/forward/"),
+                               ("Weekly inflow verification", "/data/inflow-nowcasts.csv"),
+                               ("Flexible demand backtest", "/research/flexible-demand/"),
+                               ("Paper futures desk", "/tools/#trader")]))
+    body = head("Forecast results.", "Compare TeraLab’s NO2 price forecasts with the day-ahead auction.") + '<div class="cols">' + record + tracker + '</div>' + backtest + more
+    full("/research/", "Norwegian power forecast results", "Dated NO2 forecasts, verified outcomes and selected historical price predictions. See every model against its benchmark.",
+         '<div class="wrap content research-results">' + body + '</div>')
 
 
 def catalogue(m,w):
@@ -51,15 +100,15 @@ def catalogue(m,w):
     refs=table(['Provider or product','Use in this release','Reuse basis'],[[href(a,url,'textlink',True),e(b),e(c)] for a,b,c,url in src],safe=True)
     official=[(x['name'],x['url']) for x in m['sources'] if x['id'] in ('capacity','svk','fingrid','entsoe')]
     api=disclosure('Browse machine-readable snapshots',linkrow([('Release and freshness','/updates/'),('NVE latest week','/data/nve-current.json'),('Elhub latest complete day','/data/elhub-current.json'),('Market','/data/market.json'),('Weather','/data/weather.json'),('Price models','/data/price.json'),('Settlement references','/data/esett-reference.json'),('Power system','/data/system.json'),('Dataset manifest','/data/manifest.json'),('Forward model scorecard','/data/live-scorecard.json'),('Weather verification register','/data/weather-forward.json'),('Balancing market','/data/balancing.json'),('Standalone forecast replay','/downloads/price-research.zip'),('Flexible demand replay','/downloads/flex-research.zip')]))
-    body=head('Download the evidence.','Market data, native prices, observations, model estimates and verification records used by the observatory.')+'<div class="actions">'+button('Download complete source release','/downloads/power-observatory-source.zip','solid')+button('Download Excel','/downloads/Power-Observatory.xlsx','outline')+button('Download Git bundle','/downloads/norway-power-observatory.bundle','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
+    body=head('Data and downloads.','Download market prices, reservoir levels, weather data and dated forecasts.')+'<div class="actions">'+button('Download complete source release','/downloads/power-observatory-source.zip','solid')+button('Download Excel','/downloads/Power-Observatory.xlsx','outline')+button('Download Git bundle','/downloads/norway-power-observatory.bundle','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
     full('/data/','Open Norwegian power market data catalogue','Download reservoir archives, electricity prices, hydrology, weather, price-model outputs and documentation.','<div class="wrap content">'+body+'</div>','Data')
 
 
 def about():
-    author=card(OWNER,'<p class="team-note">Mohammad Allahdadi, PhD in Finance, created the Norway Power Observatory to make electricity-market research reproducible. The project publishes model specifications, dated inputs and outcomes, including unsuccessful forecasts.</p>'+linkrow([('Research evidence','/research/'),('Original source release','/downloads/power-observatory-source.zip')]),'Creator and project owner')
+    author='<div id="creator">'+card(OWNER,'<p class="team-note">Mohammad Allahdadi, PhD in Finance, created TeraLab to make electricity-market research reproducible. The project publishes model specifications, dated inputs and outcomes, including unsuccessful forecasts.</p>'+linkrow([('Research evidence','/research/'),('Original source release','/downloads/power-observatory-source.zip')]),'Creator and project owner')+'</div>'
     key=card('What is measured',pairs([('Price research','Mean NO2 day-ahead wholesale price, EUR/MWh'),('Weather research','Temperature, wind and hourly precipitation at five sites'),('Reservoirs','Five bidding zones plus the official national series'),('Hedging and paper trading','Local scenarios with user-supplied inputs')]))
     modules=[('Price models','Freeze training at 30 November 2025. Recreate hourly profiles using lagged auctions, calendar data and archived 72-hour ICON-EU weather. Score on future delivery days in order.','/downloads/price-research.zip'),('Point weather','Fit station and calendar-month corrections in 2025, freeze the coefficients, and score 2026 observations. The official MET Norway outlook is shown alongside our own release.','/data/weather.json'),('Reservoirs and power balance','NVE measures reservoir filling and estimates stored TWh from filling and current capacity. We preserve its national series and each area separately. Elhub meters, Statnett operations and SSB official monthly accounting are dated individually.','/market/system/'),('Trading evidence','Use like-for-like market area, currency, load shape and delivery hours. Freeze a signal before the permitted fill. Price comparisons use the quoted executable side and depth. Historical simulation, prospective paper orders and broker executions require separate records.','/tools/#trader')]
     method='<div class="resource-grid">'+''.join(card(t,'<p>'+e(d)+'</p>'+cite('Inspect details',u)) for t,d,u in modules)+'</div>'
     visual=card('Visual and data credits','<p>Ringedalsvatnet is photographed by Robin Stumm. The image is resized and cropped for display. The bidding-zone outline uses NVE’s area geometry. Geist, Barlow, Barlow Condensed and IBM Plex Mono are distributed with their SIL Open Font Licences. The second photograph shows Blåsjø in Rogaland and was released into the public domain by Reinhardheydt.</p>'+linkrow([('Ringedalsvatnet by Robin Stumm','https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg'),('Ringedalsvatnet licence · CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),('Blåsjø photograph',PHOTO),('NVE reservoir methodology','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Dataset licences','/data/')]))
-    body=head('Open methods. Named author.','A public English-language research project for people who buy, sell, study or use Norwegian electricity.')+'<div class="cols">'+author+key+'</div>'+major('How to reproduce the work')+method+'<div class="space" id="credits">'+visual+'</div>'
-    full('/about/','Methods and creator Mohammad Allahdadi','Methods, attribution and open-source licences for the Norway Power Observatory, created by Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')
+    body=head('About TeraLab.','Open research on Norwegian electricity prices, weather and water.')+'<div class="cols">'+author+key+'</div>'+disclosure('How to reproduce the work',method)+disclosure('Visual credits and licences',visual,'credits')
+    full('/about/','Methods and creator Mohammad Allahdadi','Methods, attribution and open-source licences for TeraLab, created by Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')

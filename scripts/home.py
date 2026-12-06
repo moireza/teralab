@@ -81,7 +81,8 @@ def live_band(live):
         value = (f'<strong>{live["issued"]} {"forecast" if live["issued"] == 1 else "forecasts"} issued · {live["scored"]} verified</strong>'
                  f'<span>Rankings open after {live["minimumForLeader"]} matched auction outcomes.</span>')
     return ('<aside class="record-strip" aria-label="Forward record">'+glyph("forecast")+'<div>'+value+'</div>'
-            +href('View scorecard','/forecasts/','section-link')+'</aside>')
+            + '<div class="record-links">' + href('Live scorecard','/forecasts/','section-link')
+            + href('Forecast results','/research/','section-link') + '</div></aside>')
 
 
 def field_note(area):
@@ -134,5 +135,5 @@ def home(market, live):
             '<h2 id="snapshot-title">Market snapshot.</h2><div class="pulse-grid">'+pulse+'</div>'
             '<div class="monitors">'+price_chart+atlas+'</div>'+live_band(live)+'</section>'
             +market_desks()+field_note(area)+work_with_data())
-    full("/", "Norway Power Observatory", "Norwegian day-ahead price forecasts, reservoir levels, weather and balancing data. Explore timestamped market research by Mohammad Allahdadi.",
+    full("/", "TeraLab", "Norwegian day-ahead price forecasts, reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
          body,payload={"areas":areas})

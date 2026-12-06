@@ -449,3 +449,20 @@ body dialog:not([open]) {display:none}
 }
 .instrument-foot {border-top:0;border-bottom:1px solid #3c3b39;margin-bottom:.45rem}
 .instrument-view {padding-top:.23rem}
+
+.wordmark .tera-word {font-size:1.2rem;font-weight:650;letter-spacing:-.055em}
+.research-results .card h2,.research-result h2 {font-family:var(--type);line-height:1.2}
+.research-result {margin:clamp(1.6rem,4vw,3rem) 0}
+.research-result .major {margin:0 0 1rem}
+.research-result .hint {margin:.7rem 0}
+.record-strip .record-links {display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-inline-start:auto}
+.calculator form>.read-more {margin:.5rem 0;background:transparent}
+.calculator form>.read-more>summary {padding:.65rem .8rem;font-size:.9rem}
+.calculator form>.read-more .read-body {padding:.25rem .8rem .85rem}
+.calculation-breakdown {border-top:1px solid var(--line);padding-top:.7rem}
+.tool-result h3 {font-variant-numeric:tabular-nums}
+.ops-time small {font:inherit;font-size:.6em;color:var(--dim);white-space:nowrap}
+@media (max-width:620px) {
+  .record-strip .record-links {margin-inline-start:0}
+  .calculator .cols {gap:.75rem}
+}

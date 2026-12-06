@@ -1,17 +1,19 @@
 """Server-rendered pages, charts and accessible tables for the observatory."""
 from datetime import date, datetime
 from html import escape
+from hashlib import sha256
 import json
 import math
-import os
+from site_host import public_origin
 from pathlib import Path
-from workspace import chrome, command_palette, footer, recent_check
+from workspace import chrome, command_palette, footer
 
 ROOT=Path(__file__).resolve().parents[1]
 DIST=ROOT/"dist"
 DATA=DIST/"data"
-HOST=os.environ.get("OBSERVATORY_URL", "https://kraftobservatoriet-no2.moireza.chatgpt.site").rstrip("/")
-BRAND="Norway Power Observatory"
+CHART_FILES = set()
+HOST=public_origin()
+BRAND="TeraLab"
 OWNER="Mohammad Allahdadi"
 ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
 DARKBLUE="#8da6ff"; GREEN="#83d2bb"; CORAL="#ff8174"; GREY="#b4b4b4"
@@ -48,27 +50,62 @@ def zone_map(current,section="market",hero=False):
         attr=f' data-hero-zone="{z}"' if hero else ''
         paths.append(f'<a href="{zone_url(section,z)}" aria-label="Explore {z}, {ZONES[z]}" aria-current="{str(current==z).lower()}"{attr}><title>{z}, {ZONES[z]}</title><path fill-rule="evenodd" d="{geom}"/></a>')
     return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
-def layout(path,title,desc,body,active="",payload=None):
-    prefix="Norwegian power, weather and open forecasts" if path=="/" else title
+def page_schema(path, title, desc, modified):
+    site_id = HOST + "/#website"
+    author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/"}
+    page = {"@type": "WebPage", "@id": HOST + path + "#page", "name": title,
+            "url": HOST + path, "description": desc, "inLanguage": "en",
+            "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
+    if modified:
+        page["dateModified"] = modified
+    graph = [{"@type": "WebSite", "@id": site_id, "url": HOST + "/", "name": BRAND, "inLanguage": "en",
+              "publisher": {"@id": author["@id"]}}, author, page]
+    if path != "/":
+        links = [("TeraLab", "/")]
+        parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
+                   ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker")]
+        links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
+        links.append((title, path))
+        crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",
+                  "itemListElement": [{"@type": "ListItem", "position": i, "name": name, "item": HOST + url}
+                                      for i, (name, url) in enumerate(links, 1)]}
+        graph.append(crumbs)
+        page["breadcrumb"] = {"@id": crumbs["@id"]}
+    if path == "/models/":
+        dataset = {"@type": "Dataset", "@id": HOST + path + "#daily-ledger",
+                   "name": "NO2 daily electricity price forecasts and auction outcomes",
+                   "description": "Historical test of four price models and two benchmarks for Southwestern Norway. Each CSV row contains the delivery date, model estimates and observed auction mean in EUR per MWh.",
+                   "url": HOST + path, "creator": {"@id": author["@id"]}, "inLanguage": "en",
+                   "spatialCoverage": "NO2, Southwestern Norway", "distribution": {
+                       "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": HOST + "/data/price-ledger.csv"}}
+        graph.append(dataset)
+        page["mainEntity"] = {"@id": dataset["@id"]}
+    return {"@context": "https://schema.org", "@graph": graph}
+
+
+def layout(path,title,desc,body,active="",payload=None,modified=None):
+    prefix = "Norwegian power prices and forecasts" if path == "/" else title
     rail, top, drawer = chrome(path)
-    updated = recent_check().get("finishedAt")
-    schema={"@context":"https://schema.org","@type":"WebSite" if path=="/" else "WebPage","name":prefix,"url":HOST+path,"description":desc,"inLanguage":"en","author":{"@type":"Person","name":OWNER}}
-    if updated:
-        schema["dateModified"] = updated
+    schema = page_schema(path, prefix, desc, modified)
+    features = '<script src="/assets/workspace.js" defer></script>'
+    if (payload and ("areas" in payload or "ledger" in payload)) or any(tag in body for tag in ('class="plot-data"', 'class="figure-tabs"', 'data-desk-checked')):
+        features += '<script src="/assets/site.js" defer></script>'
+    if "data-feed=" in body:
+        features += '<script src="/assets/current.js" defer></script>'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:title" content="{e(title)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
+<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
-<script src="/assets/workspace.js" defer></script><script src="/assets/site.js" defer></script><script src="/assets/current.js" defer></script></head>
+{features}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
 <main id="main" tabindex="-1">{body}</main>{footer()}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
-def full(path,title,desc,body,active="",payload=None):
+def full(path,title,desc,body,active="",payload=None,modified=None):
     filename=DIST/path.lstrip("/")/"index.html"
     filename.parent.mkdir(parents=True,exist_ok=True)
-    filename.write_text(layout(path,title,desc,body,active,payload))
+    filename.write_text(layout(path,title,desc,body,active,payload,modified))
 def head(title,desc):
     return f'<div class="pagehead"><h1>{e(title)}</h1><p class="lede">{e(desc)}</p></div>'
 def major(t,d=''):
@@ -136,6 +173,15 @@ def chart(key,title,description,rows,series,unit,periods=(),start=None,downloads
     data=rows[-start:] if start else rows
     controls=''.join(f'<button type="button" data-last="{n}" aria-pressed="{str(n==start).lower()}">{e(label)}</button>' for label,n in periods)
     spec={"rows":rows,"series":series,"unit":unit,"title":title}
+    if len(rows) > 500:
+        source = embedded(rows).encode()
+        folder = DIST / "assets/chart-data"
+        folder.mkdir(exist_ok=True)
+        archive = folder / (sha256(source).hexdigest()[:20] + ".json")
+        if not archive.exists():
+            archive.write_bytes(source)
+        CHART_FILES.add(archive)
+        spec.update(rows=rows[-90:], count=len(rows), archive="/" + archive.relative_to(DIST).as_posix())
     tabrows=[[r[0]]+[snum(v,2) for v in r[1:]] for r in reversed(data[-12:])]
     dt='<a href="'+e(downloads)+'" download>Download data</a>' if downloads else ''
     return f'''<article class="paper-card plot" id="{e(key)}"><div class="plot-head"><div><h2>{e(title)}</h2><p class="hint">{e(description)}</p></div><div class="seg">{controls}</div></div>{legend(series)}<div class="chart-wrap">{svg_plot(data,series,unit,title)}</div><div class="chart-foot"><span>{e(unit)}</span>{dt}</div><details class="chart-table"><summary>Read plotted values</summary><div class="plot-table">{table(["Date / period"]+[v[0] for v in series],tabrows,"scrollbox")}</div></details><script class="plot-data" type="application/json">{embedded(spec)}</script></article>'''

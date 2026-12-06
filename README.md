@@ -1,8 +1,8 @@
-# Norway Power Observatory
+# TeraLab
 
 Created by **Mohammad Allahdadi, PhD in Finance**. An English-language public research site for Norwegian electricity forecasts, reservoirs, physical markets and reproducible financial simulations.
 
-[Open the observatory](https://kraftobservatoriet-no2.moireza.chatgpt.site/)
+[Open TeraLab](https://kraftobservatoriet-no2.moireza.chatgpt.site/)
 
 ## Run the entire site
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000 --directory dist
 
 Open `http://localhost:8000/`. The catalogue, graphs and calculators run without an API key. The optional latest-provider buttons fetch public data when the reader chooses to refresh. All numeric quote and scenario inputs stay in the browser. No orders are sent.
 
-The archive contains the editable source and a ready-to-serve `dist` directory. `package_release.py` recreates the source download, downloadable Git bundle and read-only Git clone endpoint using standard Git. Set `OBSERVATORY_URL` before building when hosting on a different domain. The HTML and asset URLs assume the root of a domain.
+The archive contains the editable source and a ready-to-serve `dist` directory. `package_release.py` recreates the source download, downloadable Git bundle and read-only Git clone endpoint using standard Git. The daily publisher verifies the HTTPS identity of teralab.no before selecting it as the canonical host. Forks can set `OBSERVATORY_URL` before building. The HTML and asset URLs assume the root of a domain.
 
 ## Clone the public code
 

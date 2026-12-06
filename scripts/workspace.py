@@ -50,8 +50,8 @@ MARK = ('<svg class="observatory-mark" width="38" height="34" viewBox="0 0 38 34
 
 
 def brand():
-    return ('<a class="wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK
-            + '<span>Norway Power<strong>Observatory</strong></span></a>')
+    return ('<a class="wordmark" href="/" aria-label="TeraLab home">' + MARK
+            + '<span class="tera-word">TeraLab</span></a>')
 
 
 # One set of destinations drives the permanent rail, mobile drawer and command search.
@@ -67,7 +67,7 @@ PAGES = {
     "weatherproof": ("Weather verification", "/weather/forward/", "wind", "Research", "AIFS temperature wind actual forward scorecard"),
     "models": ("Price backtests", "/models/", "activity", "Research", "LEAR XGBoost LightGBM NBEATS ensemble historical trials"),
     "catalogue": ("Open models", "/research/open-models/", "layers", "Research", "GitHub open source model catalogue ECMWF MLForecast CatBoost"),
-    "evidence": ("Evidence archive", "/research/", "book", "Research", "methodology raw benchmarks model evidence"),
+    "evidence": ("Forecast results", "/research/", "book", "Research", "methodology raw benchmarks model evidence"),
     "portfolio": ("Flexible demand study", "/research/flexible-demand/", "portfolio", "Research", "portfolio procurement savings schedules"),
     "products": ("Product directory", "/products/", "products", "Resources", "products applications professional B2B desks"),
     "tools": ("All calculators", "/tools/", "tools", "Tools", "market tools calculator"),
@@ -202,6 +202,6 @@ def command_palette():
 
 
 def footer():
-    return ('<footer class="workspace-footer wrap"><span>Norway Power Observatory · <a href="/about/">Mohammad Allahdadi</a></span>'
+    return ('<footer class="workspace-footer wrap"><span>TeraLab · <a href="/about/">Mohammad Allahdadi</a></span>'
             '<div><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>'
             '<a href="https://github.com/inngest/website" rel="noreferrer">Layout reference · Inngest</a></div></footer>')

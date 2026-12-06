@@ -16,7 +16,7 @@ def live_headline(x):
               ("Forward form",featured)]
     if range_:
         latest.insert(1,("Empirical 90% range",snum(range_["lower"],2)+" to "+snum(range_["upper"],2)))
-    return card("The latest price forecast",f'<p class="reading-meta">NO2 · {day(f["date"])} delivery</p><p class="forecast-big">{snum(value,2)} <small>EUR/MWh</small></p>'+pairs(latest)+linkrow([("Open the live record","/forecasts/"),("Original forecast JSON",f["forecastPath"])]))
+    return card("The latest price forecast",f'<p class="reading-meta">NO2 · {day(f["date"])} delivery</p><p class="forecast-big">{snum(value,2)} <small>EUR/MWh</small></p>'+pairs(latest)+linkrow([("Dated forecast","/forecasts/no2/"+f["date"]+"/"),("Original data",f["forecastPath"])]))
 
 
 def live_health(x):
@@ -36,7 +36,7 @@ def live_page(x):
                     ("Rank after",str(x["minimumForLeader"]),"verified days","Forward results only")])
     recent = table(["Delivery","Issue in UTC","Ensemble","Cleared","Evidence"],[
         [e(day(a["date"])),e(a["issuedAt"][:16].replace("T"," ")),snum(a["models"]["ensemble"],2),snum(a["actual"],2),
-         href("Forecast",a["forecastPath"])+(" · "+href("Score",a["scorePath"]) if a["scorePath"] else " · Pending")]
+         href("Dated forecast","/forecasts/no2/"+a["date"]+"/")+(" · "+href("Score",a["scorePath"]) if a["scorePath"] else " · Pending")]
         for a in reversed(x["releases"])],safe=True)
     metrics = table(["Forecast","Matched days","MAE EUR/MWh","Wins","Losses","Ties","Win rate","Direction"],[
         [m["label"],m["scored"],snum(m["mae"],2),m["wins"],m["losses"],m["ties"],
@@ -73,7 +73,7 @@ def live_page(x):
     else:
         body += '<p>Awaiting the first auction result.</p>'+disclosure("Read the scoring rules and empty leaderboard", score_body)
     body += major("Original releases")+card("Forecast and result register",recent+linkrow([("CSV results","/data/forward-evaluation.csv"),("Machine-readable scorecard","/data/live-scorecard.json")]))
-    body += linkrow([("Hourly replay of the first issue","/data/forward/2026-12-07.hourly-replay.json"),("Forward weather scorecard","/weather/forward/"),("Balancing prices and risk","/market/balancing/"),("Open model review","/research/open-models/")])
+    body += disclosure("Related data and studies",linkrow([("Hourly replay of the first issue","/data/forward/2026-12-07.hourly-replay.json"),("Forward weather scorecard","/weather/forward/"),("Balancing prices and risk","/market/balancing/"),("Open model review","/research/open-models/")]))
     trial=read("challenger.json")
     c=trial["metrics"]; comparison=trial["comparisons"]["ensemble"]
     text=f'<p>The CatBoost challenger scored {snum(c["challenger"]["mae"],2)} EUR/MWh against {snum(c["ensemble"]["mae"],2)} for the four-model ensemble. It was closer on {comparison["wins"]} matched days and further away on {comparison["losses"]}. The main ensemble remains in place.</p>'

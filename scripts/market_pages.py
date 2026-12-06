@@ -413,13 +413,25 @@ def market_page(m, zone, overview=False):
             ]
         ),
     ]
+    description = "NVE reservoirs, inflows, metered generation and electricity demand in " + zone + "."
+    if overview:
+        title = "Norwegian reservoirs and power supply"
+        description = "Compare reservoir levels, generation and electricity use across Norway’s five bidding zones."
+        parts[0] = ui.head("Norway’s five power markets.", description)
+        current = []
+        for code, region in ui.ZONES.items():
+            water, power = reservoir_now(m, code), metered_now(m, code)
+            current.append([ui.href(code + " · " + region, ui.zone_url("market", code)),
+                            fmt(water["fillPct"], 1), ui.day(water["date"]),
+                            fmt(power["generationGwh"], 1), ui.day(power["date"])])
+        parts.insert(1, ui.table(["Price area", "Reservoir fill, %", "Week ending", "Generation, GWh", "Metered day"],
+                                 current, safe=True))
+        parts.insert(2, ui.major("Southwestern Norway", "NO2 is shown below. Select another area to explore its local data."))
     path = "/market/" if overview else ui.zone_url("market", zone)
     ui.full(
         path,
         title,
-        "NVE reservoirs, inflow outlooks, Elhub generation and demand, household meter participation and cross-border electricity exchange in "
-        + zone
-        + ".",
+        description,
         '<div class="wrap content">' + "".join(parts) + "</div>",
         "Market",
     )

@@ -12,6 +12,8 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-24.04
+    env:
+      AUDIT_ORIGIN: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +33,7 @@ jobs:
       - name: Issue and score immutable records
         id: daily
         continue-on-error: true
-        run: python scripts/update_forecasts.py --audit-origin scheduled
+        run: python scripts/update_forecasts.py --audit-origin "$AUDIT_ORIGIN"
       - name: Validate and publish the research journal
         run: |
           python - <<'PYTHON'
@@ -39,12 +41,12 @@ jobs:
           from pathlib import Path
           prior = set((Path(os.environ["RUNNER_TEMP"]) / "prior-receipts").read_text().splitlines())
           files = [p for p in Path("dist/data/runs").glob("*.json") if str(p) not in prior]
-          assert len(files) == 1 and json.loads(files[0].read_text())["operator"] == "scheduled"
+          assert len(files) == 1 and json.loads(files[0].read_text())["operator"] == os.environ["AUDIT_ORIGIN"]
           PYTHON
           python scripts/build_site.py
           python scripts/verify_site.py
           python scripts/package_release.py
-          git add dist
+          git add dist scripts/site-origin.txt
           if ! git diff --cached --quiet; then
             git -c user.name='Forecast publisher' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update dated public forecast register'
             git push

@@ -3,12 +3,14 @@ import csv
 import gzip
 import hashlib
 import json
+import re
+from xml.etree import ElementTree
 from html.parser import HTMLParser
 from pathlib import Path
 from statistics import mean
 from urllib.parse import unquote, urljoin, urlparse
 from zipfile import ZipFile
-from ui import DATA, DIST
+from ui import DATA, DIST, HOST
 
 
 class Page(HTMLParser):
@@ -42,6 +44,31 @@ def verify():
             assert target.is_file(),(path.relative_to(DIST),raw)
             if url.fragment and target in pages:assert unquote(url.fragment) in pages[target].ids,(path,raw)
             links+=1
+    sitemap = ElementTree.parse(DIST / "sitemap.xml")
+    urls = {node.text for node in sitemap.findall(".//{*}loc")}
+    expected_urls = set()
+    titles = set()
+    for path in pages:
+        html = path.read_text()
+        route = path.parent.relative_to(DIST)
+        canonical = HOST + ("/" if str(route) == "." else "/" + route.as_posix() + "/")
+        expected_urls.add(canonical)
+        assert '<link rel="canonical" href="' + canonical + '">' in html, route
+        title = re.search(r"<title>(.*?)</title>", html).group(1)
+        assert title not in titles and title.endswith(" | TeraLab"), title
+        titles.add(title)
+        meta = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html).group(1))
+        assert any(node.get("@type") == "WebPage" and node["url"] == canonical for node in meta["@graph"]), route
+        for block in re.findall(r'<script class="plot-data" type="application/json">(.*?)</script>', html):
+            spec = json.loads(block)
+            if "archive" in spec:
+                archive = DIST / spec["archive"].lstrip("/")
+                assert archive.is_file() and len(json.loads(archive.read_bytes())) == spec["count"]
+    assert urls == expected_urls
+    for raw in (DATA / "forward").glob("????-??-??.forecast.json"):
+        target = raw.name.split(".")[0]
+        record = (DIST / "forecasts/no2" / target / "index.html").read_text()
+        assert hashlib.sha256(raw.read_bytes()).hexdigest() in record and raw.name in record
     for status_name, expected in (("fundamentals-status.json",8),("official-statistics-status.json",3)):
         status=json.loads((DATA/status_name).read_text())
         assert len({row["id"] for row in status["sources"]}) == expected

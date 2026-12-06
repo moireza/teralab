@@ -25,27 +25,46 @@ def models_page(p):
         mid=model['id']
         if mid not in CODES:continue
         name,details,url=CODES[mid]
-        cards.append(card(model['name'],f'<p>{e(details)}</p>'+pairs([("MAE",snum(model["mae"],2)+" EUR/MWh"),("Next point forecast",snum(f["models"][mid],2)+" EUR/MWh")])+cite("Method reference" if mid=="lear" else "Upstream project",url),name))
+        cards.append(card(model['name'],f'<p>{e(details)}</p>'+pairs([("MAE",snum(model["mae"],2)+" EUR/MWh"),("First archived forecast",snum(f["models"][mid],2)+" EUR/MWh")])+cite("Method reference" if mid=="lear" else "Upstream project",url),name))
     ab=table(["Model","With weather","Without weather","Reduction in MAE"],[[a['name'],snum(a['withWeatherMae'],2),snum(a['withoutWeatherMae'],2),snum(a['changeMae'],2)] for a in p['ablation']])
     monthplot=chart("monthly-errors","Error by month","Separate means for the scored delivery days in each calendar month.",[[x['month'],x['ensemble'],x['persistence'],x['baseline']] for x in monthly],[("Ensemble",GREEN),("Previous day",CORAL),("Previous week",DARKBLUE)],"EUR/MWh",downloads="/data/price-ledger.csv")
     protocol=''.join('<li>'+e(t)+'</li>' for t in p['protocol'])
     ints=p['intervalEvaluation'];ci=m['maeAdvantageVsPriorDayCI95']
-    parts=[head("Forecasting the day-ahead price.","Four fitted models, two persistence benchmarks and an equal-weight forecast for Southwestern Norway."),linkrow([("Forward results","/forecasts/"),("GitHub model review","/research/open-models/")]),
+    parts=[head("Day-ahead price backtests.","Compare four NO2 models with the previous day and the same weekday last week."),linkrow([("Forward results","/forecasts/"),("GitHub model review","/research/open-models/")]),
            score, f'<div class="start-grid">{trace}{forecast_card(p)}</div>',
            major("The four-model test",f'Weights were fitted on {per["trainingDays"]} days ending {day(per["trainEnd"])}. The following holdout spans {day(per["testStart"])} to {day(per["testEnd"])}.'),
            card("Out-of-sample scorecard",model_table(p)+f'<p class="footnote rule">Errors in EUR/MWh. ¹ Compared with the previous-day benchmark on identical dates. {per["days"]} of {per["scheduledDays"]} scheduled days had usable inputs. Missing weather excluded 7 to 11 April 2026.</p>'),
-           '<div class="resource-grid space">'+''.join(cards)+'</div>',major("Does forecast weather help?","The ablation refits each model on the same dates, with identical calendar and price inputs. The weather variables are archived forecasts for Kristiansand and Tonstad."),
+           disclosure('How the four models work','<div class="resource-grid">'+''.join(cards)+'</div>'),major("Does forecast weather help?","The ablation refits each model on the same dates, with identical calendar and price inputs. The weather variables are archived forecasts for Kristiansand and Tonstad."),
            '<div class="cols">'+card("Weather ablation",ab,"MAE in EUR/MWh. Lower is better.")+card("Uncertainty and coverage",pairs([("Mean advantage over previous day",snum(next(x['mae'] for x in p['models'] if x['id']=='persistence')-m['mae'],2)+" EUR/MWh"),("95% block-bootstrap interval",f"{snum(ci[0],2)} to {snum(ci[1],2)} EUR/MWh"),("Nominal price interval","90%"),("Historical coverage",f'{ints["covered"]} of {ints["evaluated"]} · {snum(ints["coveragePct"],2)}%'),("Rolling calibration window",str(ints["calibrationDays"])+" scored days")]),"A seven-day block bootstrap preserves short-run serial dependence.")+'</div>',
            '<div class="space">'+monthplot+'</div>',major("Gains and misses","Extreme dates are selected mechanically from the entire evaluation. The complete ledger includes every scored day."),cases(p)]
     hydro=read('reservoir-ablation.json')
     lo,hi=hydro['meanGainCI95']
     panel=card('Do reservoir levels improve the price model?',pairs([('LEAR with price, calendar and weather',snum(hydro['baseline']['mae'],3)+' EUR/MWh'),('Same LEAR with three reservoir inputs',snum(hydro['withReservoir']['mae'],3)+' EUR/MWh'),('Mean reduction in absolute error',snum(hydro['deltaMae'],3)+' EUR/MWh'),('95% paired block interval',snum(lo,3)+' to '+snum(hi,3)+' EUR/MWh'),('Closer / further / tied',f"{hydro['wins']} / {hydro['losses']} / {hydro['ties']}")])+ '<p class="footnote rule">Both fits use the same 365 holdout days. The additional inputs are NO2 reservoir filling and its changes over one and four weeks. Every observation was at least two weeks old. LEAR was chosen for this follow-up after the original test. The interval includes zero, so this test gives little evidence of an incremental forecasting advantage.</p>'+linkrow([('Matched daily predictions','/data/reservoir-ablation-daily.csv'),('Reproduce the reservoir test','/downloads/reservoir-research.zip')]),'Exploratory follow-up. Original forecasts and their scores are preserved.')
-    parts.insert(next(i for i,part in enumerate(parts) if 'Error by month' in part),'<div class="space">'+panel+'</div>')
+    parts.insert(next(i for i,part in enumerate(parts) if 'Error by month' in part),disclosure('Reservoir inputs and price accuracy',panel))
     ledgerrows=[[r["date"],snum(r["actual"],2),snum(r["ensemble"],2),snum(r["persistence"],2),snum(abs(r["ensemble"]-r["actual"]),2)] for r in reversed(p["history"][-12:])]
     parts.extend([major("Daily prediction ledger"),'<div class="card"><div class="model-toggle"><label class="select-label">Model<select id="ledger-model" aria-label="Model">'+''.join(f'<option value="{k}">{e(v)}</option>' for k,v in NAMES.items() if k not in ("baseline","persistence"))+'</select></label><label class="select-label">Against previous day<select id="ledger-outcome" aria-label="Against previous day"><option value="all">All outcomes</option><option value="win">Closer</option><option value="loss">Further</option><option value="tie">Tie</option></select></label><label class="select-label">Period<select id="ledger-count" aria-label="Period"><option value="30">Last 30 scored dates</option><option value="90">Last 90 scored dates</option><option value="9999">Full test</option></select></label></div><div id="ledger-table" aria-live="polite">'+table(["Delivery","Actual","Ensemble","Previous day","Absolute error"],ledgerrows,"scrollbox")+'</div>'+linkrow([("Daily CSV","/data/price-ledger.csv"),("Hourly CSV, compressed","/data/price-hourly-ledger.csv.gz"),("Full model output","/data/price.json")])+'</div>',
           '<details class="details"><summary>Protocol, timestamps and limitations</summary><ol>'+protocol+'</ol><ul>'+''.join('<li>'+e(i)+'</li>' for i in p['limitations'])+'</ul>'+linkrow([("SMARD data use","https://www.smard.de/en/datennutzung"),("Fixed-lead weather archive","https://open-meteo.com/en/docs/previous-runs-api"),("Complete modelling source","/downloads/power-observatory-source.zip")])+'</details>'])
     full("/models/","Day-ahead price models","NO2 price forecasts, reproducible holdout results, weather ablation and dated open forecasts.",'<div class="wrap content">'+''.join(parts)+'</div>',"Models",{"ledger":p["history"]})
 def weather_page(w,zone,overview=False):
+    if overview:
+        forward = read("weather-forward.json")["latest"]
+        stations = []
+        for code, region in ZONES.items():
+            release = forward.get(code, {}).get("official", {})
+            place = w["locations"][code]["name"]
+            stations.append([href(code + " · " + place, zone_url("weather", code)),
+                             day(release.get("target_at")), snum(release.get("temperature_c"), 1),
+                             snum(release.get("wind_ms"), 1)])
+        description = "Compare MET Norway temperature and wind forecasts for five stations across the Norwegian power market."
+        body = (head("Weather across Norway.", description) +
+                card("Station outlooks", table(["Area and station", "Noon UTC", "Temperature, °C", "Wind, m/s"], stations, safe=True),
+                     "Each row shows the latest archived MET Norway outlook for that station.") +
+                href("Compare models and observed weather", "/weather/forward/") +
+                disclosure("Station methods and data", linkrow([("Official forecasts", "/data/weather-forward.json"),
+                           ("Historical station study", "/data/weather.json")])))
+        full("/weather/", "Norwegian power market weather forecasts by station", description,
+             '<div class="wrap content">' + body + '</div>')
+        return
     station=w['locations'][zone]
     official=read('met-forecast-snapshot.json')['locations'][zone]
     future=station['forecast']
@@ -74,5 +93,5 @@ def weather_page(w,zone,overview=False):
            card("Accuracy in "+zone,table(["Target / unit","Model MAE","Raw MAE","Persistence MAE","Scored","Closer","Further","Ties"],compare)+f'<p class="footnote rule">{score}</p>'),
            '<div class="cols space">'+card("All five stations",pooled,"Pooled absolute errors. Data coverage differs by variable.")+card("What the model missed",'<p>Temperature and wind improved on the raw forecast across the five sites. The rain correction raised the hourly precipitation MAE from '+snum(globalm['rain']['raw_mae'],3)+' to '+snum(globalm['rain']['mae'],3)+' mm. A simpler forecast performs better on this measure.</p>'+linkrow([("Verification ledger","/data/weather-ledger.csv"),("Sources and methods","/about/")]))+'</div>']
     parts = parts[:5] + [parts[5], disclosure("Read more about the historical station test", "".join(parts[6:]))]
-    path="/weather/" if overview else zone_url("weather",zone)
+    path=zone_url("weather",zone)
     full(path,station['name']+" weather forecast","Official and locally calibrated weather forecasts, observations and backtests for "+zone+".",'<div class="wrap content">'+''.join(parts)+'</div>',"Weather")

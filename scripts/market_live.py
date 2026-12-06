@@ -59,8 +59,23 @@ def balance_pages():
         body+=major("Settlement data scope")+card("Published price and volume vintages",'<p>eSett reports settlement prices, direction and metered imbalances. Volume arrives after the prices. Missing volume stays unavailable. Gross settled MWh can include opposing exposures and differs from activated mFRR energy.</p>'
             +pairs([("Price coverage",snum(window["price_area_quarters"],0)+" area-quarters"),("Matched volume",snum(window["volume_area_quarters"],0)+" area-quarters"),("Archive dates",day(window["from"])+" to "+day(window["through"]))])
             +linkrow([("Download full settlement data","/data/balancing.csv"),("Machine-readable snapshot","/data/balancing.json"),("Statnett mFRR market description","https://www.statnett.no/en/for-stakeholders-in-the-power-industry/news-for-the-power-industry/confirmation-of-mfrr-eam-go-live-march-4th-2025/")]))
-        for route in ([f"/market/balancing/{zone.lower()}/","/market/balancing/"] if zone=="NO2" else [f"/market/balancing/{zone.lower()}/"]):
-            full(route,area+" imbalance settlement and balancing risk","Quarter-hour Norwegian balancing market data, imbalance costs and forward risk estimates in "+zone+".",'<div class="wrap content">'+body+'</div>',"Market")
+        full(f"/market/balancing/{zone.lower()}/", area + " imbalance settlement and balancing risk",
+             "Quarter-hour imbalance prices, settlement spreads and risk estimates for " + zone + ".",
+             '<div class="wrap content">' + body + '</div>', "Market")
+    description = "Compare imbalance prices with the day-ahead reference across all five Norwegian bidding zones."
+    regions = []
+    for zone, area in ZONES.items():
+        m = latest["zones"][zone]["metrics"]
+        regions.append([href(zone + " · " + area, f"/market/balancing/{zone.lower()}/"),
+                        snum(m["mean_imbalance_eur_mwh"], 2), snum(m["mean_day_ahead_reference_eur_mwh"], 2),
+                        snum(m["mean_abs_spread_eur_mwh"], 2)])
+    summary = (head("Norwegian balancing prices.", description) +
+               card("Settlement by area", table(["Price area", "Imbalance", "Day-ahead", "Mean absolute spread"], regions, safe=True),
+                    day(data["latest_complete_date"]) + " · EUR/MWh · eSett") +
+               disclosure("Settlement data and methodology", "<p>Each area uses the same local delivery date. The spread measures the gap between the imbalance settlement and its day-ahead reference.</p>" +
+                          linkrow([("Download the data", "/data/balancing.csv"), ("Release dates", "/updates/")])))
+    full("/market/balancing/", "Norwegian balancing market prices and settlement", description,
+         '<div class="wrap content">' + summary + '</div>', "Market")
 
 
 def weather_forward_page():
