@@ -37,7 +37,7 @@ def fonts():
     for family, filename, base in [
         ("barlow","Barlow-Regular.ttf","barlow-regular"),("barlow","Barlow-SemiBold.ttf","barlow-semibold"),
         ("barlowcondensed","BarlowCondensed-SemiBold.ttf","barlow-condensed"),
-        ("ibmplexmono","IBMPlexMono-Regular.ttf","plex-mono")]:
+        ("geist","Geist%5Bwght%5D.ttf","geist"), ("ibmplexmono","IBMPlexMono-Regular.ttf","plex-mono")]:
         # Retain all glyphs, names, font credits and original license.
         font = TTFont(BytesIO(read(FONTS+family+'/'+filename)))
         font.flavor='woff'

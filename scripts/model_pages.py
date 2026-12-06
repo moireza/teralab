@@ -10,7 +10,7 @@ def cases(p):
     out=[]
     for label,cls,k in cases:
         x=p['examples'][k];ma=abs(x['ensemble']-x['actual']);base=abs(x['persistence']-x['actual'])
-        out.append(f'<article class="card {cls}"><p class="tag">{label}</p><h3>{day(x["date"])}</h3>'+pairs([("Published auction mean",snum(x["actual"],2)+" EUR/MWh"),("Model estimate",snum(x["ensemble"],2)),("Previous-day estimate",snum(x["persistence"],2)),("Absolute error, model / previous day",f"{snum(ma,2)} / {snum(base,2)} EUR/MWh")])+'</article>')
+        out.append(f'<article class="card {cls}"><h3>{label}</h3><p class="reading-meta">{day(x["date"])}</p>'+pairs([("Published auction mean",snum(x["actual"],2)+" EUR/MWh"),("Model estimate",snum(x["ensemble"],2)),("Previous-day estimate",snum(x["persistence"],2)),("Absolute error, model / previous day",f"{snum(ma,2)} / {snum(base,2)} EUR/MWh")])+'</article>')
     return '<div class="study-grid">'+''.join(out)+'</div>'
 def forecast_card(p):
     f=p['forecast'];interval=f['empiricalInterval90']
@@ -30,7 +30,7 @@ def models_page(p):
     monthplot=chart("monthly-errors","Error by month","Separate means for the scored delivery days in each calendar month.",[[x['month'],x['ensemble'],x['persistence'],x['baseline']] for x in monthly],[("Ensemble",GREEN),("Previous day",CORAL),("Previous week",DARKBLUE)],"EUR/MWh",downloads="/data/price-ledger.csv")
     protocol=''.join('<li>'+e(t)+'</li>' for t in p['protocol'])
     ints=p['intervalEvaluation'];ci=m['maeAdvantageVsPriorDayCI95']
-    parts=[head("Price research · NO2","Forecasting the day-ahead price.","Four fitted models, two persistence benchmarks and an equal-weight forecast for Southwestern Norway."),linkrow([("Forward results","/forecasts/"),("GitHub model review","/research/open-models/")]),
+    parts=[head("Forecasting the day-ahead price.","Four fitted models, two persistence benchmarks and an equal-weight forecast for Southwestern Norway."),linkrow([("Forward results","/forecasts/"),("GitHub model review","/research/open-models/")]),
            score, f'<div class="start-grid">{trace}{forecast_card(p)}</div>',
            major("The four-model test",f'Weights were fitted on {per["trainingDays"]} days ending {day(per["trainEnd"])}. The following holdout spans {day(per["testStart"])} to {day(per["testEnd"])}.'),
            card("Out-of-sample scorecard",model_table(p)+f'<p class="footnote rule">Errors in EUR/MWh. ¹ Compared with the previous-day benchmark on identical dates. {per["days"]} of {per["scheduledDays"]} scheduled days had usable inputs. Missing weather excluded 7 to 11 April 2026.</p>'),
@@ -65,7 +65,7 @@ def weather_page(w,zone,overview=False):
         compare.append([label+' ('+row['unit']+')',snum(row['mae'],2),snum(row['raw_mae'],2),snum(row['baseline_mae'],2),row['n'],row['wins'],row['losses'],row['ties']])
     pooled=table(["Target","Calibrated","Raw","Persistence","Coverage"],[[name+' ('+globalm[k]['unit']+')',snum(globalm[k]['mae'],3),snum(globalm[k]['raw_mae'],3),snum(globalm[k]['baseline_mae'],3),str(globalm[k]['n'])+' / '+str(globalm[k]['scheduled'])] for k,name in [("temperature","Temperature"),("wind","Wind"),("rain","Precipitation")]])
     score='Airport measurements verify temperature and wind. The common precipitation reference is hourly ERA5 gridded reanalysis. These are local verification sites; differences between inland, coastal and mountain weather can matter for power prices.'
-    parts=[head("Weather forecasts · "+zone,station['name']+" weather.","Compare the official MET Norway outlook with station-calibrated forecasts and their historical errors."),
+    parts=[head(station['name']+" weather.","Compare the official MET Norway outlook with station-calibrated forecasts and their historical errors."),
            '<div class="subbar">'+zones("weather",zone)+'<p class="hint">One verification location per bidding zone · temperatures and wind at 12 UTC</p></div>',stat,
            linkrow([('Forward weather scorecard','/weather/forward/'),('Open weather models','/research/open-models/')]),
            current_panel('weather',zone,official['source'],'Current MET Norway point forecast',station['lat'],station['lon']),

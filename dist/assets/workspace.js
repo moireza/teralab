@@ -4,8 +4,8 @@
   const palette = document.getElementById('command-palette');
   const drawer = document.getElementById('mobile-nav');
   const searchLink = document.querySelector('[data-open-command]');
-  const menu = document.querySelector('.mobile-toggle');
-  if (!palette || !drawer || !searchLink || !menu) return;
+  const menus = [...document.querySelectorAll('[data-open-drawer]')];
+  if (!palette || !drawer || !searchLink || !menus.length) return;
   const search = document.getElementById('command-query');
   const count = document.getElementById('command-count');
   const empty = document.getElementById('command-empty');
@@ -96,24 +96,28 @@
   palette.addEventListener('close', () => {
     if (!drawer.open) (returnFocus instanceof HTMLElement && returnFocus !== document.body ? returnFocus : searchLink).focus({preventScroll: true});
   });
-  menu.addEventListener('click', () => {
-    if (typeof drawer.showModal !== 'function') {
-      window.location.assign('/products/');
-      return;
-    }
-    drawerTrigger = document.activeElement;
-    drawer.showModal();
-    menu.setAttribute('aria-expanded', 'true');
-    drawer.querySelector('[data-close-drawer]').focus();
-  });
+  for (const menu of menus) {
+    menu.addEventListener('click', () => {
+      if (typeof drawer.showModal !== 'function') {
+        window.location.assign('/products/');
+        return;
+      }
+      drawerTrigger = menu;
+      drawer.showModal();
+      for (const trigger of menus) trigger.setAttribute('aria-expanded', 'true');
+      drawer.querySelector('[data-close-drawer]').focus();
+    });
+  }
   drawer.addEventListener('close', () => {
-    menu.setAttribute('aria-expanded', 'false');
-    if (!palette.open && drawerTrigger && window.matchMedia('(max-width:63.9rem)').matches) drawerTrigger.focus({preventScroll:true});
+    for (const trigger of menus) trigger.setAttribute('aria-expanded', 'false');
+    if (palette.open || !drawerTrigger) return;
+    const visible = menus.find(button => button.getClientRects().length > 0);
+    (visible || drawerTrigger).focus({preventScroll:true});
   });
   drawer.querySelector('[data-close-drawer]').addEventListener('click', () => drawer.close());
   drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', () => drawer.close()));
   window.matchMedia('(min-width:64rem)').addEventListener('change', event => {
-    if (event.matches && drawer.open) drawer.close();
+    if (event.matches && drawer.open && !document.querySelector('.slim-rail')) drawer.close();
   });
   [palette, drawer].forEach(dialog => dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;

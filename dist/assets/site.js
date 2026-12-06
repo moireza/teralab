@@ -28,6 +28,35 @@
       target.textContent = 'Explore ' + code;
     }));
   }
+  const figures = document.querySelector('.figure-tabs');
+  if (figures) {
+    const tabs = [...figures.querySelectorAll('[role="tab"]')];
+    function activate(tab, moveFocus) {
+      for (const item of tabs) {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      }
+      const source = figures.parentElement.querySelector('.figure-source');
+      source.href = tab.id === 'tab-hours' ? source.dataset.hours : source.dataset.models;
+      if (moveFocus) tab.focus();
+    }
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', event => {
+        const index = tabs.indexOf(tab);
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activate(tabs[next], true);
+      });
+    }
+  }
   function makeTable(headers, rows) {
     const box = el('div'); box.className='tablewrap scrollbox'; box.setAttribute('tabindex','0');
     const table = el('table'), thead=el('thead'), head = el('tr'), body = el('tbody');

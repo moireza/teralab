@@ -168,8 +168,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 58048,
-      "sha256": "b1a9061085912ebb6fa6a79344dcb97dc04937c2869da861ea50c41fe298b0ff"
+      "bytes": 57254,
+      "sha256": "ce3fd38848a8d9b8e3c7cf6b652fe0677892bf0c95e748f2918fd990a66d50f8"
     },
     {
       "path": "/data/inflow-nowcasts.csv",

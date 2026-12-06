@@ -41,8 +41,8 @@ def update_page(live):
     history = [(p.name, json.loads(p.read_bytes())) for p in paths]
     latest = history[0][1] if history else {}
     scheduled = next((r for _,r in history if r["operator"]=="scheduled"),None)
-    intro = head("Operations","Update log.","See when the desk last ran, which sources changed and what is waiting for publication.")
-    status = (f'<div class="card ops-banner"><div><span class="panel-kicker">Last recorded check</span><h2>{e(oslo_time(latest.get("finishedAt")))}</h2></div>'
+    intro = head("Update log.","See when the desk last ran, which sources changed and what is waiting for publication.")
+    status = (f'<div class="card ops-banner"><div><h2>Last recorded check</h2><p class="ops-time">{e(oslo_time(latest.get("finishedAt")))}</p></div>'
               f'<div>{chip(latest.get("status","pending"))}<p class="hint">{e(latest.get("operator","pending").title())} run</p></div></div>')
     schedule = ('<p class="hint space">Scheduled every day at <strong>19.15 Europe/Oslo</strong>. '
                 + ('Last scheduled check '+e(oslo_time(scheduled["finishedAt"]))+'.' if scheduled else 'The first scheduled receipt is pending.')+'</p>')

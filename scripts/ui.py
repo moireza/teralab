@@ -14,7 +14,7 @@ HOST=os.environ.get("OBSERVATORY_URL", "https://kraftobservatoriet-no2.moireza.c
 BRAND="Norway Power Observatory"
 OWNER="Mohammad Allahdadi"
 ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
-DARKBLUE="#2545ad"; GREEN="#24765d"; CORAL="#cf513e"; GREY="#737d72"
+DARKBLUE="#8da6ff"; GREEN="#83d2bb"; CORAL="#ff8174"; GREY="#b4b4b4"
 def e(v):return escape(str(v),quote=True)
 def snum(v,d=1):
     if v is None:return "Unavailable"
@@ -57,20 +57,20 @@ def layout(path,title,desc,body,active="",payload=None):
         schema["dateModified"] = updated
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
-<meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#f3f6f4"><link rel="canonical" href="{HOST+path}">
+<meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
 <meta property="og:title" content="{e(title)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
-<link rel="preload" href="/assets/barlow-regular.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
+<link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 <script src="/assets/workspace.js" defer></script><script src="/assets/site.js" defer></script><script src="/assets/current.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a>{rail}<div class="workspace-body">{top}<noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
+<body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
 <main id="main" tabindex="-1">{body}</main>{footer()}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
 def full(path,title,desc,body,active="",payload=None):
     filename=DIST/path.lstrip("/")/"index.html"
     filename.parent.mkdir(parents=True,exist_ok=True)
     filename.write_text(layout(path,title,desc,body,active,payload))
-def head(eyebrow,title,desc):
-    return f'<div class="pagehead"><p class="eyebrow">{e(eyebrow)}</p><h1>{e(title)}</h1><p class="lede">{e(desc)}</p></div>'
+def head(title,desc):
+    return f'<div class="pagehead"><h1>{e(title)}</h1><p class="lede">{e(desc)}</p></div>'
 def major(t,d=''):
     return '<header class="major"><h2>'+e(t)+'</h2>'+('<p>'+e(d)+'</p>' if d else '')+'</header>'
 def card(t,body,caption="",extra=""):

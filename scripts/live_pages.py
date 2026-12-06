@@ -16,14 +16,14 @@ def live_headline(x):
               ("Forward form",featured)]
     if range_:
         latest.insert(1,("Empirical 90% range",snum(range_["lower"],2)+" to "+snum(range_["upper"],2)))
-    return card("The latest price forecast",f'<p class="tag">NO2 / {day(f["date"])} delivery</p><p class="forecast-big">{snum(value,2)} <small>EUR/MWh</small></p>'+pairs(latest)+linkrow([("Open the live record","/forecasts/"),("Original forecast JSON",f["forecastPath"])]))
+    return card("The latest price forecast",f'<p class="reading-meta">NO2 · {day(f["date"])} delivery</p><p class="forecast-big">{snum(value,2)} <small>EUR/MWh</small></p>'+pairs(latest)+linkrow([("Open the live record","/forecasts/"),("Original forecast JSON",f["forecastPath"])]))
 
 
 def live_health(x):
     run=x["lastCompletedRun"]
     if run:
         mark=run["finishedAt"]
-        body=f'<p data-desk-checked="{e(mark)}" class="tag">Latest published check · {e(mark[:16].replace("T"," "))} UTC</p><p>{e(run["status"].title())} · {e(run["operator"].title())} run</p>'
+        body=f'<p data-desk-checked="{e(mark)}" class="reading-meta">Latest published check · {e(mark[:16].replace("T"," "))} UTC</p><p>{e(run["status"].title())} · {e(run["operator"].title())} run</p>'
     else:
         body='<p>Waiting for the first pipeline run receipt.</p>'
     return body + '<p class="hint">Daily expected target is updated after the afternoon auction in Oslo. A source delay stays visible until the result becomes available.</p>'
@@ -54,7 +54,7 @@ def live_page(x):
     proof = card("Publication method", "<p>Forecast JSON is written once. A score is added separately after the auction and carries the forecast’s SHA-256. Site releases and the Git history preserve public versions. A hash verifies file integrity. The public release history establishes when it was visible.</p>"
                  "<p class=\"footnote rule\">The previous delivery day is an observable benchmark. An executable futures bid or ask for the same contract would require licensed pre-decision quotes and actual execution assumptions.</p>"
                  + linkrow([("Market rules","https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/"),("Paper futures desk","/tools/#trader"),("Complete historical tests","/models/")]))
-    body = head("Forecast desk · NO2","Price forecast tracker.","Read the latest call, then compare each model with the cleared auction.")
+    body = head("Price forecast tracker.","Read the latest call, then compare each model with the cleared auction.")
     body += '<div class="start-grid">' + live_headline(x) + comparison + '</div>'
     f=x["latest"]
     if f:

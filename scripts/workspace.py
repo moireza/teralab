@@ -44,11 +44,14 @@ def glyph(name, extra=""):
     return f'<svg class="glyph {escape(extra)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
 
 
-MARK = '<svg class="observatory-mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#103c39"/><g fill="none" stroke="#afefd4" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="m7 25 8-13 5 8 5-10 8 14"/><path d="m8 30 8-12 4 7 5-8 7 12"/><path d="m15 30 5-6 4 6"/></g></svg>'
+MARK = ('<svg class="observatory-mark" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true">'
+        '<g stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="square">'
+        '<path d="M2 25 14 5l6 10 5-8 11 18"/><path d="m5 29 9-15 6 10 5-8 8 13"/></g></svg>')
 
 
 def brand():
-    return '<a class="wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK + '<span>Norway Power<strong>Observatory</strong></span></a>'
+    return ('<a class="wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK
+            + '<span>Norway Power<strong>Observatory</strong></span></a>')
 
 
 # One set of destinations drives the permanent rail, mobile drawer and command search.
@@ -134,14 +137,29 @@ def rail_tail():
               '<span>Mohammad Allahdadi<small>Project creator</small></span></a></div>')
 
 
+def menu_button(compact=False):
+    style = 'rail-toggle' if compact else 'mobile-toggle'
+    return (f'<button type="button" class="{style}" data-open-drawer aria-label="Open workspace navigation" '
+            'aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-nav" title="Open workspace navigation">'
+            + glyph("menu") + '</button>')
+
+
+def slim_rail():
+    items = []
+    for key in ("overview", "forecast", "reservoirs", "weather", "tools"):
+        label, url, icon, _, _ = PAGES[key]
+        active = ' aria-current="page"' if key == "overview" else ''
+        items.append(f'<a href="{url}" aria-label="{escape(label)}" title="{escape(label)}"{active}>{glyph(icon)}</a>')
+    return ('<aside class="slim-rail" aria-label="Workspace shortcuts">' + menu_button(True)
+            + '<nav aria-label="Popular desks">' + ''.join(items) + '</nav>'
+            + '<a class="rail-code" href="/data/" aria-label="Open data and code" title="Open data and code">'
+            + glyph("code") + '</a></aside>')
+
+
 def chrome(path):
     key = page_key(path)
-    name = PAGES[key][0]
-    zone = path.rstrip("/").split("/")[-1].upper()
-    if zone in AREAS:
-        name += " · " + zone
     nav = navigation(key)
-    rail = '<aside class="workspace-rail">' + brand() + nav + rail_tail() + '</aside>'
+    rail = slim_rail() if path == "/" else '<aside class="workspace-rail">' + nav + rail_tail() + '</aside>'
     run = recent_check()
     stamp = run.get("finishedAt","")
     state = "Complete" if run.get("status") == "complete" else "Partial" if stamp else "Pending"
@@ -150,12 +168,16 @@ def chrome(path):
     check = ('<a class="top-freshness" href="/updates/" title="View update log" aria-label="Last check '+escape(full_stamp)+' · '+state+' · Open update log" data-top-check="' + escape(stamp) +
              '" data-run-state="' + state.lower() + '"><i class="health-light" aria-hidden="true"></i>'
              '<span class="update-word">Last check </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
-    top = ('<header class="workspace-top"><div class="top-inner"><button type="button" class="mobile-toggle" aria-label="Open navigation" aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-nav">'
-           + glyph("menu") + '</button><a class="mobile-wordmark" href="/" aria-label="Norway Power Observatory home">' + MARK + '<span>Norway Power<br><b>Observatory</b></span></a>'
-           + '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Workspace</a>' + glyph("next") + '<span aria-current="page">' + escape(name) + '</span></nav>'
-           + '<div class="top-actions">' + check + '<a href="/data/" class="command-trigger" data-open-command aria-label="Search pages and quick actions" aria-haspopup="dialog" aria-controls="command-palette">'
-           + glyph("search") + '<span>Search</span><kbd class="cmd-key">⌘ K</kbd></a></div></div></header>')
-    drawer = ('<dialog id="mobile-nav" class="drawer" aria-label="Navigation"><div class="drawer-head">' + brand() +
+    channels = [("Markets", "/market/", "Markets"), ("Forecasts", "/forecasts/", "Forecasts"),
+                ("Research", "/research/", "Research"), ("Tools", "/tools/", "Tools")]
+    active = "Forecasts" if key == "forecast" else PAGES[key][3]
+    primary = ''.join('<a href="' + url + '"' + (' aria-current="location"' if active == group_name else '')
+                      + '>' + label + '</a>' for label, url, group_name in channels)
+    top = ('<header class="workspace-top"><div class="top-inner">' + brand()
+           + '<nav class="mast-links" aria-label="Main navigation">' + primary + '</nav><div class="top-actions">' + check
+           + '<a href="/data/" class="command-trigger" data-open-command aria-label="Search pages and quick actions" aria-haspopup="dialog" aria-controls="command-palette">'
+           + glyph("search") + '<span>Search</span><kbd class="cmd-key">⌘ K</kbd></a>' + menu_button() + '</div></div></header>')
+    drawer = ('<dialog id="mobile-nav" class="drawer" aria-label="Workspace navigation"><div class="drawer-head">' + brand() +
               '<button type="button" class="icon-btn" data-close-drawer aria-label="Close navigation">' + glyph("close") +
               '</button></div>' + nav + rail_tail() + '</dialog>')
     return rail, top, drawer

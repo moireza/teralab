@@ -56,7 +56,7 @@ def calculator(slug, title, description, fields, caption, action, result_label):
             f'<div class="read-body"><p class="calc-intro">{e(description)}</p><div class="cols"><div class="card"><form id="{slug}-form" method="dialog" aria-labelledby="{slug}-heading" autocomplete="off">'
             f'<div class="params">{fields}</div><div class="actions"><button type="submit" class="button">{e(action)}</button></div>'
             f'<details class="inline-note"><summary>Assumptions and costs</summary><p>{caption}</p></details></form></div>'
-            f'<div class="card tool-result"><p class="tag">{e(result_label)}</p>'
+            f'<div class="card tool-result"><h2>{e(result_label)}</h2>'
             f'<div id="{slug}-result" role="status" aria-live="polite" aria-atomic="true">'
             '<p class="hint">The interactive result appears here when JavaScript is available.</p></div></div></div></div></details>')
 
@@ -127,7 +127,7 @@ def tools_page(spot=None, settled=None):
     series_source = spot.get("source") or "NO2 auction archive"
     source_url = spot.get("sourceUrl") or "/data/"
     sections = [
-        head("Market tools · Norway", "Electricity cost and trading tools.",
+        head("Electricity cost and trading tools.",
              "Find a charging window, budget a business hedge, or size a paper trade. You can change every scenario price and position."),
         '<noscript><p class="notebox">Enable JavaScript to calculate scenarios in your browser. '
         'You can also download the English workbook or run the source locally.</p></noscript>',

@@ -17,8 +17,8 @@ Norway Power Observatory was created by Mohammad Allahdadi. The project code and
 | Monthly power and retail statistics | Statistics Norway, Statistics Sweden, Eurostat | Source-specific links and CC BY or EU reuse conditions appear in `dist/data/system.json` and `dist/data/market.json` |
 | Selected published operational and annual figures | Statnett | [Operating data and official downloads](https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/). Individual facts are cited. No blanket licence is asserted for its raw feeds or artwork. |
 | Five-minute Norway to Denmark observations | Energinet | [CC BY 4.0](https://www.energidataservice.dk/terms-and-conditions) |
-| Homepage photograph of Ringedalsvatnet | Robin Stumm | [Original photograph](https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Resized and encoded as WebP, cropped and shaded for display. |
+| Homepage photograph of Ringedalsvatnet | Robin Stumm | [Original photograph](https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Resized and encoded as WebP, cropped for display. |
 | Photograph of Blåsjø, Rogaland | Reinhardheydt | [Original photograph and public-domain release](https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG) |
-| Barlow, Barlow Condensed, IBM Plex Mono | Their respective authors | SIL Open Font License. Texts are included in `dist/assets` |
+| Geist, Barlow, Barlow Condensed, IBM Plex Mono | Their respective authors | SIL Open Font License. Texts are included in `dist/assets` |
 
 The arithmetic and forecasts are the project's own derivatives. The data providers have not endorsed the models. The visual layout draws on [Inngest’s public website reference](https://github.com/inngest/website). Its source code, text, proprietary typefaces and brand assets were not copied into this project.

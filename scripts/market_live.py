@@ -47,7 +47,7 @@ def balance_pages():
                    ("Latest complete volume",day(data["latest_complete_volume_date"]),"","All five areas")])
         nav = '<div class="zones" aria-label="Select balancing area">'+''.join(
             f'<a href="/market/balancing/{z.lower()}/"'+(' aria-current="page"' if z==zone else '')+f'>{z}</a>' for z in ZONES)+'</div>'
-        body=head("Balancing market · "+zone,"Norwegian imbalance prices.","Track what balance-responsible parties settled after delivery, relative to each area’s day-ahead reference.")
+        body=head(zone+" imbalance prices.","Track what balance-responsible parties settled after delivery, relative to each area’s day-ahead reference.")
         body+='<div class="subbar">'+nav+'<p class="hint">Retrieved '+short_utc(data["as_of_utc"])+' UTC · eSett</p></div>'+n+flow
         body+=major("Exposure by bidding zone","All figures use the same completed local delivery day.")+card("Same-day area comparison",zone_compare+linkrow([("eSett price portal",source["price_table"]),("CC0 source terms",source["terms"])]))
         body+='<div class="space">'+history_plot+'</div>'+major("Balancing risk model","A simple daily benchmark estimates how often the imbalance spread exceeds the threshold by area and Oslo clock hour.")
@@ -81,7 +81,7 @@ def weather_forward_page():
             recent.append([e(str(score.get("id",path))),href("Score JSON","/data/weather-forward/"+path)])
     proof=card("Latest verification files",table(["Forecast observation","File"],recent,safe=True) if recent else "<p>Waiting for the first independent station observations.</p>")
     totals=w["totals"]
-    body=head("Forward weather verification","Forecasts for five stations.","Follow the official MET Norway point forecast, the frozen local correction and ECMWF AIFS Single. Compare each issue with independent station observations as they arrive.")
+    body=head("Forecasts for five stations.","Follow the official MET Norway point forecast, the frozen local correction and ECMWF AIFS Single. Compare each issue with independent station observations as they arrive.")
     body+=stats([("Archived products",str(totals["issued_products"]),"records","MET, calibrated and AIFS"),("Temperature verified",str(totals["scored_temperature"]),"slots","Observation-matched"),("Wind verified",str(totals["scored_wind"]),"slots","Observation-matched"),("Latest run",short_utc(w["updated_at"])[-5:],"UTC",day(w["updated_at"]))])
     body+=card("Latest published forecasts",records,"Station targets are at 12.00 UTC. Each original record includes the data vintage, issue time and source.").strip()
     body+=major("Forecast errors","Temperature and wind are scored as the airport station archive becomes available. The historical weather study remains separate.")

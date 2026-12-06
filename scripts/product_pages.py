@@ -107,7 +107,7 @@ def _project_detail(project):
 def open_models_page():
     groups = (("price", "Price forecasting"), ("power", "Grids, balancing and flexible demand"),
               ("weather", "Global weather models"))
-    body = [head("Research · Open models", "The open model stack.",
+    body = [head("The open model stack.",
                  "See which price and weather models run here, which have been tested and which are still being considered."),
             '<nav class="toolnav" aria-label="Technology groups">' +
             ''.join(href(title, "#" + key, "pill") for key, title in groups) + '</nav>',
@@ -128,9 +128,9 @@ def open_models_page():
 
 def _product(status, title, purpose, evidence, links):
     primary, *other = links
-    return ('<article class="card product-card"><p class="tag">' + e(status) + '</p><h2 class="cardbody">' +
+    return ('<article class="card product-card"><h2 class="cardbody">' +
             e(title) + '</h2><p>' + e(purpose) + '</p><p class="primary-product">' + href(*primary) + '</p>'
-            + '<details class="inline-note"><summary>Read more about the evidence</summary><div><p>' + e(evidence)
+            + '<details class="inline-note"><summary>Read more about the evidence</summary><div><p class="reading-meta">' + e(status) + '</p><p>' + e(evidence)
             + '</p>' + linkrow(other) + '</div></details></article>')
 
 
@@ -203,7 +203,7 @@ def products_page():
         "Benchmark station weather and near-term wind and load inputs at five locations.",
         "Original weather forecasts are timestamped. Airport observations verify temperature and wind as they become available.",
         [("Live station verification", "/weather/forward/"), ("Weather methods", "/weather/")]))
-    body = [head("Products · Norwegian power", "Research for power-market decisions.",
+    body = [head("Research for power-market decisions.",
                  "Choose a forecast, market dataset or calculator. Each product links to its evidence and source data."),
             '<nav class="toolnav" aria-label="Product navigation">' +
             href("Available products", "#available", "pill") + href("Research questions", "#designs", "pill") +

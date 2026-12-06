@@ -21,7 +21,7 @@ from ui import DATA, DIST, HOST, ZONES, read
 def build():
     market, prices, weather = (read(n+'.json') for n in ('market','price','weather'))
     live=build_live()
-    home(market, prices, weather, live)
+    home(market, live)
     models_page(prices)
     for zone in ZONES:
         market_page(market, zone)

@@ -347,7 +347,6 @@ def market_page(m, zone, overview=False):
     title = area["name"] + " power market"
     parts = [
         ui.head(
-            "Norwegian bidding zones · " + zone,
             title + ".",
             "Follow reservoir fill, the NVE water balance, metered supply and demand, and exchange with neighbouring areas.",
         ),
@@ -847,7 +846,6 @@ def system_page(m):
     )
     parts = [
         ui.head(
-            "National system · Norway and the Nordics",
             "The Norwegian power system.",
             "Trace electricity from water in storage to metered production, cross-border exchange and the household bill.",
         ),
