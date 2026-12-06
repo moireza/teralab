@@ -9,7 +9,7 @@ from statistics import mean
 
 from ui import AREA_CITIES, DATA, ZONES, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 from workspace import oslo_time
-from individual_forecasts import LABELS as INDIVIDUAL_LABELS, LIVE_RESULTS, MODELS, point_table, single_history, times
+from individual_forecasts import LABELS as INDIVIDUAL_LABELS, LIVE_RESULTS, MODELS, point_table, single_history, skill_text, times
 
 
 FOLDER = DATA / "regional"
@@ -104,7 +104,7 @@ def regional_register():
 def historical_accuracy():
     study = read("model-combinations.json")
     return disclosure("Historical accuracy across five areas",
-        "<p>Average absolute error in EUR/MWh. Smaller errors are better. The later dates were reserved when choosing combinations.</p>"
+        "<p>Skill is the percentage reduction in mean absolute error on the later dates. The issue-time benchmark uses prices available at release. The previous-day reference is recovered after delivery. MAE is in EUR/MWh.</p>"
         + single_history(study) + linkrow([("Combination study","/forecasts/model-portfolios/#combinations"),
                                           ("All model predictions","/data/model-lab-backtest.csv.gz")]))
 
@@ -180,9 +180,11 @@ def region_section(code,register):
                    ("Download individual estimates","/data/individual-price-forecasts.csv")]))
     tracker=register["individualTracker"]
     if tracker["settledDays"]:
-        body+=card("Live accuracy",table(["Model","Mean absolute error · EUR/MWh"],
-                   [[INDIVIDUAL_LABELS[m],price(tracker["byArea"][code][m])] for m in MODELS]),
-                   str(tracker["settledDays"])+" matched delivery days")
+        errors = tracker["byArea"][code]
+        baseline = register["liveBenchmarkMaeByArea"][code]
+        body+=card("Live accuracy",table(["Model","Skill vs issue time","MAE · EUR/MWh"],
+                   [[INDIVIDUAL_LABELS[m],skill_text(errors[m],baseline),price(errors[m])] for m in MODELS]),
+                   str(tracker["settledDays"])+" matched delivery days · Positive skill means lower error than the issue-time benchmark.")
     else:
         body+="<p class='hint space'>Live errors appear after the first settled delivery.</p>"
     return body+linkrow([("Dated forecast", record_url(r["target"])),("All price areas","/forecasts/"),

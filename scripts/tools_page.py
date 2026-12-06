@@ -51,14 +51,14 @@ def select(name, label, options):
             f'<select id="{e(name)}">{opts}</select></label>')
 
 
-def calculator(slug, title, description, fields, caption, action, result_label, settings=""):
+def calculator(slug, title, description, fields, caption, action, result_label, settings="", figure=""):
     return (f'<details id="{slug}" class="read-more calculator" name="market-calculator"><summary id="{slug}-heading">{e(title)}</summary>'
             f'<div class="read-body"><p class="calc-intro">{e(description)}</p><div class="cols"><div class="card"><form id="{slug}-form" method="dialog" aria-labelledby="{slug}-heading" autocomplete="off">'
             f'<div class="params">{fields}</div>{settings}<div class="actions"><button type="submit" class="button">{e(action)}</button></div>'
             f'<details class="inline-note"><summary>How this is calculated</summary><p>{caption}</p></details></form></div>'
             f'<div class="card tool-result"><h2>{e(result_label)}</h2>'
             f'<div id="{slug}-result" role="status" aria-live="polite" aria-atomic="true">'
-            '<p class="hint">Enter your details to see the estimate.</p></div></div></div></div></details>')
+            f'<p class="hint">Enter your details to see the estimate.</p></div>{figure}</div></div></div></details>')
 
 
 def tools_page(spot=None, settled=None):
@@ -110,6 +110,17 @@ def tools_page(spot=None, settled=None):
         number("trade-final", "Scenario final settlement · EUR/MWh · optional", 63, optional=True),
         number("trade-model", "Your full-week model estimate · EUR/MWh · optional", optional=True),
     ])
+    payoff = (
+        '<section id="futures-return" class="rule" aria-labelledby="futures-return-title">'
+        '<h2 id="futures-return-title">Return on allocated capital</h2>'
+        '<div class="params">' + number("trade-capital", "Allocated capital · EUR", 10000, 0, optional=True) + '</div>'
+        '<p id="trade-return-summary" aria-live="polite"></p>'
+        '<figure id="trade-return-figure" class="lab-figure" hidden>'
+        '<div id="trade-return-plot"></div>'
+        '<figcaption>Weekly net paper P&amp;L divided by allocated capital.</figcaption></figure>'
+        '<details id="trade-return-values" class="inline-note" hidden><summary>Scenario values</summary>'
+        '<div class="tablewrap"><table><thead id="trade-return-head"></thead><tbody id="trade-return-body"></tbody>'
+        '</table></div></details></section>')
     local_method = (
         '<details class="details"><summary>Test a forecast against a private futures quote</summary>'
         '<p>Run the comparison locally with a bid and ask that you have permission to use. The forecast must '
@@ -139,7 +150,7 @@ def tools_page(spot=None, settled=None):
                    trader,
                    "The initial quote and settlement are invented examples. The calculation assumes a fill up to the specified depth, one price level, and a position held to settlement. "
                    "Include your fees, slippage allowance and financing in the round-trip cost. Changing any field recalculates locally.",
-                   "Calculate paper outcome", "Paper position"),
+                   "Calculate paper outcome", "Paper position", figure=payoff),
         calculator("household", "Find a charging window",
                    "Find the cheapest continuous charge on your chosen day.",
                    household,

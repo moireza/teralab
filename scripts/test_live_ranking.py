@@ -77,8 +77,29 @@ class NationalStandings(unittest.TestCase):
                 self.assertEqual(tracker["leaders"], leaders)
                 self.assertEqual(tracker["againstPreviousDay"]["lasso"]["areaDays"], 5)
                 title, detail = individuals.live_standing(tracker)
-                for surface in (live_band(country), portfolio.live_results(tracker, lab["records"]), individual_sheet(country["records"],tracker).decode()):
+                live_page = portfolio.live_results(tracker, lab)
+                for surface in (live_band(country), live_page, individual_sheet(country["records"],tracker).decode()):
                     self.assertIn(detail, surface)
                     if leaders:
                         self.assertIn(title, surface)
-                self.assertIn("Error by delivery day", portfolio.live_results(tracker, lab["records"]))
+                self.assertIn("Error by delivery day", live_page)
+                # Only the first day has a previous-day reference, even as the live leaderboard changes.
+                self.assertIn("+75.00%</td>", live_page)
+                self.assertIn("covers 5 of them", live_page)
+                if days == 31:
+                    self.assertIn("<td>LASSO</td><td>+50.00%</td><td>+75.00%</td>", live_page)
+                    forward = portfolio.paper(lab, individuals.LABELS, tracker["records"])
+                    self.assertIn("31 settled days", forward)
+                    self.assertIn("5% tail covers 1.55 days", forward)
+                    self.assertIn("95% ES · EUR/MWh", forward)
+
+    def test_skill_for_a_missing_or_perfect_reference(self):
+        self.assertEqual(individuals.skill_text(None, 1), "Pending")
+        self.assertEqual(individuals.skill_text(1, None), "Pending")
+        self.assertEqual(individuals.skill_text(1, 0), "Undefined")
+        self.assertEqual(individuals.skill_text(2, 1), "−100.00%")
+        self.assertEqual(individuals.skill_text(0, 1), "+100.00%")
+
+    def test_shortfall_weights_only_the_fraction_of_a_day_inside_the_tail(self):
+        self.assertEqual(portfolio.expected_shortfall([-100, -40] + [10]*28), 80)
+        self.assertEqual(portfolio.expected_shortfall([0]*60), 0)

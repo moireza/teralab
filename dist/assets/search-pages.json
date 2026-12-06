@@ -10,12 +10,12 @@
       "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/": {
-      "sha256": "2f334059df9adf440503cd88c953033ee1a04c67015b6d319276739ffe859b1d",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "975704322bf14c0e609c31591f7fc6f9de1d5d37f5ce7e4bbdcead56084794fa",
+      "modified": "2026-12-07T13:25:14+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "1db20abdf26a621b5c2286d487f4b84064f2cc5002357d0d5d0a70d3085b3cae",
-      "modified": "2026-12-07T12:48:20+00:00"
+      "sha256": "a7340653c99f3e791c13609a77c8b8b62ecf7e6103a517e31bae6ef3c4d7c01a",
+      "modified": "2026-12-07T13:28:20+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "ec331f4ea87c48c3fda88f6d3a661d7c25680eebec5d037103812ed18b366dd8",
@@ -110,8 +110,8 @@
       "modified": "2026-12-06T19:50:01+01:00"
     },
     "/models/": {
-      "sha256": "d83a6180614a351f150307827868feeff7590b2a69c8579e5b86ab37976f8ac5",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "edc3dcc6068c951a1f054bef20df9aa94df50938bcb96a60d8041273371fd2c1",
+      "modified": "2026-12-07T13:25:14+00:00"
     },
     "/open-source/": {
       "sha256": "786f6504e41fa9c187043f5064b537e986e72861eb53e3d2954dd41ca3cf5122",
@@ -126,16 +126,16 @@
       "modified": "2026-12-06T19:50:01+01:00"
     },
     "/research/": {
-      "sha256": "b8f95f23542850df2de972dc8817178372fac3d756b1a50d3568a7291b57cba8",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "423ab8b22df39073bc2d5e06a2c61d739356d8ebe4a99cbab934c19ff7b058d6",
+      "modified": "2026-12-07T13:25:14+00:00"
     },
     "/research/open-models/": {
-      "sha256": "8bdc73dd4afc1e50b772320196f89fded6f4323c703b23afb988528bb63acf10",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "468a796bd5cb8d6d20809f839327b23d88b23f294f3932d85d59fbd5295a2d1f",
+      "modified": "2026-12-07T13:25:14+00:00"
     },
     "/tools/": {
-      "sha256": "aa0b745ad5857326517283d88bf55ce293cc5cd8f11caa7bc6d753ffc9dfbb10",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "16cf9a9fadcfc354831c98658ac5940165c67ab5c43be0a1cf96155080adfbb1",
+      "modified": "2026-12-07T13:25:14+00:00"
     },
     "/updates/": {
       "sha256": "c26ac7463ae13cd4528f7c2c6118d3a6227d1bccebd99fd3557c2c239267e28c",

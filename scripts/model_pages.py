@@ -1,11 +1,14 @@
 from ui import *
 from current import current_panel
-from individual_forecasts import LIVE_RESULTS
+from individual_forecasts import LIVE_RESULTS, skill_text
 
 NAMES={"ensemble":"Equal-weight ensemble","lear":"LEAR","xgboost":"XGBoost","lightgbm":"LightGBM","nbeatsx":"NBEATSx","persistence":"Previous day","baseline":"Same weekday last week"}
 CODES={"lear":("Regularised linear price model","24 hourly LASSO regressions using earlier auction curves, calendar variables and archived weather.","https://github.com/jeslago/epftoolbox"),"xgboost":("Gradient-boosted trees","One pooled hourly regressor fits nonlinear relationships between prices and forecast weather.","https://github.com/dmlc/xgboost"),"lightgbm":("Leaf-wise boosted trees","The pooled hourly estimator uses the same historical features, calendar and output periods.","https://github.com/microsoft/LightGBM"),"nbeatsx":("Neural model with exogenous inputs","Nixtla’s NBEATSx uses residual blocks, a seven-day lookback and forecast weather inputs.","https://github.com/Nixtla/neuralforecast")}
 def model_table(p):
-    return table(["Forecast","MAE","RMSE","Closer¹","Further¹","Ties¹"],[[m["name"],snum(m["mae"],2),snum(m["rmse"],2),m["winsPersistence"],m["lossesPersistence"],m["tiesPersistence"]] for m in p["models"]])
+    reference = next(m["mae"] for m in p["models"] if m["id"] == "persistence")
+    return table(["Forecast","Skill vs previous day","MAE","RMSE","Closer¹","Further¹","Ties¹"],
+                 [[m["name"],skill_text(m["mae"],reference),snum(m["mae"],2),snum(m["rmse"],2),
+                   m["winsPersistence"],m["lossesPersistence"],m["tiesPersistence"]] for m in p["models"]])
 def cases(p):
     cases=[("Largest gain over the previous day","goodcase","bestVsPriorDay"),("Largest loss against the previous day","misscase","worstVsPriorDay")]
     out=[]
@@ -35,7 +38,7 @@ def models_page(p):
            score, f'<div class="start-grid">{trace}{forecast_card(p)}</div>',
            major("Hourly NO2 models",f'Weights were fitted on {per["trainingDays"]} days ending {day(per["trainEnd"])}. The following holdout spans {day(per["testStart"])} to {day(per["testEnd"])}.'),
            card("Out-of-sample scorecard",model_table(p)+f'<p class="footnote rule">Errors in EUR/MWh. ¹ Compared with the previous-day benchmark on identical dates. {per["days"]} of {per["scheduledDays"]} scheduled days had usable inputs. Missing weather excluded 7 to 11 April 2026.</p>'),
-           disclosure('How the four models work','<div class="resource-grid">'+''.join(cards)+'</div>'),major("Does forecast weather help?","The ablation refits each model on the same dates, with identical calendar and price inputs. The weather variables are archived forecasts for Kristiansand and Tonstad."),
+           major("Model profiles")+'<div class="resource-grid">'+''.join(cards)+'</div>',major("Does forecast weather help?","The ablation refits each model on the same dates, with identical calendar and price inputs. The weather variables are archived forecasts for Kristiansand and Tonstad."),
            '<div class="cols">'+card("Weather ablation",ab,"MAE in EUR/MWh. Lower is better.")+card("Uncertainty and coverage",pairs([("Mean advantage over previous day",snum(next(x['mae'] for x in p['models'] if x['id']=='persistence')-m['mae'],2)+" EUR/MWh"),("95% block-bootstrap interval",f"{snum(ci[0],2)} to {snum(ci[1],2)} EUR/MWh"),("Nominal price interval","90%"),("Historical coverage",f'{ints["covered"]} of {ints["evaluated"]} · {snum(ints["coveragePct"],2)}%'),("Rolling calibration window",str(ints["calibrationDays"])+" scored days")]),"A seven-day block bootstrap preserves short-run serial dependence.")+'</div>',
            '<div class="space">'+monthplot+'</div>',major("Gains and misses","Extreme dates are selected mechanically from the entire evaluation. The complete ledger includes every scored day."),cases(p)]
     hydro=read('reservoir-ablation.json')

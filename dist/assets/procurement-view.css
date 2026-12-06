@@ -1,0 +1,17 @@
+.proc-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,39rem),1fr));gap:.75rem}
+.proc-charts figure {min-width:0;margin:.5rem 0}
+.proc-graphic,.proc-graphic picture {position:relative;display:block}
+.proc-graphic:focus-visible {outline:2px solid var(--salmon);outline-offset:3px}
+.proc-slice {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.proc-slice polygon {stroke:#e3ebe6;stroke-width:1;stroke-dasharray:3 3;fill:#e3ebe6;fill-opacity:.07}
+.proc-narrow {display:none}
+.proc-controls {margin:1rem 0 .5rem}
+.proc-controls[hidden] {display:none}
+.proc-controls label {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.proc-table th[scope=row] {text-transform:none;letter-spacing:normal;font-weight:500;white-space:normal}
+.proc-table td {font-variant-numeric:tabular-nums}
+.proc-table tbody+tbody tr:first-child>* {border-top:2px solid var(--line)}
+@media (max-width:560px) {
+  .proc-wide {display:none}
+  .proc-narrow {display:block}
+}

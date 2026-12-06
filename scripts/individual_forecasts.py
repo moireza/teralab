@@ -70,6 +70,7 @@ def attach_individuals(regional, lab):
           "againstPreviousDay":{m:lab["againstPreviousDay"][m] for m in MODELS},
           "byArea":{z:{m:lab["zones"][z][m]["mae"] for m in MODELS} for z in ZONES}}
     regional["individualTracker"]=info
+    regional["liveBenchmarkMaeByArea"] = {z: lab["zones"][z]["availableBaseline"]["mae"] for z in ZONES}
     save("individual-price-scorecard.json",info)
     combinations=archive(DATA)
     scored=[r for r in combinations if r["scoredAt"]]
@@ -106,9 +107,20 @@ def times(release):
     second="Quantile forest, Chronos-Bolt and Nordic MLP · "+(oslo_time(extra["origin"]) if extra else "Awaiting issue")
     return "<p>"+e(first)+"<br>"+e(second)+"</p>"
 
+def skill_text(model_mae, reference_mae):
+    if model_mae is None or reference_mae is None:
+        return "Pending"
+    if reference_mae == 0:
+        return "Undefined"
+    skill = round(100 * (1 - model_mae / reference_mae), 2)
+    return ("+" if skill > 0 else "") + snum(skill or 0, 2) + "%"
+
 def single_history(study):
     full=study["all"]["models"]
     late=study["test"]["models"]
     order=sorted(MODELS,key=lambda m:late[m]["mae"])
-    rows=[[LABELS[m],snum(full[m]["mae"],2),snum(late[m]["mae"],2)] for m in order]
-    return table(["Individual model","Full 370 days","Later 188 days"],rows)
+    rows = [[LABELS[m], skill_text(late[m]["mae"], late["availableBaseline"]["mae"]),
+             skill_text(late[m]["mae"], late["previousDayMarket"]["mae"]),
+             snum(late[m]["mae"], 2), snum(full[m]["mae"], 2)] for m in order]
+    return table(["Individual model", "Skill vs issue time", "Skill vs previous day",
+                  f'MAE · {study["test"]["days"]} days', f'MAE · {study["all"]["days"]} days'], rows)

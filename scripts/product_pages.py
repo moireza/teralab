@@ -111,10 +111,11 @@ PROJECTS = (
 
 
 def _project_detail(project):
-    desc = pairs([("Role in Norwegian research", project.role), ("Code", project.code),
-                  ("Weights or parameters", project.weights), ("Data and access", project.inputs)])
-    return ('<details class="details"><summary>' + e(project.name) + ' · ' + e(project.status) +
-            '</summary>' + desc + linkrow([("Source revision " + project.revision[:8], project.tree), *project.links]) + '</details>')
+    specs = pairs([("Code", project.code), ("Weights or parameters", project.weights),
+                   ("Data and access", project.inputs)])
+    return ('<article class="card"><h3>' + e(project.name) + '</h3><p class="hint">' + e(project.status) +
+            '</p><p>' + e(project.role) + '</p>' + disclosure("Source and implementation",
+                specs + linkrow([("Source revision " + project.revision[:8], project.tree), *project.links])) + '</article>')
 
 
 def open_models_page():
@@ -128,7 +129,7 @@ def open_models_page():
                   [[href(p.name, p.tree, "textlink", True), e(p.status), e(p.license_name)] for p in PROJECTS], safe=True)]
     for key, title in groups:
         body.append(f'<section id="{key}">' + major(title) +
-                    ''.join(_project_detail(p) for p in PROJECTS if p.group == key) + '</section>')
+                    '<div class="resource-grid">' + ''.join(_project_detail(p) for p in PROJECTS if p.group == key) + '</div></section>')
     body += [major("Reproduce the Norwegian price test",
                    "The source package records the models, feature preparation, verification periods and benchmarks. The revision links above document the repository review. The training configuration belongs to the price release."),
              '<div class="actions">' + button("Download price research", "/downloads/price-research.zip", "solid") +

@@ -16,24 +16,28 @@ For delivery on **8 December 2026** in southwestern Norway (NO2), Anchored Chron
 | --- | --- |
 | **Analyse a price move** | Put regional price differences in context with NVE reservoir levels, station weather forecasts and eSett imbalance prices. [Market data](https://teralab.no/data/) · [Hourly NO2 study](https://teralab.no/forecasts/no2/#hourly-study) |
 | **Plan flexible demand** | In a 365-day NO2 backtest, using the forecast to choose four hours for a 1 MWh daily load saved **2.99 EUR/MWh** in wholesale energy costs compared with choosing the hours from yesterday’s prices. [Replay the backtest](https://teralab.no/research/flexible-demand/) |
-| **Test a purchasing decision** | Enter your own volume and hedge price to compare electricity bills, or use your own bid and ask to test a paper futures position. [Hedge calculator](https://teralab.no/tools/#company) · [Paper futures desk](https://teralab.no/tools/#trader) |
+| **Compare procurement risk** | Compare routing 1 MWh each day to NO1 or NO2 with an even split. Inspect average savings and losses on the worst days for each model. [3D savings and risk profiles](https://teralab.no/forecasts/model-portfolios/#procurement-risk) |
+| **Test a purchasing decision** | Compare hedge costs or stress a paper futures position using your bid, ask, depth and allocated capital. [Hedge calculator](https://teralab.no/tools/#company) · [Futures return scenarios](https://teralab.no/tools/#futures-return) |
 
 ## How the live leader is chosen
 
-LASSO, XGBoost, LightGBM, NBEATSx, Nordic MLP, quantile forest and Anchored Chronos-Bolt forecast the daily average price in EUR/MWh. Each forecast carries its issue time and a link to its original inputs. The publisher runs every evening at 7.15 pm Oslo time and checks for the first complete eSett settlement. [Daily run log](https://teralab.no/updates/)
+Each evening at 7.15 pm Oslo time, the publisher checks for new forecasts and settlements. Every forecast links to the inputs available at issue. [Daily run log](https://teralab.no/updates/)
 
-![How eSett area prices, cleared NO2 prices and calendar inputs feed the pre-auction forecast. Once all five areas settle, each model is scored against the observed prices.](dist/assets/regional-forecast-method.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="dist/assets/regional-forecast-method-narrow.svg">
+  <img src="dist/assets/regional-forecast-method.svg" alt="Regional model profiles and shared inputs for LASSO, XGBoost, LightGBM, quantile forest, NBEATSx, Nordic MLP and Anchored Chronos-Bolt.">
+</picture>
 
 Once all models have 30 matched delivery days across all five areas, the homepage names the model or models with the lowest mean absolute error since launch. Every matched day and area counts equally. The scorecard also shows how often each model was closer than the previous day’s local price. [Live scorecard](https://teralab.no/forecasts/model-portfolios/#live-results) · [Historical tests of model averages](research/regional/COMBINATIONS.md)
 
-<details>
-<summary>How did the individual models compare in the historical test?</summary>
+### Historical accuracy
 
-![Historical error in EUR/MWh over 188 matched days. LASSO had the lowest model error at 24.66. The issue-time benchmark scored 27.94 and the previous-day local price scored 17.05.](dist/assets/regional-historical-accuracy.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="dist/assets/regional-historical-accuracy-narrow.svg">
+  <img src="dist/assets/regional-historical-accuracy.svg" alt="Forecast skill against the issue-time benchmark, paired 95% intervals and mean absolute error in EUR/MWh across the five Norwegian price areas.">
+</picture>
 
-The dots show how much each model reduced the average error against a benchmark built from the same price inputs. The whiskers show uncertainty in that difference. The previous-day local price is a separate reference recovered after delivery. [Matched forecasts and outcomes](https://teralab.no/data/combination-test-decisions.csv) · [Scoring protocol](research/regional/lab_protocol.json) · [Reproduce the figures](research/regional/research_figures.py)
-
-</details>
+Over 188 matched days, LASSO had **11.7% lower** mean absolute error than the benchmark available at issue and **44.7% higher** error than the previous-day local price, recovered after delivery. Both comparisons use the same 940 area-days. [Matched forecasts and outcomes](https://teralab.no/data/combination-test-decisions.csv) · [Scoring protocol](research/regional/lab_protocol.json) · [Reproduce the figures](research/regional/research_figures.py)
 
 ## Use the data
 

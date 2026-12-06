@@ -479,10 +479,14 @@ body dialog:not([open]) {display:none}
   .area-dots th span {font-size:.71rem}
 }
 
-/* Historical model comparison, loaded in the optional figure panel. */
+/* Research figures share the same frame in single and small-multiple views. */
 .lab-figure {margin:1rem 0 .5rem}
 .lab-figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.25rem;background:#191a19}
 .lab-figure figcaption {margin-top:.4rem;font-size:.85rem;color:var(--dim)}
+.model-atlas {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.model-atlas .lab-figure {margin:0;min-width:0}
+.lab-figure a {display:block}
+.lab-figure a:focus-visible {outline:2px solid var(--link);outline-offset:3px}
 .lab-picker {display:flex;align-items:center;gap:.6rem;margin:.8rem 0}
 .lab-picker[hidden] {display:none}
 .lab-picker select {padding:.3rem .55rem;max-width:100%;font:inherit}

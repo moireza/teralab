@@ -8,11 +8,13 @@ import sys
 
 from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head, href, linkrow, read, snum, table
 from workspace import oslo_time
-from individual_forecasts import attach_individuals, live_standing, point_table, single_history, times
+from individual_forecasts import attach_individuals, live_standing, point_table, single_history, skill_text, times
+from procurement_view import procurement_view
 from research.regional.combination_rules import CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
-from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, summarize
+from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, paper_day, summarize
 from research.regional.lab_records import OSLO, bounds, read_archive
+from research.regional.procurement_figures import expected_shortfall
 
 PATH = "/forecasts/model-portfolios/"
 RESEARCH = ROOT / "research/regional"
@@ -67,12 +69,28 @@ def bands(report, labels):
                  [[labels[m],rate(scores[m]["interval"]["coverage80"]),num(scores[m]["interval"]["meanWidth"]),
                    num(scores[m]["interval"]["meanPinball"])] for m in ("quantile_forest","chronos_bolt")])
 
-def paper(report, labels):
+def paper(report, labels, live_records=None):
     titles={**labels,"fixedNO1":"Always NO1","fixedNO2":"Always NO2","flat":"Equal split"}
     if not report["days"]: return "<p>Prospective savings start with the first settled delivery.</p>"
-    return table(["Dispatch rule","Gross saving · EUR","Net saving · EUR","Net · EUR/MWh","Days saving money"],
-                 [[titles[m],num(s["grossEUR"]),num(s["netEUR"]),num(s["netPerMWh"]),rate(s["winRate"]) if m!="flat" else "Reference"]
-                  for m in (*INDIVIDUALS,"fixedNO1","fixedNO2","flat") for s in [report["paper"][m]]])
+    headers = ["Dispatch rule","Gross saving · EUR","Net saving · EUR","Bill saving","Net · EUR/MWh","Days saving money"]
+    if live_records is not None:
+        matched = [{z: {"actual": r["actuals"][z], "points": r["zones"][z]} for z in ("NO1","NO2")}
+                   for r in live_records if r["actuals"]]
+        if len(matched) != report["days"]:
+            raise ValueError("Forward procurement needs the same matched deliveries as the live scorecard")
+        headers.append("95% ES · EUR/MWh")
+    rows = []
+    for m in (*INDIVIDUALS,"fixedNO1","fixedNO2","flat"):
+        s = report["paper"][m]
+        bill = s["flatBillEUR"]
+        row = [titles[m],num(s["grossEUR"]),num(s["netEUR"]),num(100*s["netEUR"]/bill)+"%" if bill>0 else "Undefined",
+               num(s["netPerMWh"]),rate(s["winRate"]) if m!="flat" else "Reference"]
+        if live_records is not None:
+            row.append(num(expected_shortfall([paper_day(d, m)["net"] for d in matched])))
+        rows.append(row)
+    note = (f'<p class="hint">{len(matched)} settled days · The 5% tail covers {num(len(matched)*0.05)} days.</p>'
+            if live_records is not None else "")
+    return table(headers, rows) + note
 
 def error_figure(labels):
     grid=read("individual-months.json")
@@ -83,24 +101,27 @@ def error_figure(labels):
     rows=[[month, str(days), *[num(value) for value in vals[i]]]
           for i,(month,days) in enumerate(zip(grid["months"],grid["daysPerMonth"],strict=True))]
     table_html=table(["Month","Days",*ZONES],rows)
-    fallback=linkrow([(labels[m],f"/assets/model-error-{m}.png") for m in INDIVIDUALS])
-    return ('<p>Each column is the mean absolute error in one area and month. Lower is better. All views share a scale.</p>'
-            '<label class="select-label lab-picker" id="lab-figure-control" hidden>Model '
-            '<select id="lab-figure-select" aria-label="Model">'+options+'</select></label>'
-            '<figure class="lab-figure"><img id="lab-figure-image" src="/assets/model-error-lasso.png" '
-            'width="1250" height="700" loading="lazy" decoding="async" alt="'+e(alt+labels[first])+'.">'
-            '<figcaption>Height in EUR/MWh. December 2026 contains five delivery days.</figcaption></figure>'
-            '<p class="footlinks"><a id="lab-figure-download" class="textlink" download href="/assets/model-error-lasso.png">Download figure</a>'
-            +href("Monthly data","/data/individual-months.json")+'</p><noscript>'+fallback+'</noscript>'
-            +disclosure("View as a table",'<div id="lab-month-table">'+table_html+'</div>')
+    figures = []
+    for model in INDIVIDUALS:
+        image = f'/assets/model-error-{model}.png'
+        figures.append(f'<figure class="lab-figure"><a href="{image}"><img src="{image}" width="1250" height="700" '
+                      f'loading="lazy" decoding="async" alt="{e(alt+labels[model])}."></a>'
+                      f'<figcaption>{e(labels[model])}</figcaption></figure>')
+    control = ('<label class="select-label lab-picker" id="lab-figure-control" hidden>Model '
+               '<select id="lab-figure-select">'+options+'</select></label>')
+    return ('<div class="model-atlas">'+''.join(figures)+'</div>'
+            +disclosure("Monthly values",control+'<div id="lab-month-table">'+table_html+'</div>'
+                        +href("All models and months","/data/individual-months.json"))
             +'<script type="application/json" id="lab-figure-data">'+embedded(grid)+'</script>'
             +'<script defer src="/assets/model-lab.js"></script>')
 
 
-def research_figure(name, height, alt):
-    path = f"/assets/regional-{name}.svg"
-    return (f'<figure class="lab-figure"><a href="{path}"><img src="{path}" width="860" height="{height}" '
-            f'loading="lazy" decoding="async" alt="{e(alt)}"></a></figure>')
+def research_figure(name, height, mobile_height, alt):
+    base = f"/assets/regional-{name}"
+    return (f'<figure class="lab-figure"><a href="{base}.svg"><picture>'
+            f'<source media="(max-width: 600px)" srcset="{base}-narrow.svg" width="390" height="{mobile_height}">'
+            f'<img src="{base}.svg" width="860" height="{height}" loading="lazy" decoding="async" alt="{e(alt)}">'
+            '</picture></a></figure>')
 
 
 def combinations_panel(study, forward):
@@ -152,10 +173,10 @@ def combinations_panel(study, forward):
         body+="<p>Missed issues · "+e(", ".join(forward["missedAfterCutoff"]))+"</p>"
     return disclosure("Do model combinations help?",body,anchor="combinations")
 
-def live_results(individual, records):
+def live_results(individual, lab):
+    records = lab["records"]
     title, detail = live_standing(individual)
     body = f"<p><strong>{e(title)}</strong> · {e(detail)}</p>" if individual["leaders"] else f"<p>{e(detail)}</p>"
-    body += "<p class='hint'>Mean absolute error since launch. Every matched delivery day and each of the five price areas count equally. Lower is better.</p>"
     if individual["settledDays"]:
         scores = individual["accuracy"]
         order = sorted(INDIVIDUALS, key=lambda m: scores[m]["mae"]) if individual["leaders"] else INDIVIDUALS
@@ -163,8 +184,13 @@ def live_results(individual, records):
         for model in order:
             reference = individual["againstPreviousDay"][model]
             wins = f'{rate(reference["winRate"])} ({reference["wins"]}/{reference["areaDays"]})' if reference["areaDays"] else "Pending"
-            rows.append([LABELS[model], num(scores[model]["mae"]), scores[model]["areaDays"], wins])
-        body += table(["Individual model", "MAE · EUR/MWh", "Matched area-days", "Closer than previous day"], rows)
+            rows.append([LABELS[model], skill_text(scores[model]["mae"], lab["overall"]["availableBaseline"]["mae"]),
+                         skill_text(reference["mae"], lab["againstPreviousDay"]["previousDayMarket"]["mae"]),
+                         num(scores[model]["mae"]), wins])
+        body += table(["Individual model", "Skill vs issue time", "Skill vs previous day", "MAE · EUR/MWh",
+                       "Closer than previous day"], rows)
+        body += (f'<p class="hint">Equal weight across {individual["areaDays"]} area-days. '
+                 f'The previous-day reference covers {lab["againstPreviousDay"]["previousDayMarket"]["areaDays"]} of them.</p>')
         body += disclosure("Error by price area", table(["MAE · EUR/MWh", *ZONES],
             [[LABELS[m], *[num(individual["byArea"][z][m]) for z in ZONES]] for m in order]))
         settled = [r for r in individual["records"] if r["actuals"]]
@@ -199,53 +225,63 @@ def model_lab_page(regional):
     individual, forward=attach_individuals(regional,lab)
     current=regional["records"][-1]
     records=lab["records"]
-    parts=[head("Model portfolios.","Our models estimate the daily wholesale price in each Norwegian price area."),
+    menu = '<nav class="toolnav" aria-label="Model portfolio sections">' + ''.join(
+        href(label, "#" + anchor, "pill") for label, anchor in (
+            ("Model profiles","forecast-method"), ("Live scores","live-results"),
+            ("Historical accuracy","historical-accuracy"), ("Procurement risk","procurement-risk"))) + '</nav>'
+    method = research_figure("forecast-method", 402, 552,
+        "Norwegian forecast architectures. LASSO uses sparse linear regression. XGBoost and LightGBM use boosted trees. "
+        "Quantile forest estimates price quantiles. NBEATSx, Nordic MLP and Anchored Chronos-Bolt use neural networks.")
+    parts=[head("Model portfolios.","Our models estimate the daily wholesale price in each Norwegian price area."), menu,
            card("Delivery on "+day(current["target"]),point_table(current)
                 +disclosure("Issue times and source files",times(current)+linkrow([("Model CSV","/data/individual-price-forecasts.csv"),
                           ("Original model release",current["forecastPath"])]+([("Additional model release",current["additional"]["forecastPath"])] if current["additional"] else []))),
-                "Daily mean · EUR/MWh")]
-    parts.append(live_results(individual, records))
-    parts.append(card("Historical accuracy",single_history(study)
-                     +"<p class='hint'>Mean absolute price error in EUR/MWh. Lower is better. "
-                     "Carrying forward the previous local price gave "+num(study["all"]["models"]["previousDayMarket"]["mae"])
-                     +" across all dates and "+num(study["test"]["models"]["previousDayMarket"]["mae"])+" on the later dates. "
-                     "That reference is reconstructed from eSett after delivery.</p>",
-                     "Five areas · 1,850 area-days · 1 Dec 2025 to 5 Dec 2026"))
+                "Daily mean · EUR/MWh"),
+           card("Model profiles",method+linkrow([("Model specifications","/data/model-lab-method.md"),
+                ("Open model catalogue","/research/open-models/#price")]),anchor="forecast-method")]
+    parts.append(live_results(individual, lab))
+    later = study["test"]
+    accuracy = research_figure("historical-accuracy", 566, 616,
+        "Percentage reduction in mean absolute error against the issue-time benchmark, with paired 95% intervals and results for NO1 to NO5.")
+    parts.append(card("Historical accuracy",accuracy+single_history(study)
+        +"<p class='hint'>Skill is the percentage reduction in mean absolute error against the named reference. "
+         "Positive values mean a smaller error. The previous-day local price is recovered after delivery. MAE is in EUR/MWh.</p>"
+        +linkrow([("Matched forecasts and outcomes","/data/combination-test-decisions.csv"),
+                  ("Relative MAE methodology","https://doi.org/10.1016/j.apenergy.2021.116983")]),
+        f'{day(later["from"])} to {day(later["through"])} · {later["days"]} matched days · Five areas',
+        anchor="historical-accuracy"))
     details=table(["Individual model",*ZONES],[[LABELS[m],*[num(study["test"]["models"][m]["zones"][z]) for z in ZONES]]
                                                for m in INDIVIDUALS])
     wins=study["test"]["models"]
     details+=table(["Later test","Wins vs previous day","Ties","Area-days"],[[LABELS[m],wins[m]["wins"],wins[m]["ties"],wins[m]["areaDays"]] for m in INDIVIDUALS])
     details+="<p>A win means a strictly smaller absolute error than the previous local price. Every matched area-day counts, including ties.</p>"
-    accuracy = research_figure("historical-accuracy", 566,
-        "Historical mean absolute errors across five price areas and paired 95% intervals for the reduction in error against the issue-time benchmark.")
-    parts.append(disclosure("Later results by model and area",accuracy+details+linkrow([
-        ("Matched forecasts and outcomes","/data/combination-test-decisions.csv"),
+    parts.append(disclosure("Later results by model and area",details+linkrow([
         ("Every historical forecast","/data/model-lab-backtest.csv.gz")]),anchor="area-errors"))
     parts.append(combinations_panel(study, forward))
-    parts.append(disclosure("Explore the 3D error chart",error_figure(LABELS),anchor="error-chart"))
     risk="<p>P10 to P90 is a nominal 80% interval. Coverage counts how often prices fall inside it.</p>"
     if current["additional"]:
         risk+="<h3>Latest intervals · EUR/MWh</h3>"+table(["Area","Quantile forest","Anchored Chronos-Bolt"],
               [[z,*[num(q["p10"])+" to "+num(q["p90"]) for m in ("quantile_forest","chronos_bolt")
                       for q in [current["additional"]["zones"][z][m]]]] for z in ZONES])
     parts.append(disclosure("How reliable are the price intervals?",risk+"<h3>Historical</h3>"+bands(legacy,LABELS)+"<h3>Live</h3>"+bands(lab,LABELS)))
-    money=("<p>A buyer can run a flat 1 MWh daily workload in NO1 or NO2. Each individual model chooses the cheaper area. "
-           "The default splits the work equally. Net savings deduct EUR 1 per MWh moved from that split. "
-           "Grid charges, taxes and equipment costs are excluded.</p>")
+    money=("<p>Each model sends a 1 MWh daily load to the cheaper forecast area, NO1 or NO2. "
+           "Savings are measured against a 50/50 split, after EUR 1 per MWh moved. "
+           "The calculation covers wholesale energy and the switching cost.</p>")
     shares=individual["records"][-1]["paperShareNO1"]
-    money+=disclosure("Latest allocations for the 1 MWh workload",table(["Individual model","NO1 share","NO2 share"],
-                      [[LABELS[m],rate(v),rate(1-v)] for m,v in shares.items()]))
-    parts.append(disclosure("Paper portfolio · flexible procurement",money+"<h3>Historical cost savings</h3>"
-                 +paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS)+"<h3>Forward cost savings</h3>"+paper(lab,LABELS)
-                 +linkrow([("Every model decision","/data/individual-procurement.csv"),("Futures contract checks","/tools/#trader")]),anchor="paper-portfolio"))
-    method = research_figure("forecast-method", 402,
-        "How regional prices and calendar inputs become a dated pre-auction forecast and how the first complete five-area settlement is scored.")
-    parts.append(disclosure("Methods, data and source code",method+
+    allocations = disclosure("Latest allocations for the 1 MWh workload",table(["Individual model","NO1 share","NO2 share"],
+                             [[LABELS[m],rate(v),rate(1-v)] for m,v in shares.items()]))
+    parts.append(card("Procurement performance and risk",money+procurement_view()
+                 +"<h3>Forward cost savings</h3>"+paper(lab,LABELS,individual["records"])+allocations
+                 +disclosure("Full historical procurement test",paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS))
+                 +linkrow([("Futures return scenarios","/tools/#futures-return")]),anchor="paper-portfolio"))
+    parts.append(card("Monthly error by model",error_figure(LABELS),
+        "Mean absolute error in EUR/MWh by month and area. Every panel uses the same scale. December 2026 covers five days.",anchor="error-chart"))
+    parts.append(disclosure("Methods, data and source code",
         "<p>The models use the same regional price history, cleared NO2 prices and calendar information. "
         "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"
         +linkrow([("Scoring protocol","/data/model-lab-protocol.json"),("Model comparison","/data/model-comparison-method.md"),
                   ("Model implementations","/data/model-lab-method.md"),("Complete study","/data/model-combinations.json"),
-                  ("Open source","/downloads/power-observatory-source.zip")]),anchor="forecast-method"))
+                  ("Open source","/downloads/power-observatory-source.zip")])))
     stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
     full(PATH,"Norwegian power model portfolios","Compare individual power price forecasts, daily live scores and dated tests of model combinations.",
          '<div class="wrap content">'+''.join(parts)+'</div>',modified=max(stamps))

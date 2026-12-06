@@ -148,6 +148,12 @@
       basis: area - index};
   }
 
+  function tradeCash(direction, entry, final, volume, fee) {
+    const fees = volume * fee;
+    const gross = volume === 0 ? 0 : final === null ? null : direction * (final - entry) * volume;
+    return {fees, gross, net: gross === null ? null : gross - fees};
+  }
+
   function trade(p) {
     if (p.side !== "long" && p.side !== "short") throw new Error("Choose a long or short position.");
     const bid = number(p.bid, "the bid");
@@ -164,15 +170,88 @@
     const final = p.final === "" || p.final == null ? null : number(p.final, "the settlement price");
     const model = p.model === "" || p.model == null ? null : number(p.model, "the model estimate");
     const mid = bid / 2 + ask / 2;
-    const fees = volume * fee;
-    const gross = volume === 0 ? 0 : final === null ? null : direction * (final - entry) * volume;
-    const net = gross === null ? null : gross - fees;
+    const {fees, gross, net} = tradeCash(direction, entry, final, volume, fee);
     const edge = model === null ? null : direction * (model - entry) - fee;
     const errors = final === null || model === null ? null :
       {model: Math.abs(model - final), midpoint: Math.abs(mid - final)};
     checkFinite([hours, volume, mid, fees, gross, net, edge,
       errors && errors.model, errors && errors.midpoint].filter(value => value !== null));
-    return {hours, filled, unfilled: requested - filled, volume, entry, mid, fees, gross, net, edge, errors};
+    return {hours, filled, unfilled: requested - filled, volume, entry, mid, fees, gross, net, edge, errors,
+      direction, fee, final};
+  }
+
+  function returnScenario(position, capitalInput) {
+    if (!position.filled) throw new Error("No fill at the entered depth.");
+    const capital = positive(capitalInput, "allocated capital");
+    const breakEven = position.entry + position.direction * position.fee;
+    const width = Math.max(5, Math.abs(position.entry) * 0.1,
+      position.final === null ? 0 : Math.abs(position.final - breakEven) * 1.15);
+    const low = breakEven - width;
+    const high = breakEven + width;
+    function at(price, fill) {
+      const cash = tradeCash(position.direction, position.entry, price, fill * position.hours, position.fee);
+      const percent = (cash.net / capital) * 100;
+      checkFinite([percent]);
+      return percent;
+    }
+    const limit = Math.max(Math.abs(at(low, position.filled)), Math.abs(at(high, position.filled)));
+    const current = position.net === null ? null : (position.net / capital) * 100;
+    checkFinite([low, breakEven, high, limit, high-low, ...(current === null ? [] : [current])]);
+    if (limit <= 0 || low >= breakEven || breakEven >= high) throw new Error("Check the price range and allocated capital.");
+    return {low, breakEven, high, limit, current, at, maxFill: position.filled, final: position.final};
+  }
+
+  const tick = value => Number(value.toPrecision(4)).toString().replace("-", "−");
+  function returnPlot(s) {
+    const ink = "#edf1eb", dim = "#bdc9c7", grid = "#526065", coral = "#cb8b7d", mint = "#8fcabb";
+    const project = (x,y,z) => [64 + 242*x + 76*y, 179 - 7*x - 66*y - 44*z];
+    const coords = p => p.map(v => v.toFixed(2)).join(",");
+    const segment = (p,q,color,width=1,dash="") =>
+      '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] +
+      '" stroke="' + color + '" stroke-width="' + width + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+    const label = (x,y,value,anchor="start",color=dim,size=12) =>
+      '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + size + '" fill="' + color + '">' + value + '</text>';
+    const price = x => s.low + (s.high - s.low)*x;
+    const surface = (x,y) => project(x,y,s.at(price(x),y*s.maxFill)/s.limit);
+    const svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 450 252" role="img" aria-labelledby="return-svg-title return-svg-desc" font-family="system-ui,sans-serif">',
+      '<title id="return-svg-title">Weekly futures return scenarios</title>',
+      '<desc id="return-svg-desc">Net return on allocated capital by weekly settlement price and filled megawatts. The scenario table gives the values at half and full size.</desc>',
+      '<rect width="450" height="252" rx="4" fill="#1b1f20"/>'];
+
+    // Use depth ordering and the true zero-payoff line at the fee-adjusted entry.
+    for (let i=0; i<=8; i++) svg.push(segment(project(i/8,0,0),project(i/8,1,0),grid,0.7,"3 3"));
+    for (let i=0; i<=4; i++) svg.push(segment(project(0,i/4,0),project(1,i/4,0),grid,0.7,"3 3"));
+    for (let row=3; row>=0; row--) {
+      for (let col=0; col<8; col++) {
+        const x=col/8, y=row/4;
+        const points=[surface(x,y),surface(x+1/8,y),surface(x+1/8,y+1/4),surface(x,y+1/4)];
+        const positive=s.at(price(x+1/16),(y+1/8)*s.maxFill)>0;
+        svg.push('<polygon points="' + points.map(coords).join(" ") + '" fill="' + (positive?mint:coral) +
+          '" fill-opacity="' + (0.44+0.11*row) + '" stroke="#253638" stroke-width="0.8"/>');
+      }
+    }
+    svg.push(segment(project(0.5,0,0),project(0.5,1,0),ink,1.5,"3 3"),
+      segment(project(0,0,-1),project(0,0,1),dim), segment(project(0,0,0),project(1,0,0),dim),
+      segment(project(1,0,0),project(1,1,0),dim), label(16,24,"Net return (%)","start",ink,14));
+    for (const z of [-1,0,1]) {
+      const [x,y]=project(0,0,z);
+      svg.push(segment([x-3,y],[x,y],dim),label(x-7,y+4,tick(z*s.limit),"end"));
+    }
+    for (const u of [0,0.5,1]) {
+      const [x,y]=project(u,0,0);
+      svg.push(segment([x,y],[x,y+4],dim),label(u === 0 ? x+5 : x,y+19,tick(price(u)),u === 0 ? "start" : "middle"));
+    }
+    svg.push(label(187,237,"Settlement (EUR/MWh)","middle",ink,14),label(434,47,"Filled MW","end",ink,14));
+    for (const v of [0,0.5,1]) {
+      const [x,y]=project(1,v,0);
+      svg.push(segment([x,y],[x+3,y+2],dim),label(x+8,y+7,tick(v*s.maxFill)));
+    }
+    if (s.current !== null) {
+      const [x,y]=project((s.final-s.low)/(s.high-s.low),1,s.current/s.limit);
+      svg.push('<circle cx="' + x + '" cy="' + y + '" r="4.7" fill="#fff" stroke="#192020" stroke-width="2"/>');
+    }
+    svg.push("</svg>");
+    return svg.join("");
   }
 
   function draw(node, title, rows, note, primaryCount = rows.length) {
@@ -314,6 +393,36 @@
         ["NO2 minus hedge index", withUnit(r.basis, "EUR/MWh")]
       ], "Cash receipt equals hedged MWh multiplied by settlement index less fixed price. A negative receipt increases the buyer’s cost.", 3);
     }
+    function clearReturn(message) {
+      control("trade-return-summary").textContent = message;
+      control("trade-return-figure").hidden = true;
+      control("trade-return-values").hidden = true;
+      control("trade-return-plot").replaceChildren();
+      control("trade-return-body").replaceChildren();
+    }
+    function showReturn(position) {
+      try {
+        const scenario = returnScenario(position, value("trade-capital"));
+        const percent = v => (v > 0 ? "+" : "") + formatted(v, v && Math.abs(v)<0.01 ? 5 : 2) + "%";
+        const inputNumber = v => v.toLocaleString("en-GB", {maximumSignificantDigits:12});
+        control("trade-return-plot").innerHTML = returnPlot(scenario);
+        control("trade-return-head").innerHTML = '<tr><th scope="col">Settlement · EUR/MWh</th><th scope="col">' +
+          inputNumber(scenario.maxFill/2) + ' MW</th><th scope="col">' + inputNumber(scenario.maxFill) + " MW</th></tr>";
+        const levels = [scenario.low, scenario.breakEven, scenario.high];
+        if (scenario.final !== null) levels.push(scenario.final);
+        control("trade-return-body").innerHTML = [...new Set(levels)].sort((a,b) => a-b).map(price =>
+          '<tr><th scope="row">' + inputNumber(price) + "</th><td>" + percent(scenario.at(price,scenario.maxFill/2)) +
+          "</td><td>" + percent(scenario.at(price,scenario.maxFill)) + "</td></tr>").join("");
+        control("trade-return-figure").hidden = false;
+        control("trade-return-values").hidden = false;
+        control("trade-return-summary").textContent = scenario.current === null ?
+          "Enter a settlement price to mark your scenario." :
+          "White dot · " + percent(scenario.current) + " at " + inputNumber(scenario.final) + " EUR/MWh and " +
+          inputNumber(scenario.maxFill) + " MW.";
+      } catch (error) {
+        clearReturn(error.message);
+      }
+    }
     function tradeResult() {
       const r = trade({side: value("trade-side"), week: value("trade-week"), bid: value("trade-bid"), ask: value("trade-ask"),
         request: value("trade-request"), depth: value("trade-depth"), fee: value("trade-fee"),
@@ -337,13 +446,17 @@
       if (r.filled === 0) heading = "No fill · 0 EUR";
       draw(control("trader-result"), heading, rows,
         "This hypothetical cash outcome uses your quantity, available depth, entry touch, final price and costs. All figures are hypothetical.", 3);
+      showReturn(r);
     }
 
     function bind(slug, calculate, onChange) {
       const form = control(slug + "-form");
       const render = () => {
         try { calculate(); return true; }
-        catch (error) { draw(control(slug + "-result"), "Check the inputs", [], error.message); }
+        catch (error) {
+          draw(control(slug + "-result"), "Check the inputs", [], error.message);
+          if (slug === "trader") clearReturn("Check the position inputs to view the return.");
+        }
       };
       form.addEventListener("submit", event => {
         event.preventDefault();
@@ -359,6 +472,7 @@
         } catch (error) { draw(control(slug + "-result"), "Check the inputs", [], error.message); }
       });
       render();
+      return render;
     }
     setDates();
     setTariff();
@@ -370,11 +484,12 @@
       if (id === "charge-basis") setTariff();
     });
     bind("company", companyResult, () => setEnabled("hedge-system", value("hedge-reference") === "system"));
-    bind("trader", tradeResult);
+    const refreshTrade = bind("trader", tradeResult);
+    control("trade-capital").addEventListener("input", refreshTrade);
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {charging, business, trade, weekHours, osloMidnight, marketDay, validateCurve};
+    module.exports = {charging, business, trade, weekHours, osloMidnight, marketDay, validateCurve, returnScenario, returnPlot};
   }
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
