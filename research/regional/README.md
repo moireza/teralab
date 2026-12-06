@@ -80,7 +80,7 @@ python build_regional_inputs.py --start 2021-11-01 --through 2026-12-05 --out fe
 python prepare_anchor.py spot-daily.csv --out reconstructed-anchor.csv
 ```
 
-The second command reads the primary project spot download. It selects NO2 and the frozen date range, preserving the precision of the original Energy-Charts aggregation. [Published NO2 spot archive](https://kraftobservatoriet-no2.moireza.chatgpt.site/data/spot-daily.csv)
+The second command reads the primary project spot download. It selects NO2 and the frozen date range, preserving the precision of the original Energy-Charts aggregation. [Published NO2 spot archive](https://teralab.no/data/spot-daily.csv)
 
 ## Attribution
 

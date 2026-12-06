@@ -2,7 +2,7 @@
 
 Created by **Mohammad Allahdadi, PhD in Finance**. Open electricity price forecasts for all five Norwegian bidding zones, with reservoirs, weather and paper trading tools.
 
-[Open TeraLab](https://kraftobservatoriet-no2.moireza.chatgpt.site/)
+[Open TeraLab](https://teralab.no/)
 
 ## Norwegian price forecasts
 
@@ -25,7 +25,7 @@ The archive contains the editable source and a ready-to-serve `dist` directory. 
 ## Clone the public code
 
 ```sh
-git clone https://kraftobservatoriet-no2.moireza.chatgpt.site/source.git teralab
+git clone https://teralab.no/source.git teralab
 ```
 
 Alternatively, download `norway-power-observatory.bundle` from the catalogue and use `git clone TeraLab.bundle teralab`. The commit uses an `.invalid` address to avoid publishing a personal email address.
