@@ -4,6 +4,7 @@ from forecast_figure import instrument
 from workspace import glyph
 from current import reservoir_now
 from individual_forecasts import LABELS
+from site_host import GITHUB, repository_url
 
 
 def mini_trace(values, tone):
@@ -26,11 +27,11 @@ def metric(label, icon, value, unit, period, url, values, tone):
 def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norway’s<br>power<br><span>outlook.</span></h1>'
-            '<p class="hero-deck">Seven models forecast day-ahead prices for Norway’s five price areas. Explore their forecasts, the weather and the water behind them.</p>'
-            '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Open forecast tracker">'
-            '<span class="flight-label"><span>Open forecast tracker</span><span aria-hidden="true">Get the latest call</span></span>'
+            '<p class="hero-deck">Compare seven day-ahead price forecasts across Norway’s five power markets. Track each model as prices settle.</p>'
+            '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Compare forecasts">'
+            '<span class="flight-label"><span>Compare forecasts</span><span aria-hidden="true">Find my forecast</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
-            '<a class="hero-secondary" href="#market-pulse">Explore the data <span aria-hidden="true">↓</span></a></div></div>'
+            f'<a class="hero-secondary" href="{repository_url()}">{"View on GitHub" if repository_url() == GITHUB else "Explore the code"} <span aria-hidden="true">↗</span></a></div></div>'
             '<div class="hero-field">'+instrument(latest, country)+'</div></div></section>')
 
 
@@ -114,7 +115,7 @@ def work_with_data():
     details = disclosure("Data, code and methods",
                          '<p>Forecasts are archived before the auction. Each source has its own publication date and unit.</p>'
                          + '<p class="footlinks">'+href("Data library","/data/")+href("Excel workbook","/downloads/TeraLab.xlsx")
-                         +href("Source code","/downloads/power-observatory-source.zip")+href("Methods and author","/about/")+'</p>')
+                         +href("Source repository",repository_url())+href("Methods and author","/about/")+'</p>')
     return ('<section class="usecases" aria-labelledby="tools-title"><div class="wrap"><h2 id="tools-title">Work with the data.</h2>'
             '<div class="audience-grid">'+cards+'</div>'+details+'</div></section>')
 

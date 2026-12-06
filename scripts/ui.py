@@ -4,7 +4,7 @@ from html import escape
 from hashlib import sha256
 import json
 import math
-from site_host import public_origin
+from site_host import GITHUB, LINKEDIN, public_origin, repository_url
 from pathlib import Path
 from workspace import chrome, command_palette, footer
 
@@ -54,7 +54,7 @@ def zone_map(current,section="market",hero=False):
     return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
 def page_schema(path, title, desc, modified):
     site_id = HOST + "/#website"
-    author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/"}
+    author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/", "sameAs": [LINKEDIN]}
     page = {"@type": "WebPage", "@id": HOST + path + "#page", "name": title,
             "url": HOST + path, "description": desc, "inLanguage": "en",
             "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
@@ -90,6 +90,13 @@ def page_schema(path, title, desc, modified):
                   "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST + "/data/individual-price-forecasts.csv"}}
         graph.append(record)
         page["mainEntity"] = {"@id":record["@id"]}
+    if path == "/open-source/":
+        software = {"@type": "SoftwareSourceCode", "@id": HOST + path + "#code", "name": BRAND,
+                    "programmingLanguage": "Python", "license": "https://www.apache.org/licenses/LICENSE-2.0",
+                    "codeRepository": GITHUB if repository_url() == GITHUB else HOST + "/source.git",
+                    "author": {"@id": author["@id"]}}
+        graph.append(software)
+        page["mainEntity"] = {"@id": software["@id"]}
     return {"@context": "https://schema.org", "@graph": graph}
 
 

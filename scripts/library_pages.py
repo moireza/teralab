@@ -2,6 +2,7 @@
 from ui import *
 from model_pages import NAMES
 from current import current_panel
+from site_host import GITHUB, LINKEDIN, repository_url
 
 PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
 
@@ -123,11 +124,35 @@ def catalogue(m,w):
     full('/data/','Open Norwegian power market data catalogue','Download reservoir archives, electricity prices, hydrology, weather, price-model outputs and documentation.','<div class="wrap content">'+body+'</div>','Data')
 
 
+def open_source():
+    route = "/open-source/"
+    folder = DIST / "open-source"
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = [("Quickstart", "README.md"), ("Contributing", "CONTRIBUTING.md"),
+             ("Citation", "CITATION.cff"), ("Code licence", "LICENSE"), ("Data licences", "NOTICE.md")]
+    references = []
+    for label, path in paths:
+        filename = path + ".txt"
+        (folder / filename).write_bytes((ROOT / path).read_bytes())
+        references.append((label, route + filename))
+    github = repository_url() == GITHUB
+    clone = GITHUB + ".git" if github else "https://teralab.no/source.git"
+    actions = (button("View on GitHub", GITHUB, "solid") if github else "") + button("Download source", "/downloads/power-observatory-source.zip", "outline" if github else "solid")
+    body = (head("TeraLab source code.", "Run the forecast dashboard locally or use its daily prices in your own analysis.")
+            + '<div class="actions">' + actions + button("Get the forecast CSV", "/data/individual-price-forecasts.csv", "outline") + '</div>'
+            + '<div class="cols space">' + card("Clone and run", '<pre class="source-command"><code>git clone ' + e(clone)
+            + ' teralab\ncd teralab\npython3 -m http.server 8000 --directory dist</code></pre><p class="hint">Open localhost on port 8000. The dashboard ships ready to run.</p>')
+            + card("Work with the forecasts", linkrow([("Individual forecasts", "/forecasts/model-portfolios/"), ("Excel workbook", "/downloads/TeraLab.xlsx"), ("Release history", "/updates/")]))
+            + '</div>' + disclosure("Project files and reuse terms", linkrow(references))
+            + disclosure("Offline Git bundle", linkrow([("Download Git history", "/downloads/norway-power-observatory.bundle")])))
+    full(route, "Open-source Norwegian power forecasting", "Clone the open TeraLab forecast models, download dated Norwegian electricity prices and reproduce the results.", '<div class="wrap content">' + body + '</div>')
+
+
 def about():
-    author='<div id="creator">'+card(OWNER,'<p class="team-note">Mohammad Allahdadi, PhD in Finance, created TeraLab to make electricity-market research reproducible. The project publishes model specifications, dated inputs and outcomes, including unsuccessful forecasts.</p>'+linkrow([('Research evidence','/research/'),('Original source release','/downloads/power-observatory-source.zip')]),'Creator and project owner')+'</div>'
+    author='<div id="creator">'+card(OWNER,'<p class="team-note">Mohammad Allahdadi, PhD in Finance, built TeraLab to track Norwegian electricity forecasts against published prices.</p>'+linkrow([('LinkedIn',LINKEDIN),('Source repository',repository_url()),('Forecast results','/research/')]),'Project creator')+'</div>'
     key=card('What is measured',pairs([('Price research','Five regional daily wholesale prices in EUR/MWh, plus a separate hourly NO2 study'),('Weather research','Temperature, wind and hourly precipitation at five sites'),('Reservoirs','Five bidding zones plus the official national series'),('Hedging and paper trading','Local scenarios with user-supplied inputs')]))
     modules=[('Price models','Freeze training at 30 November 2025. Recreate hourly profiles using lagged auctions, calendar data and archived 72-hour ICON-EU weather. Score on future delivery days in order.','/downloads/price-research.zip'),('Point weather','Fit station and calendar-month corrections in 2025, freeze the coefficients, and score 2026 observations. The official MET Norway outlook is shown alongside our own release.','/data/weather.json'),('Reservoirs and power balance','NVE measures reservoir filling and estimates stored TWh from filling and current capacity. We preserve its national series and each area separately. Elhub meters, Statnett operations and SSB official monthly accounting are dated individually.','/market/system/'),('Trading evidence','Use like-for-like market area, currency, load shape and delivery hours. Freeze a signal before the permitted fill. Price comparisons use the quoted executable side and depth. Historical simulation, prospective paper orders and broker executions require separate records.','/tools/#trader')]
     method='<div class="resource-grid">'+''.join(card(t,'<p>'+e(d)+'</p>'+cite('Inspect details',u)) for t,d,u in modules)+'</div>'
     visual=card('Visual and data credits','<p>Ringedalsvatnet is photographed by Robin Stumm. The image is resized and cropped for display. The bidding-zone outline uses NVE’s area geometry. Geist, Barlow, Barlow Condensed and IBM Plex Mono are distributed with their SIL Open Font Licences. The second photograph shows Blåsjø in Rogaland and was released into the public domain by Reinhardheydt.</p>'+linkrow([('Ringedalsvatnet by Robin Stumm','https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg'),('Ringedalsvatnet licence · CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),('Blåsjø photograph',PHOTO),('NVE reservoir methodology','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Dataset licences','/data/')]))
-    body=head('About TeraLab.','Open research on Norwegian electricity prices, weather and water.')+'<div class="cols">'+author+key+'</div>'+disclosure('How to reproduce the work',method)+disclosure('Visual credits and licences',visual,'credits')
+    body=head('About TeraLab.','Open research on Norwegian electricity prices, weather and water.')+'<div class="cols">'+author+key+'</div>'+disclosure('How to reproduce the work',method)+disclosure('Visual credits and licences',visual+linkrow([('Layout reference · Inngest','https://github.com/inngest/website')]),'credits')
     full('/about/','Methods and creator Mohammad Allahdadi','Methods, attribution and open-source licences for TeraLab, created by Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')

@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   research:
+    if: github.repository != 'moireza/teralab' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_FORECAST_PUBLISHER == 'true')
     runs-on: ubuntu-24.04
     env:
       AUDIT_ORIGIN: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}

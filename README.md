@@ -1,82 +1,61 @@
 # TeraLab
 
-Created by **Mohammad Allahdadi, PhD in Finance**. Open electricity price forecasts for all five Norwegian bidding zones, with reservoirs, weather and paper trading tools.
+Compare seven open day-ahead electricity price models across Norway’s five bidding zones. Every forecast has a pre-auction timestamp. When prices settle, the public register matches each estimate to its outcome.
 
-[Open TeraLab](https://teralab.no/)
+[Live forecasts](https://teralab.no/forecasts/) · [Model scorecard](https://teralab.no/forecasts/model-portfolios/) · [Forecast CSV](https://teralab.no/data/individual-price-forecasts.csv) · [Excel workbook](https://teralab.no/downloads/TeraLab.xlsx)
 
-[Model portfolios](https://teralab.no/forecasts/model-portfolios/) shows seven individual forecasts in each Norwegian price area. The comparison separately tests every equal-weight subset and a pre-auction price-range rule on later dates. [Selection and results](research/regional/COMBINATIONS.md) · [Model methods and data](research/regional/MODEL-LAB.md).
+![Seven models and their forecasts in EUR per MWh for all five Norwegian price areas for delivery on 8 December 2026](docs/forecast-example.png)
 
-## Norwegian price forecasts
+The figure is a dated forecast for 8 December 2026. The live register includes the original values, missing issues and settlements as they arrive.
 
-The national desk publishes each model’s estimate of the local daily mean for NO1 to NO5. Each group of forecasts and each combination carries its own pre-auction timestamp. The active Individual forecasts sheet in the English workbook contains all seven estimates. The hourly NO2 experiment has its own target and register.
+## Get the latest prices
 
-## Run the entire site
+Read the latest published NO2 forecasts with Python. The same feed covers NO1 through NO5. No API key or Python packages are required.
 
-Python 3.11 or later builds all HTML using only the standard library. The full released observations and models' test outputs are bundled. Start from the directory containing this file.
+```python
+import csv
+from io import StringIO
+from urllib.request import urlopen
 
-```sh
-python3 scripts/build_site.py
-python3 scripts/package_release.py
-python3 -m http.server 8000 --directory dist
+url = "https://teralab.no/data/individual-price-forecasts.csv"
+with urlopen(url, timeout=20) as response:
+    rows = list(csv.DictReader(StringIO(response.read().decode("utf-8"))))
+
+delivery = max(row["delivery"] for row in rows)
+for row in rows:
+    if row["delivery"] == delivery and row["area"] == "NO2":
+        print(delivery, row["model"], row["forecast_EUR_MWh"], "EUR/MWh")
 ```
 
-Open `http://localhost:8000/`. The catalogue, graphs and calculators run without an API key. The optional latest-provider buttons fetch public data when the reader chooses to refresh. All numeric quote and scenario inputs stay in the browser. No orders are sent.
-
-The archive contains the editable source and a ready-to-serve `dist` directory. `package_release.py` recreates the source download, downloadable Git bundle and read-only Git clone endpoint using standard Git. The daily publisher verifies the HTTPS identity of teralab.no before selecting it as the canonical host. Forks can set `OBSERVATORY_URL` before building. The HTML and asset URLs assume the root of a domain.
-
-## Clone the public code
+## Run the dashboard locally
 
 ```sh
 git clone https://teralab.no/source.git teralab
+cd teralab
+python3 -m http.server 8000 --directory dist
 ```
 
-Alternatively, download `norway-power-observatory.bundle` from the catalogue and use `git clone TeraLab.bundle teralab`. The commit uses an `.invalid` address to avoid publishing a personal email address.
+Open [localhost on port 8000](http://localhost:8000/). The published dashboard runs offline. Use Python 3.12 and Git to [rebuild and verify the release](CONTRIBUTING.md).
 
-## What the release measures
+## Explore the project
 
-- Native NO2 auctions span 4,357 complete Oslo delivery days. Four price models were trained once on the same 669-day training sample. The historical holdout contains 365 eligible days between 1 December 2025 and 5 December 2026. All 8,760 physical hours are retained.
-- A frozen forecast for 7 December 2026 starts the prospective register. Historical simulations and forecasts timestamped at issue have separate archives. Each later outcome keeps the original record intact.
-- Temperature, wind and rain have five point forecasts and explicit observation sources. The separate official seven-day MET Norway outlook preserves its issue time. On-demand provider observations never replace the original verification data.
-- Reservoir stocks include 1,665 weekly periods for five zones and a separate national series. NVE estimates stored TWh using fill and capacity. Measurement and publication dates, hydrological reference years and grid or metering scope are documented.
-- The flexible-load book is a retrospective experiment with one MWh per eligible delivery day. Futures tools use user-supplied, hypothetical executable quotes and contract specifications. Forecast accuracy alone does not measure futures returns.
-
-## Reproduce a calculation
-
-| Module | Entry point or instructions |
+| What you want to do | Start here |
 | --- | --- |
-| Fit four price models and reproduce the holdout | [Price methods and dependencies](research/price/PRICE-RESEARCH.md) |
-| Issue future prices or score an existing receipt | [Append-only publisher](research/price/forward_ledger.py) |
-| Rebuild the forecast calibration and weather ledger | [Weather research](research/weather/WEATHER.md) |
-| Evaluate load scheduling | [Flexible demand methods](research/flex/FLEXIBLE-LOAD.md) |
-| Refresh metering, reservoirs and hydrology | [Market data](research/market/MARKET-DATA.md) |
-| Test whether reservoir inputs improve LEAR | [Reservoir ablation](research/storage/README.md) |
-| Rebuild the NVE midweek inflow score | [Inflow parser and ledger generator](research/hydrology/inflow_nowcasts.py) |
-| Retrieve the official power balance and physical flow | [System data](research/system/README.md) |
-| Reconstruct historical day-ahead area references | [Settlement data](research/settlement/esett-reference.md) |
-| Test a dated private futures quote | [Quote timing and settlement rules](research/futures/market-method.md) |
-| Rebuild and verify the English Excel file | [Workbook source](research/workbook/README.md) |
+| Compare LASSO, XGBoost, LightGBM, NBEATSx, Nordic MLP, quantile forest and Anchored Chronos-Bolt | [Live model portfolios](https://teralab.no/forecasts/model-portfolios/) · [Model specifications](research/regional/MODEL-LAB.md) |
+| Check whether averaging helps | [Selection, holdout and 127 fixed subsets](research/regional/COMBINATIONS.md) |
+| Inspect the separate hourly NO2 study and CatBoost challenger | [Hourly record](https://teralab.no/forecasts/no2/) · [Price research](research/price/PRICE-RESEARCH.md) |
+| Explore weather, reservoirs, flows and balancing data | [Market data](https://teralab.no/data/) · [Source rights](NOTICE.md) |
+| Model a flexible load, a hedge or a paper futures position | [Market tools](https://teralab.no/tools/) · [Execution assumptions](research/futures/market-method.md) |
+| Reproduce an issue or verify a settlement | [Daily operations](research/price/OPERATIONS.md) · [Run receipts](https://teralab.no/updates/) |
 
-```sh
-python3 research/weather/weather_model.py --input-dir research/weather --output-dir /tmp/observatory-weather
-python3 research/flex/flex_backtest.py --forecasts dist/data/price-hourly-ledger.csv.gz --physical research/flex/flex-settlement-input.csv.gz --output /tmp/observatory-flex
-python3 research/workbook/build_workbook.py --output /tmp/Power-Observatory.xlsx
-python3 research/workbook/verify_release.py /tmp/Power-Observatory.xlsx
-```
+## How scoring works
 
-The price replay uses Python 3.12 and the pinned scientific packages in its own method note. Weather, finance and market downloads identify their own review periods. The main website build does not retrain the models.
+A release locks the forecast and its input hashes before the auction cutoff. The first complete regional settlement links back to that issue. Rankings use mean absolute error in EUR/MWh on the same delivery days for all seven models. A national live leader requires 30 complete matched days. The previous-day eSett price provides the comparison.
 
-## Daily publication and prospective evidence
+The individual forecasts are the main record. The original four-model mean, two separately timestamped combination rules and historical backtests have their own results. [Individual forecast register](https://teralab.no/data/individual-price-scorecard.json) · [Combination register](https://teralab.no/data/combination-scorecard.json)
 
-The production dashboard gives priority to the matched forward record and discloses missing targets. Launch a daily run after the afternoon auction with `python3 scripts/update_forecasts.py`. The model writer and run health, archived inputs and failed-source handling are documented in [Daily operations](research/price/OPERATIONS.md). The schedule is set in Oslo time. Native Site publication and an optional GitHub Actions mirror can run the same code. A fresh forecast is issued once. An outcome later links to the original hash.
+## Contribute and cite
 
-Five Norwegian areas have a nightly weather register and eSett balancing panel. Temperatures and winds are verified independently at airport stations. Balancing prices and volumes retain their distinct release dates. The probability benchmark and each future issue are downloadable. Market quote tests for futures remain user-supplied unless an eligible source provides public executable prices and depth.
+Forecast comparisons, reproducible data corrections and improvements to the market tools are welcome. [Contribution guide](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
-## Code and data rights
-
-Original code is released under the [Apache License 2.0](LICENSE). Third-party research libraries retain upstream licences. Observations, release tables, fonts and photographs retain their own terms. [Attribution and source rights](NOTICE.md) and the site data catalogue identify the sources. [Dataset manifest](dist/data/manifest.json) contains SHA-256 checksums for the public data files. No proprietary market quote feed is included.
-
-## Market workspace
-
-The published dashboard opens on the current price forecast, reservoir filling and imbalance spread. Each reading carries its own observation or delivery date. Search the desks with Command K on macOS or Control K on Windows and Linux. The update log at `/updates/` shows the last run, provider periods and original receipts.
-
-The daily publisher refreshes current market inputs, 5 station outlooks, forecast registers and 5 balancing zones. It checks national and regional hydrology, Elhub metering, auction and settlement series, Statnett operating data, Energinet flows, the Norwegian and Nordic release, monthly SSB and SCB electricity statistics and quarterly SSB retail prices. Last-good snapshots survive provider delays. The dated model research and example workbook preserve their original samples. Run `python -m unittest discover -s scripts -p 'test_*.py'` for collector integrity checks.
+Created by [Mohammad Allahdadi](https://www.linkedin.com/in/moireza/). Original code uses [Apache 2.0](LICENSE). Data, model weights, fonts and photographs carry the terms of their respective providers. [Attribution and reuse](NOTICE.md)

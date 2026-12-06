@@ -5,7 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from xml.etree.ElementTree import Element, SubElement, ElementTree, register_namespace
 from home import home
-from library_pages import about, catalogue, dated_forecast, evidence, prices_page
+from library_pages import about, catalogue, dated_forecast, evidence, open_source, prices_page
 from market_pages import market_page, system_page
 from model_pages import models_page, weather_page
 from portfolio import flexible
@@ -51,6 +51,7 @@ def build():
     catalogue(market,weather)
     tools_page()
     about()
+    open_source()
     for obsolete in (DIST / 'assets/chart-data').glob('*.json'):
         if obsolete not in CHART_FILES:
             obsolete.unlink()

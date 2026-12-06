@@ -18,8 +18,8 @@ STATIC_GIT=DIST/'source.git'
 
 
 def source_files():
-    allowed_files={ROOT/n for n in ('README.md','NOTICE.md','LICENSE','.gitignore')}
-    for root in (ROOT/'scripts', ROOT/'research', ROOT/'dist', ROOT/'.github/workflows'):
+    allowed_files={ROOT/n for n in ('README.md','CONTRIBUTING.md','CITATION.cff','NOTICE.md','LICENSE','.gitignore')}
+    for root in (ROOT/'scripts', ROOT/'research', ROOT/'dist', ROOT/'docs', ROOT/'.github'):
         for path in root.rglob('*'):
             if path.is_file() and not path.is_symlink() and not any(p.startswith('.') for p in path.relative_to(root).parts):
                 allowed_files.add(path)

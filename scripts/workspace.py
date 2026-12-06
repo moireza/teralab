@@ -5,6 +5,7 @@ from html import escape
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from site_host import GITHUB, LINKEDIN, repository_url
 
 
 def glyph(name, extra=""):
@@ -81,6 +82,8 @@ PAGES = {
     "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
     "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
     "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
+    "repository": ("Source repository", repository_url(), "code", "Resources", "Git GitHub community contributions clone open source"),
+    "creator": ("Mohammad Allahdadi on LinkedIn", LINKEDIN, "company", "Resources", "author creator contact profile"),
     "source": ("Download source code", "/downloads/power-observatory-source.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
     "excel": ("Download Excel workbook", "/downloads/TeraLab.xlsx", "download", "Downloads", "xlsx spreadsheet"),
 }
@@ -135,10 +138,12 @@ def navigation(current):
 
 
 def rail_tail():
-    return ('<div class="rail-tail"><a class="source-mark" href="/downloads/power-observatory-source.zip" download="TeraLab-source.zip">'
-            + glyph("code") + '<span>Open source<small>Apache 2.0</small></span></a>'
-            + '<a class="creator" href="/about/"><span class="initials" aria-hidden="true">MA</span>'
-              '<span>Mohammad Allahdadi<small>Project creator</small></span></a></div>')
+    repo = repository_url()
+    label = "GitHub repository" if repo == GITHUB else "Source repository"
+    return (f'<div class="rail-tail"><a class="source-mark" href="{repo}">'
+            + glyph("code") + f'<span>{label}<small>Apache 2.0</small></span></a>'
+            + f'<a class="creator" href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn"><span class="initials" aria-hidden="true">MA</span>'
+              '<span>Mohammad Allahdadi<small>Creator · LinkedIn ↗</small></span></a></div>')
 
 
 def menu_button(compact=False):
@@ -156,8 +161,8 @@ def slim_rail():
         items.append(f'<a href="{url}" aria-label="{escape(label)}" title="{escape(label)}"{active}>{glyph(icon)}</a>')
     return ('<aside class="slim-rail" aria-label="Workspace shortcuts">' + menu_button(True)
             + '<nav aria-label="Popular desks">' + ''.join(items) + '</nav>'
-            + '<a class="rail-code" href="/data/" aria-label="Open data and code" title="Open data and code">'
-            + glyph("code") + '</a></aside>')
+            + f'<a class="rail-code" href="{repository_url()}" aria-label="Source repository" title="Source repository">'
+            + glyph("code") + f'</a><a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn" title="Mohammad Allahdadi on LinkedIn"><span class="initials" aria-hidden="true">MA</span></a></aside>')
 
 
 def chrome(path):
@@ -206,6 +211,5 @@ def command_palette():
 
 
 def footer():
-    return ('<footer class="workspace-footer wrap"><span>TeraLab · <a href="/about/">Mohammad Allahdadi</a></span>'
-            '<div><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>'
-            '<a href="https://github.com/inngest/website" rel="noreferrer">Layout reference · Inngest</a></div></footer>')
+    return (f'<footer class="workspace-footer wrap"><span>TeraLab · <a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn">Mohammad Allahdadi</a></span>'
+            f'<div><a href="{repository_url()}">Source repository</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a></div></footer>')

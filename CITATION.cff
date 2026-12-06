@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite TeraLab and the dated forecast or dataset used in your analysis."
+title: "TeraLab"
+type: software
+authors:
+  - family-names: Allahdadi
+    given-names: Mohammad
+url: "https://teralab.no"
+repository-code: "https://teralab.no/source.git"
+license: Apache-2.0
+keywords:
+  - electricity-price-forecasting
+  - electricity-markets
+  - Norway
+  - reproducible-research

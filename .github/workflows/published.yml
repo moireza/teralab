@@ -1,0 +1,27 @@
+name: Mirror the official release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: official-release-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.repository == 'moireza/teralab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fast-forward the published branch and compatible main branch
+        run: |
+          git fetch --no-tags https://teralab.no/source.git refs/heads/main:refs/remotes/teralab/published
+          git push origin refs/remotes/teralab/published:refs/heads/published
+          if git merge-base --is-ancestor HEAD refs/remotes/teralab/published; then
+            git push origin refs/remotes/teralab/published:refs/heads/main
+          fi
