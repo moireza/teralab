@@ -6,7 +6,7 @@ authors:
   - family-names: Allahdadi
     given-names: Mohammad
 url: "https://teralab.no"
-repository-code: "https://teralab.no/source.git"
+repository-code: "https://github.com/moireza/teralab"
 license: Apache-2.0
 keywords:
   - electricity-price-forecasting

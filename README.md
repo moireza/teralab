@@ -30,7 +30,7 @@ for row in rows:
 ## Run the dashboard locally
 
 ```sh
-git clone https://teralab.no/source.git teralab
+git clone https://github.com/moireza/teralab.git
 cd teralab
 python3 -m http.server 8000 --directory dist
 ```
@@ -56,6 +56,6 @@ The individual forecasts are the main record. The original four-model mean, two 
 
 ## Contribute and cite
 
-Forecast comparisons, reproducible data corrections and improvements to the market tools are welcome. [Contribution guide](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Forecast comparisons, reproducible data corrections and improvements to the market tools are welcome. [Report an issue](https://github.com/moireza/teralab/issues) · [Contribution guide](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 Created by [Mohammad Allahdadi](https://www.linkedin.com/in/moireza/). Original code uses [Apache 2.0](LICENSE). Data, model weights, fonts and photographs carry the terms of their respective providers. [Attribution and reuse](NOTICE.md)
