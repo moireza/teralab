@@ -10,11 +10,12 @@ def live_headline(x):
         return card("Next NO2 auction", "<p>The prospective archive is waiting for its first issue.</p>")
     value = f["models"]["ensemble"]
     delta = value - f["models"]["persistence"]
-    featured = (lead["label"] + " · " + snum(lead["winRatePct"], 1) + "% of matched days won") if lead else str(x["scored"]) + " / " + str(x["minimumForLeader"]) + " verified days before ranking"
+    matched = x["metrics"][0]["scored"]
+    featured = (lead["label"] + " · " + snum(lead["mae"], 2) + " EUR/MWh mean absolute error") if lead else f'{matched} of {x["minimumForLeader"]} verified days needed'
     range_ = f["estimatedRange"]
     latest = [("Issued at", f["issuedAt"].replace("T"," ")[:16] + " UTC"),
               ("Versus previous cleared day", snum(delta,2)+" EUR/MWh"),
-              ("Forward form",featured)]
+              ("Hourly study · last 90 days",featured)]
     if range_:
         latest.insert(1,("Empirical 90% range",snum(range_["lower"],2)+" to "+snum(range_["upper"],2)))
     return card("The latest price forecast",f'<p class="reading-meta">NO2 · {day(f["date"])} delivery</p><p class="forecast-big">{snum(value,2)} <small>EUR/MWh</small></p>'+pairs(latest)+linkrow([("Dated forecast","/forecasts/no2/"+f["date"]+"/"),("Original data",f["forecastPath"])]))
@@ -57,7 +58,7 @@ def live_page(x, regional):
                  + linkrow([("Market rules","https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/"),("Paper futures desk","/tools/#trader"),("Complete historical tests","/models/")]))
     description = area_answer("NO2", regional)
     body = head(area_title("NO2")+".", description)
-    body += region_section("NO2", regional) + major("Hourly price study")
+    body += region_section("NO2", regional) + major("Hourly price study",anchor="hourly-study")
     body += '<div class="start-grid">' + live_headline(x) + comparison + '</div>'
     f=x["latest"]
     if f:

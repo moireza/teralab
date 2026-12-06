@@ -2,6 +2,7 @@
 from ui import *
 from model_pages import NAMES
 from current import current_panel
+from individual_forecasts import LIVE_RESULTS
 from site_host import GITHUB, LINKEDIN, repository_url
 
 PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
@@ -57,13 +58,11 @@ def evidence(p, live, regional):
     examples = sorted(moved, key=lambda row: (abs(row["actual"] - row["ensemble"]), row["date"]))[:2]
     rows = [(day(row["date"]), snum(row["persistence"], 2), snum(row["ensemble"], 2),
              snum(row["actual"], 2), snum(abs(row["ensemble"] - row["actual"]), 2)) for row in examples]
-    wins = [row for row in live["releases"] if row["actual"] is not None and
-            abs(row["models"]["ensemble"] - row["actual"]) < abs(row["models"]["persistence"] - row["actual"]) - 1e-8]
-    release = wins[-1] if wins else live["latest"]
+    release = next((r for r in reversed(live["releases"]) if r["actual"] is not None), live["latest"])
     record = ""
     if release:
         result = "Awaiting auction" if release["actual"] is None else snum(release["actual"], 2) + " EUR/MWh"
-        name = "Hourly NO2 · latest verified win" if wins else "Hourly NO2 · latest published forecast"
+        name = "Hourly NO2 · latest verified auction" if release["actual"] is not None else "Hourly NO2 · latest published forecast"
         record = card(name, pairs([("NO2 delivery", day(release["date"])),
                                   ("Hourly NO2 model mean", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
                                   ("Auction", result)]) +
@@ -71,7 +70,7 @@ def evidence(p, live, regional):
     tracker = card("Hourly NO2 live record", pairs([("Issued delivery days", str(live["issued"])),
                                          ("Verified outcomes", str(live["scored"])),
                                          ("Awaiting outcome", str(live["pending"]))]) +
-                   href("Compare every NO2 model", "/forecasts/no2/"))
+                   href("Compare the hourly NO2 models", "/forecasts/no2/#hourly-study"))
     backtest = ('<section class="research-result">' + major("Selected NO2 backtest results",
                 f"The hourly NO2 study beat the previous-day price on {ensemble['winsPersistence']} of {ensemble['days']} historical days.") +
                 table(["NO2 delivery", "Previous day", "Forecast", "Auction", "Error"], rows) +
@@ -85,8 +84,8 @@ def evidence(p, live, regional):
                                ("Paper futures desk", "/tools/#trader")]))
     latest = regional["records"][-1]
     nationwide = card("Norwegian area forecasts", pairs([("Coverage", "NO1 to NO5"),
-                  ("Latest delivery", day(latest["target"])), ("Verified delivery days", str(regional["settledDeliveries"]))]) +
-                  href("See all seven models", record_url(latest["target"])))
+                  ("Latest delivery", day(latest["target"])), ("Matched delivery days", str(regional["individualTracker"]["settledDays"]))]) +
+                  linkrow([("Live model accuracy", LIVE_RESULTS), ("Dated forecasts", record_url(latest["target"]))]))
     body = (head("Forecast results.", "Track dated Norwegian power forecasts and compare the models with observed prices.") +
             '<div class="cols">' + nationwide + record + '</div>' + historical_accuracy() + backtest +
             disclosure("Hourly NO2 forecast register", tracker) + more)

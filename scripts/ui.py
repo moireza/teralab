@@ -160,11 +160,13 @@ def full(path,title,desc,body,active="",payload=None,modified=None):
     filename.write_text(layout(path,title,desc,body,active,payload,modified))
 def head(title,desc):
     return f'<div class="pagehead"><h1>{e(title)}</h1><p class="lede">{e(desc)}</p></div>'
-def major(t,d=''):
-    return '<header class="major"><h2>'+e(t)+'</h2>'+('<p>'+e(d)+'</p>' if d else '')+'</header>'
-def card(t,body,caption="",extra=""):
+def major(t,d='',anchor=None):
+    target = f' id="{e(anchor)}"' if anchor else ""
+    return '<header class="major"><h2'+target+'>'+e(t)+'</h2>'+('<p>'+e(d)+'</p>' if d else '')+'</header>'
+def card(t,body,caption="",extra="",anchor=None):
     c=f'<p class="hint">{e(caption)}</p>' if caption else ""
-    return f'<article class="card {extra}"><header class="card-top"><div><h2>{e(t)}</h2>{c}</div></header>{body}</article>'
+    target = f' id="{e(anchor)}"' if anchor else ""
+    return f'<article class="card {extra}"{target}><header class="card-top"><div><h2>{e(t)}</h2>{c}</div></header>{body}</article>'
 def pairs(rows):
     return '<dl>'+''.join('<div class="pair"><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>' for k,v in rows)+'</dl>'
 def table(headers,rows,classes="",safe=False):

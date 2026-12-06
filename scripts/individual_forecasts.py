@@ -12,6 +12,18 @@ from research.regional.combination_rules import CORE, EXTRA, LABELS, MODELS
 from research.regional.combination_ledger import archive
 from research.regional.lab_metrics import allocation
 
+LIVE_RESULTS = "/forecasts/model-portfolios/#live-results"
+
+def live_standing(tracker):
+    days = tracker["settledDays"]
+    if not tracker["leaders"]:
+        minimum = tracker["minimumDaysForLeader"]
+        return "Live model accuracy", f"{days} of {minimum} matched delivery days needed to name a leader."
+    labels = ", ".join(LABELS[m] for m in tracker["leaders"])
+    lowest = tracker["accuracy"][tracker["leaders"][0]]["mae"]
+    title = "Lowest live error" if len(tracker["leaders"]) == 1 else "Joint lowest live error"
+    return f"{title} · {labels}", f"{snum(lowest,2)} EUR/MWh mean absolute error over {days} matched delivery days."
+
 def save(name,value):
     (DATA/name).write_text(json.dumps(value,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n")
 
@@ -48,11 +60,12 @@ def attach_individuals(regional, lab):
                             "actuals":extra["actuals"] if extra else {},"complete":bool(extra),
                             "paperShareNO1":{m:allocation(grid["NO1"][m],grid["NO2"][m]) for m in grid["NO1"]}})
     settled=lab["settledDays"]
+    minimum=lab["leaderMinimumDays"]
     rankings=sorted(MODELS,key=lambda m:(lab["overall"][m]["mae"],m)) if settled else []
-    leaders=[m for m in rankings if lab["overall"][m]["mae"]==lab["overall"][rankings[0]]["mae"]] if settled>=30 else []
+    leaders=[m for m in rankings if lab["overall"][m]["mae"]==lab["overall"][rankings[0]]["mae"]] if settled>=minimum else []
     info={"unit":"EUR/MWh","modelLabels":LABELS,"zoneOrder":list(ZONES),"records":members,
           "completeDays":lab["issuedDays"],"settledDays":settled,"areaDays":lab["areaDays"],"leaders":leaders,
-          "minimumDaysForLeader":30,"missedAfterCutoff":lab["missingAfterCutoff"],
+          "minimumDaysForLeader":minimum,"missedAfterCutoff":lab["missingAfterCutoff"],
           "accuracy":{m:{"mae":lab["overall"][m]["mae"],"areaDays":lab["overall"][m]["areaDays"]} for m in MODELS},
           "againstPreviousDay":{m:lab["againstPreviousDay"][m] for m in MODELS},
           "byArea":{z:{m:lab["zones"][z][m]["mae"] for m in MODELS} for z in ZONES}}

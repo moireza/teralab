@@ -2,6 +2,7 @@
 """Render the English professional product directory and public model review."""
 
 from dataclasses import dataclass
+from individual_forecasts import LIVE_RESULTS
 
 from ui import button, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 
@@ -49,27 +50,27 @@ PROJECTS = (
             "The frozen model issues regional median and interval forecasts. Both bounds receive the public NO2 anchor adjustment.",
             "Amazon Chronos Forecasting 1.5.3.", "The 9M checkpoint is pinned and verified by SHA-256.",
             "Each local price window contains 28 observations ending 21 days before delivery.",
-            (("Official weights", "https://huggingface.co/amazon/chronos-bolt-tiny"), ("Live comparison","/forecasts/model-portfolios/"))),
+            (("Official weights", "https://huggingface.co/amazon/chronos-bolt-tiny"), ("Live comparison",LIVE_RESULTS))),
     Project("Quantile forest", "zillow/quantile-forest", "f305d8b94e9dcf14498eaf3ccb09500f226c00f0",
             "price", "Apache 2.0", "Live in all five areas",
             "Five conditional forests forecast median prices and an 80% price interval. The scorecard measures coverage, width and quantile loss.",
             "Zillow quantile-forest 1.4.1.", "TeraLab fits one forest per price area using the frozen training set.",
             "Regional settlement history, cleared NO2 prices and calendar features.",
-            (("Electricity forecasting study", "https://arxiv.org/abs/2311.07289"), ("Live comparison","/forecasts/model-portfolios/"))),
+            (("Electricity forecasting study", "https://arxiv.org/abs/2311.07289"), ("Live comparison",LIVE_RESULTS))),
     Project("XGBoost", "dmlc/xgboost", "99f7e9c93c56dbb62614912e561afcf8166be489",
-            "price", "Apache 2.0", "Run on NO2",
-            "One boosted-tree estimator pools delivery hours. Its NO2 holdout can be compared with LEAR on identical dates and data cutoffs.",
+            "price", "Apache 2.0", "Live in all five areas",
+            "Separate regressors forecast daily prices in each area. The hourly NO2 study pools delivery hours.",
             "Apache 2.0.", "The project fits its own regressor. Reproduction needs the archived features and training configuration.",
             "The historical auction curves and weather forecasts retain their source terms.",
             (("Library documentation", "https://xgboost.readthedocs.io/"), ("NO2 scores", "/models/"))),
     Project("LightGBM", "lightgbm-org/LightGBM", "11f15cac26d2a03fe6730626f704bb25309437e0",
-            "price", "MIT", "Run on NO2",
-            "A second, separately fitted tree model tests whether another boosting implementation improves the hourly curve or the resulting daily mean.",
+            "price", "MIT", "Live in all five areas",
+            "A boosted-tree model is fitted separately in each area. The hourly NO2 study tests the same library on its own inputs.",
             "MIT.", "Fitted locally on the NO2 training window.", "The price-model package supplies the same inputs used for XGBoost.",
             (("Project documentation", "https://lightgbm.readthedocs.io/"), ("Model output", "/data/price.json"))),
     Project("NeuralForecast · NBEATSx", "Nixtla/neuralforecast", "c1deefdeda12b23aafe2b92c47156f75c8278ac5",
-            "price", "Apache 2.0", "Run on NO2",
-            "This neural model uses seven days of price history and external weather information. The hourly ledger makes expensive misses visible alongside accurate forecasts.",
+            "price", "Apache 2.0", "Live in all five areas",
+            "One network learns from daily prices across all five areas. The hourly NO2 study uses seven days of price history and weather inputs.",
             "Apache 2.0.", "The price runner trains NBEATSx locally using the upstream package.",
             "Only weather available at the forecast cutoff belongs in the explanatory inputs.",
             (("NBEATSx reference", "https://nixtlaverse.nixtla.io/neuralforecast/models.nbeatsx.html"),
@@ -132,7 +133,7 @@ def open_models_page():
                    "The source package records the models, feature preparation, verification periods and benchmarks. The revision links above document the repository review. The training configuration belongs to the price release."),
              '<div class="actions">' + button("Download price research", "/downloads/price-research.zip", "solid") +
              button("Download challenger research", "/downloads/challenger-research.zip", "outline") +
-             button("Read the model scores", "/models/", "outline") + button("Compare live challengers", "/forecasts/model-portfolios/", "outline") + '</div>']
+             button("Hourly NO2 backtest", "/models/", "outline") + button("Compare live models", LIVE_RESULTS, "outline") + '</div>']
     full("/research/open-models/", "Open-source models for Norwegian power research",
          "Compare open projects for power prices, balancing, grid optimisation and weather with their code, weights and data terms.",
          '<div class="wrap content">' + ''.join(body) + '</div>', "Models")
@@ -167,11 +168,11 @@ def products_page():
                  "Compare the latest electricity price forecast for NO1, NO2, NO3, NO4 and NO5.",
                  "Seven models use regional prices, the cleared NO2 auction and the calendar. Each estimate is archived before the target auction.",
                  [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/individual-price-forecasts.csv"),
-                  ("Compare model portfolios", "/forecasts/model-portfolios/"), ("Historical model comparison", "/data/model-combinations.json")]),
+                  ("Live model accuracy", LIVE_RESULTS), ("Historical model comparison", "/data/model-combinations.json")]),
         _product("Historical test and forward register", "NO2 hourly price study",
                  "Open the latest dated NO2 forecast, compare the four fitted models and follow each original forecast through verification.",
                  f"Across {tested['days']} eligible delivery days, the ensemble’s mean absolute error was {snum(models['ensemble']['mae'],2)} EUR/MWh. Carrying forward the previous day gave {snum(models['persistence']['mae'],2)} EUR/MWh. The forward register shows which later outcomes have been scored.",
-                 [("NO2 hourly register", "/forecasts/no2/"), ("Model scorecard", "/models/"), ("Daily observations", "/data/price-ledger.csv")]),
+                 [("NO2 hourly register", "/forecasts/no2/#hourly-study"), ("Hourly backtest", "/models/"), ("Daily observations", "/data/price-ledger.csv")]),
         _product("Weekly public estimates and paired test", "Hydrology and reservoir risk",
                  "Track reservoir levels in the five bidding zones, then inspect how NVE’s within-week inflow estimates compared with its following bulletin.",
                  f"On {hydro['n']} Norwegian weeks the national inflow nowcast had {snum(hydro['mae'],2)} TWh mean absolute error versus {snum(hydro['baselineMae'],2)} TWh for the previous week. In the separate NO2 price test, adding delayed reservoir figures reduced MAE by {snum(estimate,3)} EUR/MWh. Its paired 95% interval ran from {snum(ci[0],3)} to {snum(ci[1],3)} and includes zero.",

@@ -1,5 +1,6 @@
 from ui import *
 from current import current_panel
+from individual_forecasts import LIVE_RESULTS
 
 NAMES={"ensemble":"Equal-weight ensemble","lear":"LEAR","xgboost":"XGBoost","lightgbm":"LightGBM","nbeatsx":"NBEATSx","persistence":"Previous day","baseline":"Same weekday last week"}
 CODES={"lear":("Regularised linear price model","24 hourly LASSO regressions using earlier auction curves, calendar variables and archived weather.","https://github.com/jeslago/epftoolbox"),"xgboost":("Gradient-boosted trees","One pooled hourly regressor fits nonlinear relationships between prices and forecast weather.","https://github.com/dmlc/xgboost"),"lightgbm":("Leaf-wise boosted trees","The pooled hourly estimator uses the same historical features, calendar and output periods.","https://github.com/microsoft/LightGBM"),"nbeatsx":("Neural model with exogenous inputs","Nixtla’s NBEATSx uses residual blocks, a seven-day lookback and forecast weather inputs.","https://github.com/Nixtla/neuralforecast")}
@@ -30,7 +31,7 @@ def models_page(p):
     monthplot=chart("monthly-errors","Error by month","Separate means for the scored delivery days in each calendar month.",[[x['month'],x['ensemble'],x['persistence'],x['baseline']] for x in monthly],[("Ensemble",GREEN),("Previous day",CORAL),("Previous week",DARKBLUE)],"EUR/MWh",downloads="/data/price-ledger.csv")
     protocol=''.join('<li>'+e(t)+'</li>' for t in p['protocol'])
     ints=p['intervalEvaluation'];ci=m['maeAdvantageVsPriorDayCI95']
-    parts=[head("NO2 hourly price backtests.","This separate NO2 study compares hourly models. The national portfolio tracks seven daily models in all five areas."),linkrow([("Forward results","/forecasts/"),("Five-area model portfolios","/forecasts/model-portfolios/"),("GitHub model review","/research/open-models/")]),
+    parts=[head("NO2 hourly price backtests.","This separate NO2 study compares hourly models. The national portfolio tracks seven daily models in all five areas."),linkrow([("Hourly NO2 live results","/forecasts/no2/#hourly-study"),("Five-area live results",LIVE_RESULTS),("GitHub model review","/research/open-models/")]),
            score, f'<div class="start-grid">{trace}{forecast_card(p)}</div>',
            major("Hourly NO2 models",f'Weights were fitted on {per["trainingDays"]} days ending {day(per["trainEnd"])}. The following holdout spans {day(per["testStart"])} to {day(per["testEnd"])}.'),
            card("Out-of-sample scorecard",model_table(p)+f'<p class="footnote rule">Errors in EUR/MWh. ¹ Compared with the previous-day benchmark on identical dates. {per["days"]} of {per["scheduledDays"]} scheduled days had usable inputs. Missing weather excluded 7 to 11 April 2026.</p>'),

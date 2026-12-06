@@ -9,7 +9,7 @@ from statistics import mean
 
 from ui import AREA_CITIES, DATA, ZONES, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 from workspace import oslo_time
-from individual_forecasts import LABELS as INDIVIDUAL_LABELS, MODELS, point_table, single_history, times
+from individual_forecasts import LABELS as INDIVIDUAL_LABELS, LIVE_RESULTS, MODELS, point_table, single_history, times
 
 
 FOLDER = DATA / "regional"
@@ -113,6 +113,7 @@ def national_pages(register):
     records = register["records"]
     latest = records[-1]
     tracker=register["individualTracker"]
+    modified = []
     for r in records:
         sources = [("Original model issue",r["forecastPath"])]
         if r["additional"]:
@@ -127,7 +128,8 @@ def national_pages(register):
         actuals=table(["Verified price",*ZONES],[["EUR/MWh",*[price(r["zones"][z]["actual"]) for z in ZONES]]]) if r["scorePath"] else "<p>Awaiting the first complete settlement.</p>"
         body=(head(title,info)+point_table(r)+actuals+disclosure("Issue times and original records",times(r)+linkrow(sources)+hashes)
               +href("All Norwegian price forecasts","/forecasts/"))
-        updated=max([r["scoredAt"] or r["issuedAt"]]+([r["additional"]["scoredAt"] or r["additional"]["origin"]] if r["additional"] else []))
+        updated=max([r["scoredAt"] or r["issuedAt"]]+([r["additional"]["scoredAt"] or r["additional"]["origin"]] if r["additional"] else []), key=datetime.fromisoformat)
+        modified.append(updated)
         full(record_url(r["target"]),title,info,'<div class="wrap content">'+body+'</div>',modified=updated)
     archive=table(["Delivery","Models issued","Settlement"],[
         [href(day(r["target"]),record_url(r["target"])),str(len(r["individuals"]["NO1"])),
@@ -137,16 +139,16 @@ def national_pages(register):
     area_links=linkrow([(z+" · "+area,"/forecasts/"+z.lower()+"/") for z,area in ZONES.items()])
     body=(head("Norway’s price forecasts.","Seven models estimate the daily wholesale price. Choose a price area to see where their forecasts agree.")
           +card("Delivery on "+day(latest["target"]),point_table(latest)+area_links,"Local daily mean · EUR/MWh")
-          +linkrow([("Compare model accuracy","/forecasts/model-portfolios/"),("Dated forecasts",record_url(latest["target"])),
+          +linkrow([("Compare model accuracy",LIVE_RESULTS),("Dated forecasts",record_url(latest["target"])),
                     ("Download seven-model CSV","/data/individual-price-forecasts.csv")])
-          +disclosure("How are forecasts verified?",times(latest)+"<p>Each forecast is fixed before the auction. After delivery, we compare the daily mean with the first complete eSett reference for that area. A live leader needs 30 delivery days with all seven models and all five areas.</p>"
+          +disclosure("How are forecasts verified?",times(latest)+f'<p>Each forecast is fixed before the auction. We compare it with the first complete eSett reference after delivery. A live leader needs {tracker["minimumDaysForLeader"]} matched days across all seven models and five areas.</p>'
                       +linkrow([("Latest dated record",record_url(latest["target"])),("eSett Open Data","https://opendata.esett.com/")]))
           +disclosure("Forecast history",archive)+historical_accuracy()
           +disclosure("Methods and data",linkrow([("Individual live scorecard","/data/individual-price-scorecard.json"),
                              ("Model combinations","/forecasts/model-portfolios/#combinations"),("Data sources","/updates/")])))
     full("/forecasts/","Norwegian electricity price forecasts for NO1 to NO5",
          "Compare seven open day-ahead power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
-         '<div class="wrap content">'+body+'</div>',modified=updated)
+         '<div class="wrap content">'+body+'</div>',modified=max(modified,key=datetime.fromisoformat))
 
 
 def area_title(code):
@@ -184,7 +186,7 @@ def region_section(code,register):
     else:
         body+="<p class='hint space'>Live errors appear after the first settled delivery.</p>"
     return body+linkrow([("Dated forecast", record_url(r["target"])),("All price areas","/forecasts/"),
-                         (code+" market data","/market/"+code.lower()+"/"),("Model accuracy","/forecasts/model-portfolios/")])
+                         (code+" market data","/market/"+code.lower()+"/"),("National model accuracy",LIVE_RESULTS)])
 
 
 def regional_area_pages(register):

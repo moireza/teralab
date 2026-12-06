@@ -29,7 +29,7 @@ def build():
     lab = model_lab_page(regional)
     national_pages(regional)
     regional_area_pages(regional)
-    build_workbook(regional["records"], lab["records"])
+    build_workbook(regional["records"], lab["records"], regional["individualTracker"])
     home(market, live, regional)
     models_page(prices)
     for zone in ZONES:

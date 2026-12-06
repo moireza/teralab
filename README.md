@@ -2,7 +2,7 @@
 
 Compare seven open day-ahead electricity price models across Norway’s five bidding zones. Every forecast has a pre-auction timestamp. When prices settle, the public register matches each estimate to its outcome.
 
-[Live forecasts](https://teralab.no/forecasts/) · [Model scorecard](https://teralab.no/forecasts/model-portfolios/) · [Forecast CSV](https://teralab.no/data/individual-price-forecasts.csv) · [Excel workbook](https://teralab.no/downloads/TeraLab.xlsx)
+[Live forecasts](https://teralab.no/forecasts/) · [Model scorecard](https://teralab.no/forecasts/model-portfolios/#live-results) · [Forecast CSV](https://teralab.no/data/individual-price-forecasts.csv) · [Excel workbook](https://teralab.no/downloads/TeraLab.xlsx)
 
 ![Seven models and their forecasts in EUR per MWh for all five Norwegian price areas for delivery on 8 December 2026](docs/forecast-example.png)
 

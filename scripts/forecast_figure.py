@@ -133,5 +133,5 @@ def instrument(release, country):
             '</span><small>€/MWh</small></p><p class="instrument-unit" id="instrument-unit">' + e(first_unit) + '</p></div>' +
             '<span class="outcome"><i></i><span id="instrument-state">' + e(first_state) + '</span></span></div>' +
             '<div class="instrument-foot"><div class="figure-tabs" role="tablist" aria-label="Forecast view">' + ''.join(controls) +
-            '</div><a class="figure-source" href="' + e(first_source) + '" aria-label="Download data for this view">JSON ' +
+            '</div><a class="figure-source" href="' + e(first_source) + '" aria-label="Download data for this view">Data ' +
             glyph("download") + '</a></div>' + ''.join(panels) + '</article>')

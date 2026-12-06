@@ -1,6 +1,7 @@
 """Daily checks, independent provider dates, and original public receipts."""
 from datetime import datetime
 import json
+from individual_forecasts import LIVE_RESULTS
 from ui import DATA, card, day, disclosure, e, full, head, href, linkrow, major, read, table
 from workspace import oslo_time
 
@@ -62,15 +63,13 @@ def update_page(live, regional):
     balance = read("balancing.json")
     weather_time = max((f["target_at"] for zone in weather["latest"].values() for f in zone.values()),default=None)
     regional_issue = regional["records"][-1]
+    extra = regional_issue["additional"]
     model_rows = [
         [href("LASSO, XGBoost, LightGBM and NBEATSx","/forecasts/"), e(day(regional_issue["target"])+" delivery"), e(oslo_time(regional_issue["issuedAt"]))],
-        [href("Hourly NO2 study","/forecasts/no2/"),e(day(forecast["date"])+" delivery") if forecast else "Awaiting issue",e(oslo_time(forecast["issuedAt"])) if forecast else "Pending"],
+        [href("Quantile forest, Chronos-Bolt and Nordic MLP",LIVE_RESULTS), e(day(regional_issue["target"])+" delivery"), e(oslo_time(extra["origin"])) if extra else "Awaiting issue"],
+        [href("Hourly NO2 study","/forecasts/no2/#hourly-study"),e(day(forecast["date"])+" delivery") if forecast else "Awaiting issue",e(oslo_time(forecast["issuedAt"])) if forecast else "Pending"],
         [href("Weather verification","/weather/forward/"),e(day(weather_time)+" station target"),e(oslo_time(weather["updated_at"]))],
         [href("Imbalance settlement","/market/balancing/"),e(day(balance["latest_complete_date"])+" complete price day"),e(oslo_time(balance["as_of_utc"]))]]
-    if regional_issue["additional"]:
-        extra=regional_issue["additional"]
-        model_rows.insert(1,[href("Quantile forest, Chronos-Bolt and Nordic MLP","/forecasts/model-portfolios/"),
-                             e(day(extra["target"])+" delivery"),e(oslo_time(extra["origin"]))])
     combination=read("combination-scorecard.json")["records"]
     if combination:
         trial=combination[-1]

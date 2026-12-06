@@ -3,7 +3,7 @@ from ui import ZONES, chart, day, disclosure, e, full, href, read, snum, zone_ma
 from forecast_figure import instrument
 from workspace import glyph
 from current import reservoir_now
-from individual_forecasts import LABELS
+from individual_forecasts import LIVE_RESULTS, live_standing
 from site_host import GITHUB, repository_url
 
 
@@ -75,18 +75,10 @@ def market_desks():
 
 
 def live_band(regional):
-    tracker=regional["individualTracker"]
-    if tracker["leaders"]:
-        labels=", ".join(LABELS[m] for m in tracker["leaders"])
-        first=tracker["leaders"][0]
-        value=(f'<strong>{e(labels)} · lowest live error</strong><span>{snum(tracker["accuracy"][first]["mae"],2)} EUR/MWh '
-               f'over {tracker["settledDays"]} matched delivery days.</span>')
-    else:
-        release_label="release" if tracker["completeDays"]==1 else "releases"
-        value=(f'<strong>Seven models · five price areas</strong><span>{tracker["completeDays"]} complete {release_label} · '
-               f'{tracker["settledDays"]} verified delivery days.</span>')
+    title, detail = live_standing(regional["individualTracker"])
+    value = f'<strong>{e(title)}</strong><span>{e(detail)}</span>'
     return ('<aside class="record-strip" aria-label="Forward record">'+glyph("forecast")+'<div>'+value+'</div>'
-            + '<div class="record-links">' + href('Live scorecard','/forecasts/model-portfolios/','section-link')
+            + '<div class="record-links">' + href('Live scorecard',LIVE_RESULTS,'section-link')
             + href('Forecast results','/research/','section-link') + '</div></aside>')
 
 
@@ -137,8 +129,8 @@ def home(market, live, regional):
     price_chart = chart("spot-monitor","Day-ahead prices","NO2 · Southwestern Norway",curve,[("Cleared price","#ff8174")],
                         "EUR/MWh",[("7D",7),("30D",30),("90D",90)],30,"/data/spot-daily.csv")
     body = (hero(live["latest"], regional["records"][-1])+providers()+'<section class="market-snapshot wrap" id="market-pulse" aria-labelledby="snapshot-title">'
-            '<h2 id="snapshot-title">Market snapshot.</h2><div class="pulse-grid">'+pulse+'</div>'
-            '<div class="monitors">'+price_chart+atlas+'</div>'+live_band(regional)+'</section>'
+            '<h2 id="snapshot-title">Market snapshot.</h2>'+live_band(regional)+'<div class="pulse-grid">'+pulse+'</div>'
+            '<div class="monitors">'+price_chart+atlas+'</div></section>'
             +market_desks()+field_note(area)+work_with_data())
     full("/", "TeraLab", "Day-ahead electricity price forecasts for NO1 to NO5, Norwegian reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
          body,payload={"areas":areas})

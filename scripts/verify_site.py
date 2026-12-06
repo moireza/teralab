@@ -197,7 +197,7 @@ def verify():
 
 
 def verify_individuals_and_combinations():
-    from individual_forecasts import CORE, LABELS, MODELS, ZONES
+    from individual_forecasts import CORE, LABELS, LIVE_RESULTS, MODELS, ZONES, live_standing
     from research.regional.combination_ledger import archive
     import itertools
     price=json.loads((DATA/"individual-price-scorecard.json").read_bytes())
@@ -205,21 +205,51 @@ def verify_individuals_and_combinations():
     observed={(r["delivery"],r["area"],r["model"]):r for r in csv_rows}
     assert len(observed)==len(csv_rows)
     allkeys=set()
+    matched = []
     for r in price["records"]:
+        issues = {}
+        for path, recorded_hash in ((r["originalPath"],r["originalSha256"]),(r["additionalPath"],r["additionalSha256"])):
+            if path:
+                raw = (DIST/path.lstrip("/")).read_bytes()
+                assert hashlib.sha256(raw).hexdigest() == recorded_hash
+                issues[path] = json.loads(raw)
+        if r["actuals"]:
+            assert r["complete"] and set(r["actuals"]) == set(ZONES) and all(set(r["zones"][z]) == set(MODELS) for z in ZONES)
+            matched.append(r)
         for z in ZONES:
             for m,v in r["zones"][z].items():
                 key=(r["target"],z,m)
                 allkeys.add(key)
                 row=observed[key]
                 path=r["originalPath"] if m in CORE else r["additionalPath"]
-                raw=DIST/path.lstrip("/")
-                issue=json.loads(raw.read_bytes())
-                assert sha256_file(raw)==row["issue_sha256"] and row["issue_path"]==path
+                issue=issues[path]
+                assert row["issue_sha256"] == (r["originalSha256"] if m in CORE else r["additionalSha256"]) and row["issue_path"]==path
                 assert row["issued_at"]==issue["origin"] and row["auction_cutoff"]==issue["auctionCutoff"]
                 original=issue["zones"][z]["models"][m] if m in CORE else issue["zones"][z][m]["p50"]
                 assert original==float(row["forecast_EUR_MWh"])==v
+                if r["actuals"]:
+                    assert float(row["settlement_EUR_MWh"]) == r["actuals"][z]
+                    assert float(row["absolute_error_EUR_MWh"]) == round(abs(v-r["actuals"][z]),5)
     assert set(observed)==allkeys and set(price["modelLabels"])==set(MODELS)
-    assert price["settledDays"]>=30 or not price["leaders"]
+    minimum = json.loads((DATA/"model-lab-protocol.json").read_bytes())["score"]["liveMinimumDays"]
+    assert price["minimumDaysForLeader"] == minimum and price["settledDays"] == len(matched)
+    assert price["areaDays"] == len(matched)*len(ZONES)
+    for m in MODELS:
+        errors = [abs(r["zones"][z][m]-r["actuals"][z]) for r in matched for z in ZONES]
+        metric = price["accuracy"][m]
+        assert metric["areaDays"] == len(errors)
+        assert abs(mean(errors) - metric["mae"]) <= 0.0000051 if errors else metric["mae"] is None
+    expected = set()
+    if len(matched) >= minimum:
+        best = min(s["mae"] for s in price["accuracy"].values())
+        expected = {m for m in MODELS if price["accuracy"][m]["mae"] == best}
+    assert set(price["leaders"]) == expected
+    heading, detail = live_standing(price)
+    home = (DIST/"index.html").read_text()
+    portfolio = (DIST/"forecasts/model-portfolios/index.html").read_text()
+    assert heading in home and detail in home and detail in portfolio and (not expected or heading in portfolio)
+    for route in ["", "forecasts", "research", "updates", *["forecasts/"+z.lower() for z in ZONES]]:
+        assert f'href="{LIVE_RESULTS}"' in (DIST/route/"index.html").read_text(), route
     for route in ["forecasts","forecasts/model-portfolios",*["forecasts/"+z.lower() for z in ZONES]]:
         html=(DIST/route/"index.html").read_text()
         assert all(label in html for label in LABELS.values()),route
@@ -254,12 +284,18 @@ def verify_individuals_and_combinations():
         path=next(r.get("Target").lstrip("/") for r in rels if r.get("Id")=="rIdTeraLabIndividual")
         sheet=ElementTree.fromstring(wb.read(path))
         body=sheet.findall("{*}sheetData/{*}row")
+        title=body[0].findtext("{*}c/{*}is/{*}t")
+        assert heading in title and detail in title
         headers=[c.findtext("{*}is/{*}t") for c in body[2]]
         assert headers[2:9]==[LABELS[m] for m in MODELS]
         excel_keys=set()
         for row in body[3:]:
             cells={c.get("r").rstrip("0123456789"):c for c in row}
             target,z=[cells[k].findtext("{*}is/{*}t") for k in ("A","B")]
+            settled = observed[target,z,MODELS[0]]["settlement_EUR_MWh"]
+            assert ("J" in cells) == bool(settled)
+            if settled:
+                assert float(cells["J"].findtext("{*}v")) == float(settled)
             for col,m in zip("CDEFGHI",MODELS,strict=True):
                 if col in cells:
                     key=(target,z,m)

@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 from ui import DIST
-from individual_forecasts import LABELS, MODELS
+from individual_forecasts import LABELS, MODELS, live_standing
 
 SHEET = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -73,7 +73,7 @@ def regional_sheet(records, lab_records=()):
     return ET.tostring(sheet,encoding="utf-8",xml_declaration=True)
 
 
-def individual_sheet(records):
+def individual_sheet(records, tracker=None):
     sheet=ET.Element("{"+SHEET+"}worksheet")
     view=add("sheetView",add("sheetViews",sheet),workbookViewId="0",tabSelected="1")
     add("pane",view,ySplit="3",topLeftCell="A4",activePane="bottomLeft",state="frozen")
@@ -85,7 +85,11 @@ def individual_sheet(records):
         element=add("row",data,r=str(index))
         for col,v in zip(ascii_uppercase,values):
             cell_value(element,col+str(index),v)
-    row(1,["TeraLab · Seven individual price models"])
+    title = "TeraLab · Seven individual price models"
+    if tracker is not None:
+        heading, detail = live_standing(tracker)
+        title += f"  |  {heading} · {detail}"
+    row(1,[title])
     row(2,["Daily wholesale price in EUR/MWh. Blank values are awaiting issue or settlement."])
     row(3,["Delivery","Price area",*[LABELS[m] for m in MODELS],"Settled EUR/MWh",
            "First four issued, UTC","Last three issued, UTC","First issue SHA-256","Additional issue SHA-256"])
@@ -100,7 +104,7 @@ def individual_sheet(records):
     return ET.tostring(sheet,encoding="utf-8",xml_declaration=True)
 
 
-def build_workbook(records, lab_records=()):
+def build_workbook(records, lab_records=(), tracker=None):
     root = DIST / "downloads"
     dest = BytesIO()
     with ZipFile(root / "Power-Observatory.xlsx") as base, ZipFile(dest,"w",ZIP_DEFLATED) as out:
@@ -143,7 +147,7 @@ def build_workbook(records, lab_records=()):
                                            [r["scoredAt"] or r["origin"] for r in lab_records]))
         part = ZipInfo(name, stamp.timetuple()[:6])
         out.writestr(part,regional_sheet(records,lab_records),compress_type=ZIP_DEFLATED)
-        out.writestr(ZipInfo(individual_path,stamp.timetuple()[:6]),individual_sheet(records),compress_type=ZIP_DEFLATED)
+        out.writestr(ZipInfo(individual_path,stamp.timetuple()[:6]),individual_sheet(records,tracker),compress_type=ZIP_DEFLATED)
     temporary = root / "TeraLab.xlsx.tmp"
     temporary.write_bytes(dest.getvalue())
     temporary.replace(root / "TeraLab.xlsx")

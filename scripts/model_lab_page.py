@@ -3,11 +3,12 @@ import csv
 from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
+from statistics import fmean
 import sys
 
 from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head, href, linkrow, read, snum, table
 from workspace import oslo_time
-from individual_forecasts import attach_individuals, point_table, single_history, times
+from individual_forecasts import attach_individuals, live_standing, point_table, single_history, times
 from research.regional.combination_rules import CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, summarize
@@ -145,6 +146,42 @@ def combinations_panel(study, forward):
         body+="<p>Missed issues · "+e(", ".join(forward["missedAfterCutoff"]))+"</p>"
     return disclosure("Do model combinations help?",body,anchor="combinations")
 
+def live_results(individual, records):
+    title, detail = live_standing(individual)
+    body = f"<p><strong>{e(title)}</strong> · {e(detail)}</p>" if individual["leaders"] else f"<p>{e(detail)}</p>"
+    body += "<p class='hint'>Mean absolute error since launch. Every matched delivery day and each of the five price areas count equally. Lower is better.</p>"
+    if individual["settledDays"]:
+        scores = individual["accuracy"]
+        order = sorted(INDIVIDUALS, key=lambda m: scores[m]["mae"]) if individual["leaders"] else INDIVIDUALS
+        rows = []
+        for model in order:
+            reference = individual["againstPreviousDay"][model]
+            wins = f'{rate(reference["winRate"])} ({reference["wins"]}/{reference["areaDays"]})' if reference["areaDays"] else "Pending"
+            rows.append([LABELS[model], num(scores[model]["mae"]), scores[model]["areaDays"], wins])
+        body += table(["Individual model", "MAE · EUR/MWh", "Matched area-days", "Closer than previous day"], rows)
+        body += disclosure("Error by price area", table(["MAE · EUR/MWh", *ZONES],
+            [[LABELS[m], *[num(individual["byArea"][z][m]) for z in ZONES]] for m in order]))
+        settled = [r for r in individual["records"] if r["actuals"]]
+        daily = [[day(r["target"]), *[num(fmean(abs(r["zones"][z][m] - r["actuals"][z]) for z in ZONES))
+                                      for m in INDIVIDUALS]] for r in reversed(settled[-14:])]
+        body += disclosure("Error by delivery day", "<p>Mean absolute error across the five areas, in EUR/MWh. Latest 14 settled days.</p>"
+            + table(["Delivery", *[LABELS[m] for m in INDIVIDUALS]], daily)
+            + href("Download the full daily record", "/data/individual-price-forecasts.csv"))
+    elif records:
+        body += "<p>First settlement check from " + day(date.fromisoformat(records[0]["target"]) + timedelta(days=1)) + ", once all five outcomes are available.</p>"
+    else:
+        body += "<p>Awaiting the first complete seven-model release.</p>"
+    links = [("Individual scorecard", "/data/individual-price-scorecard.json"), ("Open workbook", "/downloads/TeraLab.xlsx")]
+    body += disclosure("Dated evidence", table(["Delivery", "Component releases", "Outcome"], [
+        [day(r["target"]), href("Original four", "/data/regional/"+r["target"]+".regional.forecast.json") + " · " + href("Additional three", r["forecastPath"]),
+         href("Settlement", r["scorePath"]) if r["scorePath"] else "Pending"] for r in reversed(records[-12:])], safe=True) + linkrow(links))
+    if individual["missedAfterCutoff"]:
+        body += "<p>Missed after cutoff · " + e(", ".join(individual["missedAfterCutoff"])) + "</p>"
+    count = individual["completeDays"]
+    caption = f'{count} complete {"release" if count == 1 else "releases"} · {individual["settledDays"]} settled'
+    return card("Live results", body, caption, anchor="live-results")
+
+
 def model_lab_page(regional):
     protocol=json.loads((RESEARCH/"lab_protocol.json").read_text())
     for source,dest in (("lab_protocol.json","model-lab-protocol.json"),("MODEL-LAB.md","model-lab-method.md"),
@@ -161,29 +198,7 @@ def model_lab_page(regional):
                 +disclosure("Issue times and source files",times(current)+linkrow([("Seven-model CSV","/data/individual-price-forecasts.csv"),
                           ("Original model release",current["forecastPath"])]+([("Additional model release",current["additional"]["forecastPath"])] if current["additional"] else []))),
                 "Daily mean · EUR/MWh")]
-    if lab["settledDays"]:
-        order=sorted(INDIVIDUALS,key=lambda m:lab["overall"][m]["mae"])
-        body=table(["Individual model","MAE · EUR/MWh","Matched area-days","Closer than previous day"],
-                   [[LABELS[m],num(lab["overall"][m]["mae"]),lab["areaDays"],
-                     rate(lab["againstPreviousDay"][m]["winRate"]) if lab["againstPreviousDay"][m]["areaDays"] else "Pending"] for m in order])
-        body+=disclosure("Live mean absolute error by area",table(["Model",*ZONES],
-                [[LABELS[m],*[num(lab["zones"][z][m]["mae"]) for z in ZONES]] for m in order]))
-    elif records:
-        body="<p>First settlement check from "+day(date.fromisoformat(records[0]["target"])+timedelta(days=1))+", once all five outcomes are available.</p>"
-    else:
-        body="<p>Awaiting the first complete seven-model release.</p>"
-    if individual["leaders"]:
-        body+="<p>Lowest live mean absolute error · "+e(", ".join(LABELS[m] for m in individual["leaders"]))+"</p>"
-    else:
-        body+="<p class='hint'>A live leader needs 30 matched delivery days.</p>"
-    links=[("Individual scorecard","/data/individual-price-scorecard.json"),("Open workbook","/downloads/TeraLab.xlsx")]
-    body+=disclosure("Dated evidence",table(["Delivery","Component releases","Outcome"],[
-        [day(r["target"]),href("Original four","/data/regional/"+r["target"]+".regional.forecast.json")+" · "+href("Additional three",r["forecastPath"]),
-         href("Settlement",r["scorePath"]) if r["scorePath"] else "Pending"] for r in reversed(records[-12:])],safe=True)+linkrow(links))
-    if individual["missedAfterCutoff"]:
-        body+="<p>Missed after cutoff · "+e(", ".join(individual["missedAfterCutoff"]))+"</p>"
-    release_label="release" if lab["issuedDays"]==1 else "releases"
-    parts.append(card("Live results",body,f'{lab["issuedDays"]} complete {release_label} · {lab["settledDays"]} settled'))
+    parts.append(live_results(individual, records))
     parts.append(card("Historical accuracy",single_history(study)
                      +"<p class='hint'>Mean absolute price error in EUR/MWh. Lower is better. "
                      "Carrying forward the previous local price gave "+num(study["all"]["models"]["previousDayMarket"]["mae"])
