@@ -135,19 +135,19 @@ def national_pages(register):
         [href(day(r["target"]),record_url(r["target"])),str(len(r["individuals"]["NO1"])),
          "Verified" if r["scorePath"] else "Pending"] for r in reversed(records)],safe=True)
     if tracker["missedAfterCutoff"]:
-        archive+="<p>Incomplete seven-model releases · "+e(", ".join(tracker["missedAfterCutoff"]))+"</p>"
+        archive+="<p>Incomplete model releases · "+e(", ".join(tracker["missedAfterCutoff"]))+"</p>"
     area_links=linkrow([(z+" · "+area,"/forecasts/"+z.lower()+"/") for z,area in ZONES.items()])
-    body=(head("Norway’s price forecasts.","Seven models estimate the daily wholesale price. Choose a price area to see where their forecasts agree.")
+    body=(head("Norway’s price forecasts.","Our models estimate the daily wholesale price. Choose a price area to see where their forecasts agree.")
           +card("Delivery on "+day(latest["target"]),point_table(latest)+area_links,"Local daily mean · EUR/MWh")
           +linkrow([("Compare model accuracy",LIVE_RESULTS),("Dated forecasts",record_url(latest["target"])),
-                    ("Download seven-model CSV","/data/individual-price-forecasts.csv")])
-          +disclosure("How are forecasts verified?",times(latest)+f'<p>Each forecast is fixed before the auction. We compare it with the first complete eSett reference after delivery. A live leader needs {tracker["minimumDaysForLeader"]} matched days across all seven models and five areas.</p>'
+                    ("Download model CSV","/data/individual-price-forecasts.csv")])
+          +disclosure("How are forecasts verified?",times(latest)+f'<p>Each forecast is fixed before the auction. We compare it with the first complete eSett reference after delivery. A live leader needs {tracker["minimumDaysForLeader"]} matched days across all models and five areas.</p>'
                       +linkrow([("Latest dated record",record_url(latest["target"])),("eSett Open Data","https://opendata.esett.com/")]))
           +disclosure("Forecast history",archive)+historical_accuracy()
           +disclosure("Methods and data",linkrow([("Individual live scorecard","/data/individual-price-scorecard.json"),
                              ("Model combinations","/forecasts/model-portfolios/#combinations"),("Data sources","/updates/")])))
     full("/forecasts/","Norwegian electricity price forecasts for NO1 to NO5",
-         "Compare seven open day-ahead power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
+         "Compare our open power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
          '<div class="wrap content">'+body+'</div>',modified=max(modified,key=datetime.fromisoformat))
 
 
@@ -163,7 +163,7 @@ def area_answer(code, register):
     if not values:
         return f"The daily wholesale price forecast for {location} is pending for {date_label}."
     spread = f"{price(min(values))} to {price(max(values))} EUR/MWh"
-    answer = f"For delivery on {date_label}, {len(values)} models put the daily wholesale price for {location} at {spread}."
+    answer = f"For delivery on {date_label}, our models put the daily wholesale price for {location} at {spread}."
     actual = latest["zones"][code]["actual"]
     return answer + (" Settlement is pending." if actual is None else f" The settlement reference was {price(actual)} EUR/MWh.")
 

@@ -84,7 +84,7 @@ def error_figure(labels):
           for i,(month,days) in enumerate(zip(grid["months"],grid["daysPerMonth"],strict=True))]
     table_html=table(["Month","Days",*ZONES],rows)
     fallback=linkrow([(labels[m],f"/assets/model-error-{m}.png") for m in INDIVIDUALS])
-    return ('<p>Each column is the mean absolute error in one area and month. Lower is better. All seven views share a scale.</p>'
+    return ('<p>Each column is the mean absolute error in one area and month. Lower is better. All views share a scale.</p>'
             '<label class="select-label lab-picker" id="lab-figure-control" hidden>Model '
             '<select id="lab-figure-select" aria-label="Model">'+options+'</select></label>'
             '<figure class="lab-figure"><img id="lab-figure-image" src="/assets/model-error-lasso.png" '
@@ -170,7 +170,7 @@ def live_results(individual, records):
     elif records:
         body += "<p>First settlement check from " + day(date.fromisoformat(records[0]["target"]) + timedelta(days=1)) + ", once all five outcomes are available.</p>"
     else:
-        body += "<p>Awaiting the first complete seven-model release.</p>"
+        body += "<p>Awaiting the first complete model release.</p>"
     links = [("Individual scorecard", "/data/individual-price-scorecard.json"), ("Open workbook", "/downloads/TeraLab.xlsx")]
     body += disclosure("Dated evidence", table(["Delivery", "Component releases", "Outcome"], [
         [day(r["target"]), href("Original four", "/data/regional/"+r["target"]+".regional.forecast.json") + " · " + href("Additional three", r["forecastPath"]),
@@ -193,9 +193,9 @@ def model_lab_page(regional):
     individual, forward=attach_individuals(regional,lab)
     current=regional["records"][-1]
     records=lab["records"]
-    parts=[head("Model portfolios.","Seven models estimate the daily wholesale price in each Norwegian price area."),
+    parts=[head("Model portfolios.","Our models estimate the daily wholesale price in each Norwegian price area."),
            card("Delivery on "+day(current["target"]),point_table(current)
-                +disclosure("Issue times and source files",times(current)+linkrow([("Seven-model CSV","/data/individual-price-forecasts.csv"),
+                +disclosure("Issue times and source files",times(current)+linkrow([("Model CSV","/data/individual-price-forecasts.csv"),
                           ("Original model release",current["forecastPath"])]+([("Additional model release",current["additional"]["forecastPath"])] if current["additional"] else []))),
                 "Daily mean · EUR/MWh")]
     parts.append(live_results(individual, records))
@@ -229,11 +229,11 @@ def model_lab_page(regional):
                  +paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS)+"<h3>Forward cost savings</h3>"+paper(lab,LABELS)
                  +linkrow([("Every model decision","/data/individual-procurement.csv"),("Futures contract checks","/tools/#trader")]),anchor="paper-portfolio"))
     parts.append(disclosure("Methods, data and source code",
-        "<p>The seven models use the same regional price history, cleared NO2 prices and calendar information. "
+        "<p>The models use the same regional price history, cleared NO2 prices and calendar information. "
         "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"
-        +linkrow([("Seven-model comparison","/data/model-comparison-method.md"),("Model implementations","/data/model-lab-method.md"),
+        +linkrow([("Model comparison","/data/model-comparison-method.md"),("Model implementations","/data/model-lab-method.md"),
                    ("Complete study","/data/model-combinations.json"),("Open source","/downloads/power-observatory-source.zip")])))
     stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
-    full(PATH,"Norwegian power model portfolios","Compare seven individual power price forecasts, daily live scores and dated tests of model combinations.",
+    full(PATH,"Norwegian power model portfolios","Compare individual power price forecasts, daily live scores and dated tests of model combinations.",
          '<div class="wrap content">'+''.join(parts)+'</div>',modified=max(stamps))
     return lab

@@ -164,9 +164,9 @@ def products_page():
     estimate = reservoir["deltaMae"]
     ci = reservoir["meanGainCI95"]
     offerings = [
-        _product("Five-area forecast and forward register", "Norwegian day-ahead prices",
+        _product("Five-area forecast and forward register", "Norwegian power prices",
                  "Compare the latest electricity price forecast for NO1, NO2, NO3, NO4 and NO5.",
-                 "Seven models use regional prices, the cleared NO2 auction and the calendar. Each estimate is archived before the target auction.",
+                 "Our models use regional prices, the cleared NO2 auction and the calendar. Each estimate is archived before the target auction.",
                  [("See the five price areas", "/forecasts/"), ("Download forecasts", "/data/individual-price-forecasts.csv"),
                   ("Live model accuracy", LIVE_RESULTS), ("Historical model comparison", "/data/model-combinations.json")]),
         _product("Historical test and forward register", "NO2 hourly price study",

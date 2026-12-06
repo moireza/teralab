@@ -44,7 +44,7 @@ def regional_sheet(records, lab_records=()):
         for letter, value in zip(ascii_uppercase, values):
             cell_value(node,letter+str(number),value)
         return node
-    row(1, ["TeraLab · Norwegian day-ahead forecasts"])
+    row(1, ["TeraLab · Norwegian power price forecasts"])
     row(2, ["All values in EUR/MWh. Settled prices are verified after delivery."])
     row(3, ["Delivery date", "Price area", "Issued in UTC", "Original four-model mean", "Benchmark", "Settled", "Original mean absolute error",
             "Challengers issued in UTC", "Nordic MLP", "Forest P10", "Forest P50", "Forest P90", "Chronos P10",
@@ -85,7 +85,7 @@ def individual_sheet(records, tracker=None):
         element=add("row",data,r=str(index))
         for col,v in zip(ascii_uppercase,values):
             cell_value(element,col+str(index),v)
-    title = "TeraLab · Seven individual price models"
+    title = "TeraLab · Individual price models"
     if tracker is not None:
         heading, detail = live_standing(tracker)
         title += f"  |  {heading} · {detail}"

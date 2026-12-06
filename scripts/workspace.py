@@ -63,7 +63,7 @@ AREAS = {"NO1": "Eastern Norway", "NO2": "Southwestern Norway", "NO3": "Central 
 PAGES = {
     "overview": ("Overview", "/", "overview", "Workspace", "home briefing dashboard market pulse"),
     "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas"),
-    "modelportfolios": ("Model portfolios", "/forecasts/model-portfolios/", "layers", "Forecasts", "seven individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway"),
+    "modelportfolios": ("Model portfolios", "/forecasts/model-portfolios/", "layers", "Forecasts", "individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway"),
     "prices": ("Spot prices", "/market/prices/", "trade", "Markets", "day ahead wholesale electricity history NOK EUR"),
     "reservoirs": ("Reservoirs & inflow", "/market/", "hydro", "Markets", "water hydro hydrology NVE magazines storage"),
     "weather": ("Weather stations", "/weather/", "weather", "Markets", "MET temperature wind rain Oslo Kristiansand"),

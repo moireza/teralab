@@ -27,7 +27,7 @@ def metric(label, icon, value, unit, period, url, values, tone):
 def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norway’s<br>power<br><span>outlook.</span></h1>'
-            '<p class="hero-deck">Compare seven day-ahead price forecasts across Norway’s five bidding zones. Track each model as prices settle.</p>'
+            '<p class="hero-deck">We forecast power prices across Norway’s five bidding zones. Compare the models we run and track each one as prices settle.</p>'
             '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Compare forecasts">'
             '<span class="flight-label"><span>Compare forecasts</span><span aria-hidden="true">Find my forecast</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
@@ -126,11 +126,11 @@ def home(market, live, regional):
              +metric("Imbalance spread","balance",snum(latest_balance["mean_abs_spread_eur_mwh"],2),"€/MWh",
                      "NO2 · absolute mean · "+day(balancing["latest_complete_date"]),"/market/balancing/no2/",
                      [r["zones"]["NO2"]["mean_abs_spread_eur_mwh"] for r in balancing["daily"][-14:]],"sea"))
-    price_chart = chart("spot-monitor","Day-ahead prices","NO2 · Southwestern Norway",curve,[("Cleared price","#ff8174")],
+    price_chart = chart("spot-monitor","Power prices","NO2 · Southwestern Norway",curve,[("Cleared price","#ff8174")],
                         "EUR/MWh",[("7D",7),("30D",30),("90D",90)],30,"/data/spot-daily.csv")
     body = (hero(live["latest"], regional["records"][-1])+providers()+'<section class="market-snapshot wrap" id="market-pulse" aria-labelledby="snapshot-title">'
             '<h2 id="snapshot-title">Market snapshot.</h2>'+live_band(regional)+'<div class="pulse-grid">'+pulse+'</div>'
             '<div class="monitors">'+price_chart+atlas+'</div></section>'
             +market_desks()+field_note(area)+work_with_data())
-    full("/", "TeraLab", "Day-ahead electricity price forecasts for NO1 to NO5, Norwegian reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
+    full("/", "TeraLab", "Electricity price forecasts for NO1 to NO5, Norwegian reservoir levels, weather and balancing data. See how forecasts by Mohammad Allahdadi compare with actual auction prices.",
          body,payload={"areas":areas})

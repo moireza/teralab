@@ -88,8 +88,8 @@ def page_schema(path, title, desc, modified):
     if path == "/forecasts/":
         issues = read("individual-price-scorecard.json")["records"]
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
-                  "name":"TeraLab Norwegian day-ahead price forecast register",
-                  "description":"Seven individual forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
+                  "name":"TeraLab Norwegian power price forecast register",
+                  "description":"Individual model forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
                   "creator":{"@id":author["@id"]}, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
                   "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":{"@id":HOST+"/data/#catalog"},
                   "measurementTechnique":"Timestamped model estimates of the local delivery-day mean, matched to the first complete eSett settlement reference.",

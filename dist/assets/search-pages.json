@@ -6,20 +6,20 @@
       "modified": "2026-12-07T08:11:57+00:00"
     },
     "/data/": {
-      "sha256": "4d1e83676a734d7b0a9f484f3b354b86f6120432b9b4ea766708431a2b67218f",
-      "modified": "2026-12-06T20:22:27+00:00"
+      "sha256": "faae8cff5b5596203ede07026ae3b3af56d9d1ec7e22916c10e5b61de2d71ffd",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/": {
-      "sha256": "778422ed2c132d1ebeeed939599fad7765c9c42e9c13980f5b3ec6a848ed914e",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "2f334059df9adf440503cd88c953033ee1a04c67015b6d319276739ffe859b1d",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "4c6210a2ebb5f19be71b6065a4b3edc28f2d80a4f3b9fa66ecaee8672b03ea10",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "72e6d08d737c28d69ba6a8ad4ae687c47535b44bb3fa451776118f78d30e7b9a",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/no1/": {
-      "sha256": "000e2b16a1fe27630f3605ee0e5f9242ddd4f281ea8f44fc60f11331409bc61f",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "ec331f4ea87c48c3fda88f6d3a661d7c25680eebec5d037103812ed18b366dd8",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/no2/2026-12-07/": {
       "sha256": "1abd3201f42e9a0a200784187c51ce4c13c83ea50d5b02ebca3d741928225723",
@@ -30,28 +30,28 @@
       "modified": "2026-12-06T20:22:27+00:00"
     },
     "/forecasts/no2/": {
-      "sha256": "7de2b2a094b9dbc70c89f7651adfacbf5504c196c2d9413d12fbea56667b8c66",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "6ea4e566dfb1b6e2ac9b6267d5701e86a76e07178b7dc4e67706842508b76926",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/no3/": {
-      "sha256": "7879fba82d0499f17e7bb946271a0aa1db03f4afae34c80250d58de23c8fc67e",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "cfe64d0ffb5102d8f32b6fa97bfdcee961f67ade780c4cc2fbe8451910f44a53",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/no4/": {
-      "sha256": "c644ac59f4e23a30cc86db0f1a9c99e715961b2fdfd2f8c742cea0bce1727af0",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "c9e52cd7c4653c3df29ca3b8c7d90b588fd2d4a930d9e29f54c671e386e7bc4a",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/no5/": {
-      "sha256": "b92e51958b54b05cbc0210aaa1f30f37536b54f861f6a9571ed54c236086d59d",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "97ee9ebbc3ae3850e25c7a4ee8dbb722a0b30de722b734bbdade1ab210152ea5",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/forecasts/norway/2026-12-08/": {
       "sha256": "ec532962b3f0141c0cc929e829a16f07d5414d35ceaa8fca3bc8874595516ca3",
       "modified": "2026-12-06T19:50:01+01:00"
     },
     "/": {
-      "sha256": "94cfb12eb77ba3d2b5f220bafcd73bfe742e048710845923334bfd344f07b4e3",
-      "modified": "2026-12-07T08:33:29+00:00"
+      "sha256": "1a47a4d71d3c26c77da65b19e44a9986c90134caccc76a2996d68aebc0d7618b",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/market/balancing/": {
       "sha256": "3f3bb7081cd3105c2c1644ad9c841ae3d82b4eb429da23594abbbfd636110eae",
@@ -110,16 +110,16 @@
       "modified": "2026-12-06T19:50:01+01:00"
     },
     "/models/": {
-      "sha256": "4185118d69a0f3d3b3a6635a2221e46e2f76d902da7c9e5d014b6c2140d96825",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "d83a6180614a351f150307827868feeff7590b2a69c8579e5b86ab37976f8ac5",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/open-source/": {
       "sha256": "786f6504e41fa9c187043f5064b537e986e72861eb53e3d2954dd41ca3cf5122",
       "modified": "2026-12-06T20:13:44+01:00"
     },
     "/products/": {
-      "sha256": "5c41f67ee8674bf670a4caaafffa869b28076bbcdedd6dfb385cb3d11f1a37e2",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "2b47a07617444d8b48086e2acfbc9b25e9a5dc95194dbf14d6bd0780c99d5e13",
+      "modified": "2026-12-07T12:00:32+00:00"
     },
     "/research/flexible-demand/": {
       "sha256": "494357aea3a41f9e17d61df45efcbff7466218b7646c53a5178e7a0a6b07f9d3",
