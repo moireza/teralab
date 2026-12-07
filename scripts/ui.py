@@ -76,11 +76,14 @@ def page_schema(path, title, desc, modified):
                                       for i, (name, url) in enumerate(links, 1)]}
         graph.append(crumbs)
         page["breadcrumb"] = {"@id": crumbs["@id"]}
+    catalog_ref = {"@type": "DataCatalog", "@id": HOST + "/data/#catalog", "name": "TeraLab Norwegian power market data", "url": HOST + "/data/"}
+    licences = HOST + "/open-source/NOTICE.md.txt"
     if path == "/models/":
         dataset = {"@type": "Dataset", "@id": HOST + path + "#daily-ledger",
                    "name": "NO2 daily electricity price forecasts and auction outcomes",
                    "description": "Historical test of four price models and two benchmarks for Southwestern Norway. Each CSV row contains the delivery date, model estimates and observed auction mean in EUR per MWh.",
-                   "url": HOST + path, "creator": {"@id": author["@id"]}, "inLanguage": "en",
+                   "url": HOST + path, "creator": author, "license": licences, "isAccessibleForFree": True,
+                   "includedInDataCatalog": catalog_ref, "inLanguage": "en",
                    "spatialCoverage": "NO2, Southwestern Norway", "distribution": {
                        "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": HOST + "/data/price-ledger.csv"}}
         graph.append(dataset)
@@ -90,8 +93,8 @@ def page_schema(path, title, desc, modified):
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
                   "name":"TeraLab Norwegian power price forecast register",
                   "description":"Individual model forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
-                  "creator":{"@id":author["@id"]}, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
-                  "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":{"@id":HOST+"/data/#catalog"},
+                  "creator":author, "license":licences, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
+                  "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":catalog_ref,
                   "measurementTechnique":"Timestamped model estimates of the local delivery-day mean, matched to the first complete eSett settlement reference.",
                   "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":"EUR/MWh"} for name in ("Model forecast","Settlement reference","Absolute error")],
                   "distribution":[{"@type":"DataDownload","encodingFormat":kind,"contentUrl":HOST + "/data/" + file} for kind,file in
@@ -109,7 +112,7 @@ def page_schema(path, title, desc, modified):
                   "description":"Weekly filling percentage, stored energy and capacity for Norway and its five bidding zones, published in a downloadable CSV.",
                   "creator":{"@type":"Organization","name":provider["source"],"url":provider["url"]},
                   "isBasedOn":provider["api"], "license":provider["terms"], "isAccessibleForFree":True,
-                  "includedInDataCatalog":{"@id":HOST+"/data/#catalog"}, "spatialCoverage":"Norway",
+                  "includedInDataCatalog":catalog_ref, "spatialCoverage":"Norway",
                   "temporalCoverage":series["historySince"]+"/"+series["date"],
                   "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":unit} for name,unit in
                                       (("Reservoir fill","percent"),("Stored energy","TWh"),("Capacity","TWh"))],
@@ -118,9 +121,7 @@ def page_schema(path, title, desc, modified):
         page["about"] = {"@id":record["@id"]}
     if path == "/data/":
         catalog = {"@type":"DataCatalog","@id":HOST+path+"#catalog","name":"TeraLab Norwegian power market data",
-                   "url":HOST+path,"description":desc,"inLanguage":"en","creator":{"@id":author["@id"]},
-                   "dataset":[{"@id":HOST+fragment} for fragment in
-                              ("/forecasts/#regional-register","/market/#reservoir-data","/models/#daily-ledger")]}
+                   "url":HOST+path,"description":desc,"inLanguage":"en","creator":author}
         graph.append(catalog)
         page["mainEntity"] = {"@id":catalog["@id"]}
     if path == "/open-source/":
