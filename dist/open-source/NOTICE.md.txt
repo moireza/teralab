@@ -4,6 +4,7 @@ TeraLab, originally Norway Power Observatory, was created by Mohammad Allahdadi.
 
 | Material | Provider | Terms or primary reference |
 | --- | --- | --- |
+| TeraLab price forecasts, model scores and procurement results | TeraLab | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Norwegian reservoir statistics, shapes and hydrological data | NVE | [Reservoir API and NLOD](https://api.nve.no/doc/magasinstatistikk) and [hydrology](https://www.nve.no/energi/analyser-og-statistikk/hydrologiske-data-til-kraftsituasjonsrapporten/) |
 | Regional metering, grid losses and Norgespris | Elhub | [Data catalogue, CC BY 4.0](https://elhub.no/data-og-innsikt/datakatalog) |
 | Native NO2 spot prices | Bundesnetzagentur / SMARD.de via Fraunhofer ISE Energy-Charts | [CC BY 4.0](https://www.smard.de/en/datennutzung) |

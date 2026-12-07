@@ -6,16 +6,16 @@
       "modified": "2026-12-07T08:11:57+00:00"
     },
     "/data/": {
-      "sha256": "066e769edccb1c9b79ec3760b859fb10fac9c63a17f4af6e61a9c07a4ac55618",
-      "modified": "2026-12-08T08:21:30+00:00"
+      "sha256": "4fbb4ba9adc064cc929c07b4554d5af7aab7c53868b5a560efaba89467a33717",
+      "modified": "2026-12-08T09:03:48+00:00"
     },
     "/forecasts/": {
-      "sha256": "0bb5abd8c19d502ae96c1bdab3725b674e0405973d264f3f89b24d0d5410b08b",
-      "modified": "2026-12-08T08:21:30+00:00"
+      "sha256": "81f4de5625b13f56a26ed5badd6190198e1cc5cfad040608436c7d0b6b8063ed",
+      "modified": "2026-12-08T09:03:48+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "59c365d23955ea65e3b576cc23a7ca2b18f0b1736efc13d64d7f27b12c443a59",
-      "modified": "2026-12-07T18:20:05+00:00"
+      "sha256": "3d9c0120620855f5e59eb2937e0596448ce75f89ad70ef521e7cb3824e13453f",
+      "modified": "2026-12-08T09:03:48+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "314a1d53fe0225ceebe1f9d6c886b8ec7101ec62f51b4a850ad0fd81656400a6",
@@ -118,8 +118,8 @@
       "modified": "2026-12-07T18:20:05+00:00"
     },
     "/models/": {
-      "sha256": "96f47e1089f2b3f71b780c38aadd53c2087c7248b6d79d4f7d2bc4dbf830eeca",
-      "modified": "2026-12-08T08:21:30+00:00"
+      "sha256": "31b363026337eea6f4cd3f7cf3e53e76717e28f476c0426cc139d9400cadde2a",
+      "modified": "2026-12-08T09:03:48+00:00"
     },
     "/open-source/": {
       "sha256": "786f6504e41fa9c187043f5064b537e986e72861eb53e3d2954dd41ca3cf5122",

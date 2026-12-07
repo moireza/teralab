@@ -6,11 +6,11 @@ from pathlib import Path
 from statistics import fmean
 import sys
 
-from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head, href, linkrow, read, snum, table
+from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head, href, linkrow, pairs, read, snum, table
 from workspace import oslo_time
 from individual_forecasts import attach_individuals, live_standing, point_table, single_history, skill_text, times
 from procurement_view import procurement_view
-from research.regional.combination_rules import CORE, LABELS, MODELS as INDIVIDUALS
+from research.regional.combination_rules import ARCHITECTURES, CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, paper_day, summarize
 from research.regional.lab_records import OSLO, bounds, read_archive
@@ -104,24 +104,46 @@ def error_figure(labels):
     figures = []
     for model in INDIVIDUALS:
         image = f'/assets/model-error-{model}.png'
-        figures.append(f'<figure class="lab-figure"><a href="{image}"><img src="{image}" width="1250" height="700" '
-                      f'loading="lazy" decoding="async" alt="{e(alt+labels[model])}."></a>'
+        figures.append(f'<figure class="lab-figure lab-chart" data-model="{model}"><noscript><img src="{image}" width="1250" height="700" '
+                      f'loading="lazy" decoding="async" alt="{e(alt+labels[model])}."></noscript>'
                       f'<figcaption>{e(labels[model])}</figcaption></figure>')
     control = ('<label class="select-label lab-picker" id="lab-figure-control" hidden>Model '
                '<select id="lab-figure-select">'+options+'</select></label>')
-    return ('<div class="model-atlas">'+''.join(figures)+'</div>'
+    return ('<p class="hint lab-hint" hidden>Drag a panel to turn all seven. Point at a bar for its value, or select a panel to list its months.</p>'
+            '<div class="model-atlas">'+''.join(figures)+'</div>'
             +disclosure("Monthly values",control+'<div id="lab-month-table">'+table_html+'</div>'
                         +href("All models and months","/data/individual-months.json"))
             +'<script type="application/json" id="lab-figure-data">'+embedded(grid)+'</script>'
             +'<script defer src="/assets/model-lab.js"></script>')
 
 
-def research_figure(name, height, mobile_height, alt):
-    base = f"/assets/regional-{name}"
-    return (f'<figure class="lab-figure"><a href="{base}.svg"><picture>'
-            f'<source media="(max-width: 600px)" srcset="{base}-narrow.svg" width="390" height="{mobile_height}">'
-            f'<img src="{base}.svg" width="860" height="{height}" loading="lazy" decoding="async" alt="{e(alt)}">'
-            '</picture></a></figure>')
+def model_profiles(protocol):
+    window, minimum = protocol["window"], protocol["score"]["liveMinimumDays"]
+    stages = pairs([
+        ("Input cutoffs", f'eSett {window["regionalContextDays"]}d to D−{window["settlementLagDays"]} · '
+                          f'NO2 anchor {window["anchorContextDays"]}d to D−{window["anchorLagDays"]} · Delivery calendar'),
+        ("Forecast locked", "Before noon on D−1 · Timestamp and input hashes"),
+        ("Settlement", "First complete eSett prices · Equal area weights"),
+        ("Live leader", f"Lowest MAE across {minimum}+ matched days")])
+    return ('<p class="hint">NO1–NO5 · Daily mean power price · D is the Oslo delivery day</p>'
+            + table(["Model", "Architecture", "Specification"],
+                    [[LABELS[m], architecture, spec] for m, (_, architecture, spec) in ARCHITECTURES.items()])
+            + stages)
+
+
+def skill_figure(test):
+    """Pooled and local skill with paired bootstrap intervals, drawn in the page."""
+    data = json.loads((RESEARCH/"historical-skill.json").read_text(encoding="utf-8"))
+    if (data["from"], data["through"], data["days"]) != (test["from"], test["through"], test["days"]):
+        raise ValueError("The historical skill table must match the later test period")
+    image = "/assets/regional-historical-accuracy"
+    return ('<figure class="lab-figure lab-chart" id="skill-chart"><noscript><picture>'
+            f'<source media="(max-width: 600px)" srcset="{image}-narrow.svg" width="390" height="616">'
+            f'<img src="{image}.svg" width="860" height="566" loading="lazy" decoding="async" '
+            'alt="Percentage reduction in mean absolute error against the issue-time benchmark, with paired 95% intervals and results for NO1 to NO5.">'
+            '</picture></noscript><script type="application/json" class="lab-data">' + embedded(data) + '</script>'
+            '<figcaption>Positive skill means lower error than the issue-time benchmark. Whiskers are paired 95% intervals '
+            'from 2,500 resamples of seven-day blocks. Previous-day prices are recovered after delivery.</figcaption></figure>')
 
 
 def combinations_panel(study, forward):
@@ -229,9 +251,7 @@ def model_lab_page(regional):
         href(label, "#" + anchor, "pill") for label, anchor in (
             ("Model profiles","forecast-method"), ("Live scores","live-results"),
             ("Historical accuracy","historical-accuracy"), ("Procurement risk","procurement-risk"))) + '</nav>'
-    method = research_figure("forecast-method", 402, 552,
-        "Norwegian forecast architectures. LASSO uses sparse linear regression. XGBoost and LightGBM use boosted trees. "
-        "Quantile forest estimates price quantiles. NBEATSx, Nordic MLP and Anchored Chronos-Bolt use neural networks.")
+    method = model_profiles(protocol)
     parts=[head("Model portfolios.","Our models estimate the daily wholesale price in each Norwegian price area."), menu,
            card("Delivery on "+day(current["target"]),point_table(current)
                 +disclosure("Issue times and source files",times(current)+linkrow([("Model CSV","/data/individual-price-forecasts.csv"),
@@ -241,8 +261,7 @@ def model_lab_page(regional):
                 ("Open model catalogue","/research/open-models/#price")]),anchor="forecast-method")]
     parts.append(live_results(individual, lab))
     later = study["test"]
-    accuracy = research_figure("historical-accuracy", 566, 616,
-        "Percentage reduction in mean absolute error against the issue-time benchmark, with paired 95% intervals and results for NO1 to NO5.")
+    accuracy = skill_figure(later)
     parts.append(card("Historical accuracy",accuracy+single_history(study)
         +"<p class='hint'>Skill is the percentage reduction in mean absolute error against the named reference. "
          "Positive values mean a smaller error. The previous-day local price is recovered after delivery. MAE is in EUR/MWh.</p>"
@@ -284,5 +303,5 @@ def model_lab_page(regional):
                   ("Open source","/downloads/power-observatory-source.zip")])))
     stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
     full(PATH,"Norwegian power model portfolios","Compare individual power price forecasts, daily live scores and dated tests of model combinations.",
-         '<div class="wrap content">'+''.join(parts)+'</div>',modified=max(stamps))
+         '<div class="wrap content">'+''.join(parts)+'</div><script defer src="/assets/lab-charts.js"></script>',modified=max(stamps))
     return lab

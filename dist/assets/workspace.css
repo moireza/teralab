@@ -483,7 +483,7 @@ body dialog:not([open]) {display:none}
 .lab-figure {margin:1rem 0 .5rem}
 .lab-figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.25rem;background:#191a19}
 .lab-figure figcaption {margin-top:.4rem;font-size:.85rem;color:var(--dim)}
-.model-atlas {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.model-atlas {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
 .model-atlas .lab-figure {margin:0;min-width:0}
 .lab-figure a {display:block}
 .lab-figure a:focus-visible {outline:2px solid var(--link);outline-offset:3px}
@@ -500,3 +500,29 @@ body dialog:not([open]) {display:none}
   background: #9bd0b4;
 }
 .model-dots .area-range i::after { content: none; }
+/* Interactive model portfolio figures (lab-charts.js) */
+.lab-chart {position:relative}
+.lab-chart .chart {max-height:none;min-height:0;max-width:50rem;margin-inline:auto}
+.lab-chart .plot-head h3 {margin:0;font:500 1.05rem/1.2 var(--type)}
+.lab-chart .chart .label {font:500 12px var(--type);fill:#e3e3e3}
+.lab-chart .chart .axis {stroke:#7a7a7a}
+.lab-chart .chart .trace {fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.lab-chart .chart .hit {fill:transparent;cursor:crosshair}
+.lab-chart .chart .slice {stroke:#e3ebe6;stroke-width:1;stroke-dasharray:3 3;fill:#e3ebe6;fill-opacity:.07;pointer-events:none}
+.lab-chart .chart .slice.hover {stroke-opacity:.55;fill-opacity:.04}
+.lab-chart .chart g circle {pointer-events:none}
+.lab-chart .chart .hot {stroke:#fff;stroke-width:1}
+.lab-chart .chart .row-hit {fill:transparent}
+.lab-chart .chart .row-hit.on {fill:#ffffff0f}
+.lab-3d {cursor:grab;touch-action:pan-y}
+.lab-3d:active {cursor:grabbing}
+.lab-3d:focus {outline:none}
+.lab-3d:focus-visible {outline:2px solid var(--link);outline-offset:3px}
+.model-atlas .lab-chart[data-selected] figcaption {color:#ff9b92}
+.chart-tip {position:absolute;z-index:3;pointer-events:none;min-width:9rem;padding:.4rem .55rem;border:1px solid #505050;border-radius:.22rem;background:#1d1d1d;color:#eee;font:.76rem/1.45 var(--mono);box-shadow:0 6px 18px #0009}
+.chart-tip span {display:block;white-space:nowrap}
+.chart-tip[hidden] {display:none}
+.rail-zones {display:flex;gap:.2rem;padding:.05rem 0 .4rem 1.6rem}
+.rail-zones a {flex:1;padding:.2rem 0;text-align:center;border:1px solid #3d3d3d;border-radius:.18rem;color:#bdbdbd;font:500 .66rem/1 var(--mono);text-decoration:none}
+.rail-zones a:hover {background:#2c2c2c;color:#fff}
+.rail-zones a[aria-current] {color:#ff9b92;border-color:#543731;background:#352725}

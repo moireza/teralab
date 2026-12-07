@@ -13,7 +13,7 @@ from matplotlib.colors import to_rgb
 from matplotlib.patches import Rectangle
 import numpy as np
 
-from combination_rules import LABELS, MODELS, ZONES
+from combination_rules import ARCHITECTURES, LABELS, MODELS, ZONES
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,15 +104,7 @@ def forecast_method(protocol):
     label(ax, 46, 335, "Equal area weights", 12.5, MUTED)
     line(ax, [245, 245], [99, 346])
 
-    specs = [
-        ("lasso", "linear", "Sparse regression", "L1 penalty · α = 0.7"),
-        ("xgboost", "tree", "Boosted trees", "190 trees · depth 3"),
-        ("lightgbm", "tree", "Leaf-wise boosting", "175 trees · 12 leaves"),
-        ("quantile_forest", "tree", "Bagged trees", "128 trees · P10/P50/P90"),
-        ("nbeatsx", "neural", "Residual network", "3 stacks · exogenous inputs"),
-        ("epf_mlp", "neural", "Dense network", "48 / 24 ReLU units"),
-        ("chronos_bolt", "transformer", "Pretrained transformer", "Tiny · NO2 adjustment"),
-    ]
+    specs = [(model, *ARCHITECTURES[model]) for model in ARCHITECTURES]
     if {model for model, *_ in specs} != set(MODELS):
         raise ValueError("The architecture figure must include every regional model")
     for x, heading in ((274, "Model"), (494, "Architecture"), (659, "Specification")):
@@ -220,8 +212,20 @@ def skill_cell(value):
     return base * (1-fraction) + pigment * fraction
 
 
+def skill_table(test, scores):
+    """The plotted rows for the interactive page figure, in display order."""
+    order = [*sorted(MODELS, key=lambda m: scores[m]["mae"]), REFERENCE, "previousDayMarket"]
+    rounded = lambda v: None if v is None else round(float(v), 2)
+    rows = [{"key": name, "name": NAMES[name], "reference": name not in MODELS, "skill": rounded(scores[name]["skill"]),
+             "interval": None if name == REFERENCE or scores[name]["interval"] is None else [rounded(v) for v in scores[name]["interval"]],
+             "mae": round(float(scores[name]["mae"]), 5), "zones": [rounded(v) for v in scores[name]["zones"]]} for name in order]
+    table = {key: test[key] for key in ("from", "through", "days", "areaDays")} | {"zones": list(ZONES), "rows": rows}
+    (ROOT / "research/regional/historical-skill.json").write_text(json.dumps(table, ensure_ascii=False, separators=(",", ":")) + chr(10), encoding="utf-8")
+
+
 def historical_accuracy(test):
     scores = holdout_scores(test)
+    skill_table(test, scores)
     title = "Historical forecast skill"
     start, end = (date.fromisoformat(test[k]) for k in ("from", "through"))
     period = f"{start.day} {start:%b} to {end.day} {end:%b %Y}"

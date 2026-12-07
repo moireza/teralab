@@ -58,12 +58,25 @@ def brand():
             + '<span class="tera-word">TeraLab</span></a>')
 
 
+DATA = Path(__file__).resolve().parents[1] / "dist/data"
+
+
+def latest(folder, pattern):
+    """Delivery date of the newest dated release, read from the published files."""
+    files = sorted((DATA / folder).glob(pattern))
+    return files[-1].name[:10] if files else None
+
+
+NATIONAL, HOURLY = latest("regional", "????-??-??.regional.forecast.json"), latest("forward", "????-??-??.forecast.json")
+
 # One set of destinations drives the permanent rail, mobile drawer and command search.
 AREAS = {"NO1": "Eastern Norway", "NO2": "Southwestern Norway", "NO3": "Central Norway", "NO4": "Northern Norway", "NO5": "Western Norway"}
 PAGES = {
     "overview": ("Overview", "/", "overview", "Workspace", "home briefing dashboard market pulse"),
     "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas"),
-    "modelportfolios": ("Model portfolios", "/forecasts/model-portfolios/", "layers", "Forecasts", "individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway"),
+    "modelportfolios": ("Model accuracy", "/forecasts/model-portfolios/", "layers", "Forecasts", "model portfolios live scores historical accuracy individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway"),
+    "dated": ("Dated forecasts", f"/forecasts/norway/{NATIONAL}/" if NATIONAL else "/forecasts/", "file", "Forecasts", "dated daily national forecast record archive NO1 NO2 NO3 NO4 NO5 history"),
+    "hourly": ("Hourly NO2 record", f"/forecasts/no2/{HOURLY}/" if HOURLY else "/forecasts/no2/", "clock", "Forecasts", "dated NO2 hourly study auction record ensemble Kristiansand"),
     "prices": ("Spot prices", "/market/prices/", "trade", "Markets", "day ahead wholesale electricity history NOK EUR"),
     "reservoirs": ("Reservoirs & inflow", "/market/", "hydro", "Markets", "water hydro hydrology NVE magazines storage"),
     "weather": ("Weather stations", "/weather/", "weather", "Markets", "MET temperature wind rain Oslo Kristiansand"),
@@ -81,6 +94,7 @@ PAGES = {
     "paper": ("Paper futures desk", "/tools/#trader", "trade", "Tools", "trader trading quote bids asks strategy"),
     "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
     "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
+    "opensource": ("Open source", "/open-source/", "code", "Resources", "open-source code licence contributing citation quickstart"),
     "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
     "repository": ("Source repository", repository_url(), "code", "Resources", "Git GitHub community contributions clone open source"),
     "creator": ("Mohammad Allahdadi on LinkedIn", LINKEDIN, "company", "Resources", "author creator contact profile"),
@@ -106,6 +120,10 @@ def page_key(path):
     for key, (_, url, *_) in PAGES.items():
         if path == url:
             return key
+    if path.startswith("/forecasts/norway/"):
+        return "dated"
+    if path.startswith("/forecasts/no2/20"):
+        return "hourly"
     if path.startswith("/market/balancing/"):
         return "balancing"
     if path.startswith("/market/"):
@@ -115,26 +133,39 @@ def page_key(path):
     return "forecast" if path.startswith("/forecasts/") else "overview"
 
 
-def nav_item(key, current):
+# Pages with one sub-page per price area list those areas under their menu entry.
+ZONE_PAGES = {"forecast": "forecasts", "reservoirs": "market", "weather": "weather", "balancing": "market/balancing"}
+SHORT = {"forecast": "All price areas"}
+
+
+def nav_item(key, current, path=""):
     label, url, icon, _, _ = PAGES[key]
     active = ' aria-current="page"' if key == current else ""
-    return f'<a class="rail-item" href="{url}"{active}>{glyph(icon)}<span>{escape(label)}</span></a>'
+    item = f'<a class="rail-item" href="{url}"{active}>{glyph(icon)}<span>{escape(SHORT.get(key, label))}</span></a>'
+    if key in ZONE_PAGES:
+        item += '<div class="rail-zones">' + "".join(
+            f'<a href="/{ZONE_PAGES[key]}/{zone.lower()}/" title="{escape(area)}"'
+            + (' aria-current="page"' if path == f"/{ZONE_PAGES[key]}/{zone.lower()}/" else "") + f'>{zone}</a>'
+            for zone, area in AREAS.items()) + '</div>'
+    return item
 
 
-def group(label, icon, keys, current):
+def group(label, icon, keys, current, path=""):
     opened = " open" if current in keys else ""
-    links = "".join(nav_item(key, current) for key in keys)
+    links = "".join(nav_item(key, current, path) for key in keys)
     return f'<details class="rail-group"{opened}><summary>{glyph(icon)}<span>{label}</span>{glyph("chevron","end")}</summary><div class="rail-children">{links}</div></details>'
 
 
-def navigation(current):
+def navigation(current, path=""):
     return ('<nav class="rail-nav" aria-label="Workspace navigation"><p class="rail-label">Workspace</p>'
-            + nav_item("overview", current) + nav_item("forecast", current)
-            + group("Markets", "markets", ["prices","reservoirs","weather","system","balancing"], current)
+            + nav_item("overview", current)
+            + group("Forecast tracker", "forecast", ["forecast","modelportfolios","dated","hourly"], current, path)
+            + group("Markets", "markets", ["prices","reservoirs","weather","system","balancing"], current, path)
             + group("Research", "research", ["weatherproof","models","catalogue","portfolio","evidence"], current)
             + '<p class="rail-label">Resources</p>' + nav_item("products", current)
             + group("Market tools", "tools", ["tools","charging","hedge","paper"], current)
-            + nav_item("data", current) + nav_item("updates", current) + '</nav>')
+            + nav_item("data", current) + nav_item("opensource", current) + nav_item("updates", current)
+            + nav_item("about", current) + '</nav>')
 
 
 def rail_tail():
@@ -167,7 +198,7 @@ def slim_rail():
 
 def chrome(path):
     key = page_key(path)
-    nav = navigation(key)
+    nav = navigation(key, path)
     rail = slim_rail() if path == "/" else '<aside class="workspace-rail">' + nav + rail_tail() + '</aside>'
     run = recent_check()
     stamp = run.get("finishedAt","")

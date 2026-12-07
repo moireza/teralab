@@ -77,12 +77,12 @@ def page_schema(path, title, desc, modified):
         graph.append(crumbs)
         page["breadcrumb"] = {"@id": crumbs["@id"]}
     catalog_ref = {"@type": "DataCatalog", "@id": HOST + "/data/#catalog", "name": "TeraLab Norwegian power market data", "url": HOST + "/data/"}
-    licences = HOST + "/open-source/NOTICE.md.txt"
+    cc_by = "https://creativecommons.org/licenses/by/4.0/"
     if path == "/models/":
         dataset = {"@type": "Dataset", "@id": HOST + path + "#daily-ledger",
                    "name": "NO2 daily electricity price forecasts and auction outcomes",
                    "description": "Historical test of four price models and two benchmarks for Southwestern Norway. Each CSV row contains the delivery date, model estimates and observed auction mean in EUR per MWh.",
-                   "url": HOST + path, "creator": author, "license": licences, "isAccessibleForFree": True,
+                   "url": HOST + path, "creator": author, "license": cc_by, "isAccessibleForFree": True,
                    "includedInDataCatalog": catalog_ref, "inLanguage": "en",
                    "spatialCoverage": "NO2, Southwestern Norway", "distribution": {
                        "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": HOST + "/data/price-ledger.csv"}}
@@ -93,7 +93,7 @@ def page_schema(path, title, desc, modified):
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
                   "name":"TeraLab Norwegian power price forecast register",
                   "description":"Individual model forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
-                  "creator":author, "license":licences, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
+                  "creator":author, "license":cc_by, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
                   "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":catalog_ref,
                   "measurementTechnique":"Timestamped model estimates of the local delivery-day mean, matched to the first complete eSett settlement reference.",
                   "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":"EUR/MWh"} for name in ("Model forecast","Settlement reference","Absolute error")],

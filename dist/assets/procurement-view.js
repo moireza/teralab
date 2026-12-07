@@ -4,7 +4,6 @@
   const samples = JSON.parse(section.querySelector("#procurement-series").textContent);
   const selector = section.querySelector("#procurement-period");
   const rows = section.querySelectorAll("#procurement-outcomes tbody tr");
-  const slices = section.querySelectorAll(".proc-slice g");
 
   function showPeriod() {
     const index = Number(selector.value);
@@ -16,13 +15,6 @@
       });
     });
     section.querySelector("#procurement-period-label").textContent = sample.label;
-    slices.forEach((slice) => {
-      slice.setAttribute("visibility", index ? "visible" : "hidden");
-      if (index) {
-        const fraction = (index - 1) / Math.max(1, samples.length - 2);
-        slice.setAttribute("transform", "translate(" + fraction * Number(slice.dataset.timeWidth) + " 0)");
-      }
-    });
   }
 
   selector.addEventListener("change", showPeriod);

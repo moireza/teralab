@@ -3,29 +3,27 @@ from itertools import groupby
 
 from ui import DATA, day, e, embedded, linkrow, snum
 from research.regional.procurement_figures import (
-    LAYOUTS, MODELS, NAMES, PANELS, POLICIES, REFERENCES, WINDOW, procurement_study,
+    COLORS, MODELS, NAMES, PANELS, POLICIES, REFERENCES, WINDOW, procurement_study,
 )
 
 
-def date_slice(narrow):
-    """The same orthographic camera as the two exported research figures."""
-    layout = LAYOUTS[narrow]
-    back = len(MODELS)-1
-    corners = ((0,0), (back,0), (back,1), (0,1))
-    points = " ".join(f"{x:g},{y:g}" for x,y in (layout.point(0, j, h) for j,h in corners))
-    size = "narrow" if narrow else "wide"
-    return (f'<svg class="proc-slice proc-{size}" viewBox="0 0 {layout.width} {layout.height}" aria-hidden="true">'
-            f'<g data-time-width="{layout.time_width}" visibility="hidden"><polygon points="{points}"/></g></svg>')
-
-
-def figure(slug, title, metric, unit):
+def figure(index, slug, title, metric, unit):
     path = f"/assets/procurement-{slug}"
     alt = (f"{title} of all seven regional model policies. Each track shows the trailing 60-day {metric.lower()} "
            f"({unit}) against an even split between NO1 and NO2. Dates run left to right.")
-    return (f'<figure class="lab-figure"><a class="proc-graphic" href="{path}.svg">'
-            f'<picture><source media="(max-width: 560px)" srcset="{path}-narrow.svg" width="440" height="365">'
-            f'<img src="{path}.svg" width="860" height="390" loading="lazy" decoding="async" alt="{e(alt)}"></picture>'
-            + date_slice(False) + date_slice(True) + '</a></figure>')
+    return (f'<figure class="lab-figure lab-chart" data-panel="{index}"><div class="plot-head"><div><h3>{e(title)}</h3>'
+            f'<p class="hint">{e(metric)} · {e(unit)} · Trailing {WINDOW} days</p></div></div>'
+            f'<noscript><picture><source media="(max-width: 560px)" srcset="{path}-narrow.svg" width="440" height="365">'
+            f'<img src="{path}.svg" width="860" height="390" loading="lazy" decoding="async" alt="{e(alt)}"></picture></noscript></figure>')
+
+
+def tracks(rolling):
+    """Numbers behind the two 3D panels: one value per model and window end."""
+    def value(v):
+        return None if v is None else round(v, 4)
+    return {"dates": [p.end.isoformat() for p in rolling], "models": [NAMES[m] for m in MODELS], "colors": list(COLORS),
+            "panels": [{"title": title, "unit": unit, "values": [[value(getattr(p.results[m], field)) for p in rolling] for m in MODELS]}
+                       for _, title, field, _, unit in PANELS]}
 
 
 def period_label(period):
@@ -64,8 +62,9 @@ def procurement_view():
                for p in [full,*rolling]]
     return ('<section id="procurement-risk" aria-label="Historical procurement performance and risk">'
             '<link rel="stylesheet" href="/assets/procurement-view.css">'
-            '<div class="proc-charts">' + "".join(figure(slug, title, metric, unit) for slug,title,_,metric,unit in PANELS)
-            + '</div><div class="proc-controls" id="procurement-controls" hidden>'
+            '<div class="proc-charts">' + "".join(figure(i, slug, title, metric, unit) for i,(slug,title,_,metric,unit) in enumerate(PANELS))
+            + '</div><p class="hint lab-hint" hidden>Point at a date to compare every model. Select it to show that window in the table below.</p>'
+            '<div class="proc-controls" id="procurement-controls" hidden>'
             '<label class="select-label">Result period <select id="procurement-period">'
             + "".join(choices) + '</select></label></div>'
             '<p class="hint" id="procurement-period-label" aria-live="polite">'+e(period_label(full))+'</p>'
@@ -74,4 +73,5 @@ def procurement_view():
             'the extra cost in the worst 5% of days. Positive ES means higher costs on those days.</p>'
             + linkrow([("Daily dispatch decisions","/data/individual-procurement.csv"),("Matched area prices","/data/combination-test-decisions.csv")])
             + '<script id="procurement-series" type="application/json">'+embedded(samples)+'</script>'
+            '<script id="procurement-tracks" type="application/json">'+embedded(tracks(rolling))+'</script>'
             '<script defer src="/assets/procurement-view.js"></script></section>')

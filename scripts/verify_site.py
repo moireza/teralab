@@ -118,6 +118,12 @@ def verify():
             links+=1
     sitemap = ElementTree.parse(DIST / "sitemap.xml")
     urls = {node.text for node in sitemap.findall(".//{*}loc")}
+    # Every published page is in the side menu. Dated records are reached through their latest entry.
+    rail = re.search(r'<nav class="rail-nav".*?</nav>', (DIST/"forecasts/index.html").read_text(), re.S).group(0)
+    menu = set(re.findall(r'href="([^"]+)"', rail))
+    unlisted = [u for u in urls if u.removeprefix(HOST) not in menu
+                and not re.fullmatch(r"/forecasts/(norway|no2)/\d{4}-\d{2}-\d{2}/", u.removeprefix(HOST))]
+    assert not unlisted, unlisted
     expected_urls = set()
     titles = set()
     for path in pages:
