@@ -41,7 +41,7 @@ test("opt-in sends only canonical pages and coarse referrals, withdrawal stops c
   assert.equal(f.requests.length,0);
   f.allow();
   const {target,request,payload} = f.requests[0];
-  assert.equal(target,"https://eu.i.posthog.com/i/v0/e/");
+  assert.equal(target,"https://e.teralab.no/i/v0/e/");
   assert.equal(request.referrerPolicy,"no-referrer");
   assert.equal(payload.properties.$current_url,canonical);
   assert.equal(payload.properties.referral_source,"Google");
