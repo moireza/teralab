@@ -80,7 +80,10 @@ def live_page(x, regional):
     body += disclosure("Related data and studies",linkrow([("Hourly replay of the first issue","/data/forward/2026-12-07.hourly-replay.json"),("Forward weather scorecard","/weather/forward/"),("Balancing prices and risk","/market/balancing/"),("Open model review","/research/open-models/")]))
     trial=read("challenger.json")
     c=trial["metrics"]; comparison=trial["comparisons"]["ensemble"]
-    text=f'<p>The CatBoost challenger scored {snum(c["challenger"]["mae"],2)} EUR/MWh against {snum(c["ensemble"]["mae"],2)} for the four-model ensemble. It was closer on {comparison["wins"]} matched days and further away on {comparison["losses"]}. The main ensemble remains in place.</p>'
+    text=(pairs([("CatBoost challenger",snum(c["challenger"]["mae"],2)+" EUR/MWh"),("Four-model ensemble",snum(c["ensemble"]["mae"],2)+" EUR/MWh"),
+                 ("Closer / further / tied",f'{comparison["wins"]} / {comparison["losses"]} / {comparison["ties"]} matched days')])
+          +'<p class="hint">Mean absolute error on the same delivery days. '
+          +("The main ensemble remains in place.</p>" if c["challenger"]["mae"]>=c["ensemble"]["mae"] else "The challenger is ahead. The main ensemble stays until a scheduled review.</p>"))
     shadow_rows=[]
     for path in sorted((DATA/"forward").glob("*.challenger.forecast.json"),reverse=True)[:30]:
         item=json.loads(path.read_text()); target=item["target"]; result=path.with_name(target+".challenger.score.json");verified=json.loads(result.read_text()) if result.exists() else None

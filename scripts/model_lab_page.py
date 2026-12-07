@@ -143,56 +143,77 @@ def skill_figure(test):
             'alt="Percentage reduction in mean absolute error against the issue-time benchmark, with paired 95% intervals and results for NO1 to NO5.">'
             '</picture></noscript><script type="application/json" class="lab-data">' + embedded(data) + '</script>'
             '<figcaption>Positive skill means lower error than the issue-time benchmark. Whiskers are paired 95% intervals '
-            'from 2,500 resamples of seven-day blocks. Previous-day prices are recovered after delivery.</figcaption></figure>')
+            f'from {data["draws"]:,} resamples of {data["blockDays"]}-day blocks. Previous-day prices are recovered after delivery.</figcaption></figure>')
+
+
+def signed(value):
+    return ("+" if value > 0 else "") + num(value)
 
 
 def combinations_panel(study, forward):
     scores=study["test"]["models"]
-    contrast=study["comparisons"]["fixedVsOriginal"]
     policy=study["policy"]
+    overall, selection, later = study["all"], study["selection"], study["test"]
+    if date.fromisoformat(later["from"]) - date.fromisoformat(selection["through"]) != timedelta(days=policy["embargoDays"]+1):
+        raise ValueError("The embargo must separate the selection and later periods")
     def names(members):
         return ", ".join(LABELS[m] for m in members)
-    rows=[["Original four-model mean",names(CORE),num(scores["ensemble"]["mae"])],
-          ["Selected fixed mean",names(policy["fixed"]),num(scores["fixed"]["mae"])],
-          ["Price-range rule","Selects a group using the latest NO2 price range",num(scores["byRange"]["mae"])]]
-    body=("<p>A mean gives each included forecast the same weight. High and low misses can offset. "
-          "The original four estimates fell on both sides of the outcome in 543 of 1,850 area-days.</p>"
-          +table(["Combination","Members or rule","Later MAE · EUR/MWh"],rows)
-          +"<p>The original mean scored "+num(study["all"]["models"]["ensemble"]["mae"])+" over the full period. "
-          "LASSO scored "+num(study["all"]["models"]["lasso"]["mae"])+". On the later dates LASSO scored "
-          +num(scores["lasso"]["mae"])+" and the original mean scored "+num(scores["ensemble"]["mae"])+".</p>"
-          +"<p>The five-model mean improved on the original by "+num(contrast["gain"])+" EUR/MWh in the later test. "
-          "Its paired 95% interval was "+num(contrast["interval95"][0])+" to "+num(contrast["interval95"][1])+".</p>")
-    single=study["comparisons"]["fixedVsSelectedSingle"]
-    body+="<p>XGBoost led the individual models in the selection period. The fixed five-model mean beat that early choice by "+num(single["gain"])+" EUR/MWh on later dates (95% interval "+num(single["interval95"][0])+" to "+num(single["interval95"][1])+").</p>"
-    selection=("<p>All 127 nonempty subsets were compared on 161 days ending 10 May 2026. "
-               "We skipped 21 days so the selection outcomes would have been available. "
-               "The weights and rules then stayed fixed for 188 days from 1 June to 5 December.</p>"
+    def span(period):
+        return f'{day(period["from"])} to {day(period["through"])} · {period["days"]} days'
+    titles={**LABELS,"ensemble":"Original four-model mean","fixed":"Selected fixed mean","byRange":"Price-range rule"}
+    rows=[[titles["ensemble"],names(CORE),num(scores["ensemble"]["mae"])],
+          [titles["fixed"],names(policy["fixed"]),num(scores["fixed"]["mae"])],
+          [titles["byRange"],"Selects a group using the latest NO2 price range",num(scores["byRange"]["mae"])]]
+    paired=[]
+    for key,c in study["comparisons"].items():
+        period,label=(overall,"Full period") if key.endswith("Full") else (later,"Later test")
+        model,reference=period["models"][c["model"]]["mae"],period["models"][c["reference"]]["mae"]
+        if abs(reference-model-c["gain"])>0.0001:
+            raise ValueError(f"Comparison {key} does not match the {label.lower()} errors")
+        against=titles[c["reference"]]+(" (best single model in selection)" if c["reference"]==study["bySize"][0]["members"][0] else "")
+        paired.append([titles[c["model"]],against,label,num(model),num(reference),signed(c["gain"]),
+                       num(c["interval95"][0])+" to "+num(c["interval95"][1])])
+    straddle=study["whyAverage"]
+    body=(f'<p>A mean gives each included forecast the same weight, so high and low misses can offset. The original four estimates '
+          f'fell on both sides of the outcome on {snum(straddle["straddledAreaDays"],0)} of {snum(straddle["areaDays"],0)} area-days.</p>'
+          +f'<h3>Later test · {e(span(later))}</h3>'
+          +table(["Combination","Members or rule","MAE · EUR/MWh"],rows)
+          +"<h3>Paired comparisons</h3>"
+          +table(["Forecast","Reference","Period","MAE","Reference MAE","Gain","95% interval"],paired)
+          +f'<p class="hint">Values are in EUR/MWh. Full period: {e(span(overall))}. '
+           'Gain is the reference error minus the named forecast’s error, so a positive value favours the named forecast. '
+           "Intervals resample seven consecutive days with the five areas together and apply only to the named comparison.</p>")
+    threshold=num(policy["thresholdEURMWh"])+" EUR/MWh"
+    selection=(pairs([("Candidates",f'{policy["candidates"]} nonempty groups of the {len(INDIVIDUALS)} models'),
+                      ("Selection",span(selection)),
+                      ("Embargo",f'{policy["embargoDays"]} days, so every selection outcome was known'),
+                      ("Later test",span(later)+" · rules fixed"),
+                      ("Rule",policy["selection"]),
+                      ("Weights",policy["weights"]),
+                      (f"Range at or below {threshold}",names(policy["low"])),
+                      (f"Range above {threshold}",names(policy["high"])),
+                      ("High-range days",f'{selection["highDays"]} of {selection["days"]} in selection · {later["highDays"]} of {later["days"]} later')])
+               +'<p class="hint">Range signal: '+e(policy["signal"])+"</p>"
                +table(["Number of models","Best group in selection","Later MAE · EUR/MWh"],
                       [[g["size"],names(g["members"]),num(g["testMAE"])] for g in study["bySize"]])
-               +"<p>The range rule uses the highest minus the lowest of eight NO2 prices available before issue. "
-               "At or below "+num(policy["thresholdEURMWh"])+" EUR/MWh it averages "+e(names(policy["low"]))+
-               ". Above that level it averages "+e(names(policy["high"]))+". "
-               f'The high range occurred on {study["selection"]["highDays"]} of 161 selection days and {study["test"]["highDays"]} of 188 later days.</p>'
-               +"<p>The later period was already public and covers part of a seasonal cycle. "
-               "Intervals resample seven consecutive days with the five areas together. They apply to the named comparison.</p>"
-               +linkrow([("All 127 subsets","/data/combination-subsets.csv"),("All later predictions","/data/combination-test-decisions.csv"),
+               +'<p class="hint">The later period was already public and covers part of a seasonal cycle.</p>'
+               +linkrow([(f'All {policy["candidates"]} groups',"/data/combination-subsets.csv"),("All later predictions","/data/combination-test-decisions.csv"),
                          ("Selection policy","/data/combination-policy-v1.json")]))
     body+=disclosure("Selection dates, group sizes and regimes",selection)
     if forward["records"]:
         r=forward["records"][-1]
-        body+="<h3>Forward test</h3><p>Issued "+e(oslo_time(r["issuedAt"]))+" for delivery on "+e(day(r["target"]))+".</p>"
+        body+='<h3>Forward test</h3><p class="hint">Issued '+e(oslo_time(r["issuedAt"]))+" for delivery on "+e(day(r["target"]))+".</p>"
         body+=table(["Combination · EUR/MWh",*ZONES],[[t,*[num(r["zones"][z][m]) for z in ZONES]]
-                  for m,t in (("fixed","Fixed five-model mean"),("byRange","Price-range rule"))])
+                  for m,t in ((k,titles[k]) for k in ("fixed","byRange"))])
         if forward["settledDays"]:
             body+=table(["Forward rule","Area-days","MAE · EUR/MWh","Wins vs original mean"],
                         [[t,forward["models"][m]["areaDays"],num(forward["models"][m]["mae"]),forward["models"][m]["winsVsOriginal"]]
-                         for m,t in (("fixed","Fixed mean"),("byRange","Price-range rule"))])
+                         for m,t in ((k,titles[k]) for k in ("fixed","byRange"))])
         else:
-            body+="<p>Awaiting the first verified combination outcome.</p>"
+            body+='<p class="hint">Awaiting the first verified combination outcome.</p>'
         body+=linkrow([("Dated combination forecast",r["forecastPath"]),("All forward results","/data/combination-scorecard.json")])
     if forward["missedAfterCutoff"]:
-        body+="<p>Missed issues · "+e(", ".join(forward["missedAfterCutoff"]))+"</p>"
+        body+='<p class="hint">Missed issues · '+e(", ".join(forward["missedAfterCutoff"]))+"</p>"
     return disclosure("Do model combinations help?",body,anchor="combinations")
 
 def live_results(individual, lab):
@@ -293,8 +314,12 @@ def model_lab_page(regional):
                  +"<h3>Forward cost savings</h3>"+paper(lab,LABELS,individual["records"])+allocations
                  +disclosure("Full historical procurement test",paper({"days":study["all"]["days"],"paper":study["paper"]},LABELS))
                  +linkrow([("Futures return scenarios","/tools/#futures-return")]),anchor="paper-portfolio"))
+    months=read("individual-months.json")
+    last=date.fromisoformat(months["months"][-1]+"-01")
+    length=((last.replace(day=28)+timedelta(days=4)).replace(day=1)-last).days
+    partial=f' {last:%B %Y} covers {months["daysPerMonth"][-1]} days.' if months["daysPerMonth"][-1]<length else ""
     parts.append(card("Monthly error by model",error_figure(LABELS),
-        "Mean absolute error in EUR/MWh by month and area. Every panel uses the same scale. December 2026 covers five days.",anchor="error-chart"))
+        "Mean absolute error in EUR/MWh by month and area. Every panel uses the same scale."+partial,anchor="error-chart"))
     parts.append(disclosure("Methods, data and source code",
         "<p>The models use the same regional price history, cleared NO2 prices and calendar information. "
         "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"

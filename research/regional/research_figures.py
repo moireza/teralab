@@ -219,7 +219,7 @@ def skill_table(test, scores):
     rows = [{"key": name, "name": NAMES[name], "reference": name not in MODELS, "skill": rounded(scores[name]["skill"]),
              "interval": None if name == REFERENCE or scores[name]["interval"] is None else [rounded(v) for v in scores[name]["interval"]],
              "mae": round(float(scores[name]["mae"]), 5), "zones": [rounded(v) for v in scores[name]["zones"]]} for name in order]
-    table = {key: test[key] for key in ("from", "through", "days", "areaDays")} | {"zones": list(ZONES), "rows": rows}
+    table = {key: test[key] for key in ("from", "through", "days", "areaDays")} | {"zones": list(ZONES), "draws": DRAWS, "blockDays": BLOCK_DAYS, "rows": rows}
     (ROOT / "research/regional/historical-skill.json").write_text(json.dumps(table, ensure_ascii=False, separators=(",", ":")) + chr(10), encoding="utf-8")
 
 
