@@ -1,0 +1,235 @@
+{
+  "origin": "2026-12-07T18:16:55.128915+00:00",
+  "target": "2026-12-09",
+  "unit": "EUR/MWh",
+  "zone": "NO2",
+  "retrospective": false,
+  "modelVersion": "no2-four-model-2026-12-v1",
+  "models": {
+    "lear": 224.2441,
+    "xgboost": 214.6128,
+    "lightgbm": 207.8745,
+    "nbeatsx": 210.4043,
+    "ensemble": 214.2839,
+    "persistence": 229.9679,
+    "baseline": 217.5235
+  },
+  "actual": null,
+  "hourly": [
+    {
+      "startUTC": "2026-12-08T23:00:00+00:00",
+      "lear": 193.5229,
+      "xgboost": 191.9375,
+      "lightgbm": 196.3441,
+      "nbeatsx": 175.0743,
+      "ensemble": 189.2197
+    },
+    {
+      "startUTC": "2026-12-09T00:00:00+00:00",
+      "lear": 189.2466,
+      "xgboost": 184.6925,
+      "lightgbm": 187.9336,
+      "nbeatsx": 159.1799,
+      "ensemble": 180.2631
+    },
+    {
+      "startUTC": "2026-12-09T01:00:00+00:00",
+      "lear": 186.0307,
+      "xgboost": 184.0307,
+      "lightgbm": 187.4437,
+      "nbeatsx": 155.8246,
+      "ensemble": 178.3324
+    },
+    {
+      "startUTC": "2026-12-09T02:00:00+00:00",
+      "lear": 182.6266,
+      "xgboost": 182.3733,
+      "lightgbm": 176.9746,
+      "nbeatsx": 159.0753,
+      "ensemble": 175.2625
+    },
+    {
+      "startUTC": "2026-12-09T03:00:00+00:00",
+      "lear": 179.1059,
+      "xgboost": 182.0112,
+      "lightgbm": 176.9746,
+      "nbeatsx": 151.4635,
+      "ensemble": 172.3888
+    },
+    {
+      "startUTC": "2026-12-09T04:00:00+00:00",
+      "lear": 182.5357,
+      "xgboost": 183.6632,
+      "lightgbm": 189.6146,
+      "nbeatsx": 165.0437,
+      "ensemble": 180.2143
+    },
+    {
+      "startUTC": "2026-12-09T05:00:00+00:00",
+      "lear": 199.2508,
+      "xgboost": 197.5118,
+      "lightgbm": 203.3566,
+      "nbeatsx": 194.3223,
+      "ensemble": 198.6104
+    },
+    {
+      "startUTC": "2026-12-09T06:00:00+00:00",
+      "lear": 241.2442,
+      "xgboost": 217.8419,
+      "lightgbm": 213.4964,
+      "nbeatsx": 222.9087,
+      "ensemble": 223.8728
+    },
+    {
+      "startUTC": "2026-12-09T07:00:00+00:00",
+      "lear": 250.2823,
+      "xgboost": 234.1782,
+      "lightgbm": 221.3398,
+      "nbeatsx": 229.3459,
+      "ensemble": 233.7865
+    },
+    {
+      "startUTC": "2026-12-09T08:00:00+00:00",
+      "lear": 246.8659,
+      "xgboost": 240.5357,
+      "lightgbm": 222.2693,
+      "nbeatsx": 229.2016,
+      "ensemble": 234.7181
+    },
+    {
+      "startUTC": "2026-12-09T09:00:00+00:00",
+      "lear": 239.5529,
+      "xgboost": 233.5099,
+      "lightgbm": 220.5018,
+      "nbeatsx": 218.8884,
+      "ensemble": 228.1133
+    },
+    {
+      "startUTC": "2026-12-09T10:00:00+00:00",
+      "lear": 224.9356,
+      "xgboost": 229.6836,
+      "lightgbm": 219.8457,
+      "nbeatsx": 216.6877,
+      "ensemble": 222.7881
+    },
+    {
+      "startUTC": "2026-12-09T11:00:00+00:00",
+      "lear": 213.1245,
+      "xgboost": 229.5417,
+      "lightgbm": 219.1544,
+      "nbeatsx": 218.2901,
+      "ensemble": 220.0276
+    },
+    {
+      "startUTC": "2026-12-09T12:00:00+00:00",
+      "lear": 210.7947,
+      "xgboost": 229.1599,
+      "lightgbm": 218.947,
+      "nbeatsx": 215.6019,
+      "ensemble": 218.6259
+    },
+    {
+      "startUTC": "2026-12-09T13:00:00+00:00",
+      "lear": 223.9949,
+      "xgboost": 233.7009,
+      "lightgbm": 220.0158,
+      "nbeatsx": 231.7422,
+      "ensemble": 227.3635
+    },
+    {
+      "startUTC": "2026-12-09T14:00:00+00:00",
+      "lear": 260.1125,
+      "xgboost": 236.7433,
+      "lightgbm": 219.8269,
+      "nbeatsx": 242.1796,
+      "ensemble": 239.7156
+    },
+    {
+      "startUTC": "2026-12-09T15:00:00+00:00",
+      "lear": 284.4112,
+      "xgboost": 240.2628,
+      "lightgbm": 224.0373,
+      "nbeatsx": 250.4153,
+      "ensemble": 249.7816
+    },
+    {
+      "startUTC": "2026-12-09T16:00:00+00:00",
+      "lear": 321.9576,
+      "xgboost": 235.0968,
+      "lightgbm": 227.6629,
+      "nbeatsx": 259.6754,
+      "ensemble": 261.0981
+    },
+    {
+      "startUTC": "2026-12-09T17:00:00+00:00",
+      "lear": 283.8652,
+      "xgboost": 224.1473,
+      "lightgbm": 218.6179,
+      "nbeatsx": 237.6376,
+      "ensemble": 241.067
+    },
+    {
+      "startUTC": "2026-12-09T18:00:00+00:00",
+      "lear": 264.4977,
+      "xgboost": 225.3116,
+      "lightgbm": 218.7449,
+      "nbeatsx": 247.9863,
+      "ensemble": 239.1351
+    },
+    {
+      "startUTC": "2026-12-09T19:00:00+00:00",
+      "lear": 236.0747,
+      "xgboost": 218.9512,
+      "lightgbm": 210.241,
+      "nbeatsx": 238.406,
+      "ensemble": 225.9182
+    },
+    {
+      "startUTC": "2026-12-09T20:00:00+00:00",
+      "lear": 199.1784,
+      "xgboost": 207.5399,
+      "lightgbm": 202.8923,
+      "nbeatsx": 222.949,
+      "ensemble": 208.1399
+    },
+    {
+      "startUTC": "2026-12-09T21:00:00+00:00",
+      "lear": 189.8467,
+      "xgboost": 204.7633,
+      "lightgbm": 196.9769,
+      "nbeatsx": 211.2169,
+      "ensemble": 200.701
+    },
+    {
+      "startUTC": "2026-12-09T22:00:00+00:00",
+      "lear": 178.8006,
+      "xgboost": 203.519,
+      "lightgbm": 195.7758,
+      "nbeatsx": 196.5863,
+      "ensemble": 193.6704
+    }
+  ],
+  "empiricalInterval90": {
+    "lower": 172.8328,
+    "upper": 255.735,
+    "calibrationDays": 90,
+    "forwardDays": 2,
+    "calibrationStart": "2026-09-09",
+    "calibrationEnd": "2026-12-08"
+  },
+  "auctionCutoff": "2026-12-08T12:00:00+01:00",
+  "trainingStart": "2024-02-01",
+  "trainingEnd": "2025-11-30",
+  "trainingInputSHA256": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
+  "recentWindowSHA256": "6a31ce0b8d6f1225f76b7dd2631f23325bb25460d1de2c966dbfbcfaeb0c18e7",
+  "priceSource": {
+    "url": "https://api.energy-charts.info/v2/price?bzn=NO2&start=2026-12-02&end=2026-12-08",
+    "sourceGeneratedAt": "2026-12-07T19:16:43+01:00",
+    "license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
+    "quarters": 672,
+    "lastDeliveryDate": "2026-12-08",
+    "sha256": "f09f13062df6a69fc92f561ccb373c7756e611c7dbfa617d356f0a8be68d3d2a"
+  },
+  "weatherSource": "DWD ICON-EU via Open-Meteo · 72-hour lead",
+  "weatherRunUpperBoundUTC": "2026-12-06T22:00:00+00:00"
+}

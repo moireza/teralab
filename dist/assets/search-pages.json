@@ -6,108 +6,116 @@
       "modified": "2026-12-07T08:11:57+00:00"
     },
     "/data/": {
-      "sha256": "faae8cff5b5596203ede07026ae3b3af56d9d1ec7e22916c10e5b61de2d71ffd",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "8102da9f49baf9f29073a59578ff2f88586af5eebfb1195c0e39d292fc2dbbfa",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/": {
-      "sha256": "975704322bf14c0e609c31591f7fc6f9de1d5d37f5ce7e4bbdcead56084794fa",
-      "modified": "2026-12-07T13:25:14+00:00"
+      "sha256": "158a198b75566a5fa529e073753716a65c699341d172cd873f288d77f51e7eba",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "a7340653c99f3e791c13609a77c8b8b62ecf7e6103a517e31bae6ef3c4d7c01a",
-      "modified": "2026-12-07T13:28:20+00:00"
+      "sha256": "59c365d23955ea65e3b576cc23a7ca2b18f0b1736efc13d64d7f27b12c443a59",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no1/": {
-      "sha256": "ec331f4ea87c48c3fda88f6d3a661d7c25680eebec5d037103812ed18b366dd8",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "314a1d53fe0225ceebe1f9d6c886b8ec7101ec62f51b4a850ad0fd81656400a6",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no2/2026-12-07/": {
       "sha256": "1abd3201f42e9a0a200784187c51ce4c13c83ea50d5b02ebca3d741928225723",
       "modified": "2026-12-06T20:22:27+00:00"
     },
     "/forecasts/no2/2026-12-08/": {
-      "sha256": "9e950ad4d634248426ca51243a5fd03568291f0ccb7b32efb1f4aad6296cc7e4",
-      "modified": "2026-12-06T20:22:27+00:00"
+      "sha256": "6fae8845d2b9ae59cee61d9136a7f19e87bc26c69ff0394e0ae3bb409dfe5a06",
+      "modified": "2026-12-07T18:20:05+00:00"
+    },
+    "/forecasts/no2/2026-12-09/": {
+      "sha256": "62cd7a0ec0b215aaa8ee90d039493e4538eddf242a3421a37ec8e52cc812b7f0",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no2/": {
-      "sha256": "6ea4e566dfb1b6e2ac9b6267d5701e86a76e07178b7dc4e67706842508b76926",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "1af508533c96da8c480999086a555d42ba2fbf7bb215d560d86ee99db0dc143c",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no3/": {
-      "sha256": "cfe64d0ffb5102d8f32b6fa97bfdcee961f67ade780c4cc2fbe8451910f44a53",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "d53804ad27f1bcc98ccc5540e9d27243faeea20de4cbd1460495f33867bd4001",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no4/": {
-      "sha256": "c9e52cd7c4653c3df29ca3b8c7d90b588fd2d4a930d9e29f54c671e386e7bc4a",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "b87daed6d26149a0c235e2c9ecc863e5f9bd002b7cb8939bcf41b5ddd0adf207",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/no5/": {
-      "sha256": "97ee9ebbc3ae3850e25c7a4ee8dbb722a0b30de722b734bbdade1ab210152ea5",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "9070b7d2fc79c4b2d287a2a8e25f00366493c3047f071d26fab604e0170239fb",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/forecasts/norway/2026-12-08/": {
       "sha256": "ec532962b3f0141c0cc929e829a16f07d5414d35ceaa8fca3bc8874595516ca3",
       "modified": "2026-12-06T19:50:01+01:00"
     },
+    "/forecasts/norway/2026-12-09/": {
+      "sha256": "0d2612b60f2760b6fa11558b5d9e71600d1d6d66b71a435d2f2bd940424f86dd",
+      "modified": "2026-12-07T18:20:05+00:00"
+    },
     "/": {
-      "sha256": "1a47a4d71d3c26c77da65b19e44a9986c90134caccc76a2996d68aebc0d7618b",
-      "modified": "2026-12-07T12:00:32+00:00"
+      "sha256": "da7a41408524d766531165108872512e36117ca4ab511349cf9f844c6ef5c064",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/": {
-      "sha256": "3f3bb7081cd3105c2c1644ad9c841ae3d82b4eb429da23594abbbfd636110eae",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "3504403cee42979c5d991188c86c47f648e4c9e433154d0c86baa91d7fadf77d",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/no1/": {
-      "sha256": "c9570f8968f4b8f95d337e24b8cfb50e35bce57c2bcafaf28fcc9cc2e45e2ff8",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "ae2a9d6abc6230ce9418edde8fee6fab7e52db053043b974510eb0fbb7fe2832",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/no2/": {
-      "sha256": "c6c8d94b99f8845ac9925d5538fd6429253762e6cc9c1ed579490601c86a6c01",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "d6e0472f316b58874fc41eafa72f6b540f86beba159deb474585a06d70ba9d5c",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/no3/": {
-      "sha256": "0004231e8d352ba12c762c21f3c2f0932893ab6ac48aa3f1a387522d1af1afe1",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "3f8496c3bb9c163c1c03614a278a19b4d67000402e010771edcc0e87aad7c49c",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/no4/": {
-      "sha256": "a7b75f8bfc7029430bc38bd5ede95926dec1c9b530b8e5f1fc2e633bca4fa062",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "790ec038d85e2ba1d650046222499a0631498208e1bd19af4dd075e43e91293f",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/balancing/no5/": {
-      "sha256": "958134832d20e2b001e7fe2531da4550b74695d3a7784a247d333cb5c8ae37de",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "e703a0c04145726e1b3620dd801e609ee2c8221d966406b13e4257726380f45e",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/": {
-      "sha256": "61ea91b99b988ec0ffeaa91e5befe58109ff987b6d4e47b220ede613ad565535",
-      "modified": "2026-12-06T20:22:27+00:00"
+      "sha256": "4a6326f895be7818718ec144564f281f1a254c0d2140a9a0a520c5b9839e57f2",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/no1/": {
-      "sha256": "e1b372f8c8dae8ee66b0e64962b062e58e7ba2c94c64625df107a5748da07f91",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "2b256e21a799cf82670e6cae16fb7684aa241ac92a82300a1bb5776a7799beb9",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/no2/": {
-      "sha256": "0553ebbfa1e2782ea0a87501750363a8dd8d587ecd34b29515963c7f8c8324f3",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "8e278c67a029efbec767a97f1375d99306f5e030745a4cd4567ae45977cce57b",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/no3/": {
-      "sha256": "4102c195a41d5cae3614ab7a3fea658f4ea4e25e6ad91ae0f8c0c9af0875a7b3",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "6b64713a7c01111eecc7ddb254d9f2904565df71805b72677d16fcd8eb1e3880",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/no4/": {
-      "sha256": "14945405ab444f39479dacef303c01489795525c639df43944387f03b726775f",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "bb67895d21de59e414265bfc902e59ec99ba5618807b2aedb00db95b10d9f96c",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/no5/": {
-      "sha256": "331bd758cc74ec69884e39db34dc1d6347d00a465008c366a70e2793daf18179",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "7921a40fcb5693c47135b832bd5d7fc22958cf09284eaab929b0e806e6d35837",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/prices/": {
-      "sha256": "d7f3fd90f9c455114785ff0095d75331db3840ee9a2bd9536005676453822424",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "376c467076b938f6c753ef119f6debe9f025928541b11239ec021a4fae02d865",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/market/system/": {
-      "sha256": "3ad373e1b849d0e9b69aa8f452e4ea962052b697ed3b2980e7fb6b0fa758ea3a",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "fe2369cdac6199ce84509a2dc599374b254b91c0986e72f37efaa1c73647abb8",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/models/": {
       "sha256": "edc3dcc6068c951a1f054bef20df9aa94df50938bcb96a60d8041273371fd2c1",
@@ -126,48 +134,48 @@
       "modified": "2026-12-06T19:50:01+01:00"
     },
     "/research/": {
-      "sha256": "423ab8b22df39073bc2d5e06a2c61d739356d8ebe4a99cbab934c19ff7b058d6",
-      "modified": "2026-12-07T13:25:14+00:00"
+      "sha256": "48e71b77ed0839c4e30842c479e39a0e01032a2dccc70b1c83ace025adedf9c7",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/research/open-models/": {
       "sha256": "468a796bd5cb8d6d20809f839327b23d88b23f294f3932d85d59fbd5295a2d1f",
       "modified": "2026-12-07T13:25:14+00:00"
     },
     "/tools/": {
-      "sha256": "16cf9a9fadcfc354831c98658ac5940165c67ab5c43be0a1cf96155080adfbb1",
-      "modified": "2026-12-07T13:25:14+00:00"
+      "sha256": "00c5dff554956227f5d24dc0cdd90900a9f5afe1a12aec4580dbd893ba6a1e9b",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/updates/": {
-      "sha256": "c26ac7463ae13cd4528f7c2c6118d3a6227d1bccebd99fd3557c2c239267e28c",
-      "modified": "2026-12-07T08:36:55+00:00"
+      "sha256": "cedfc380dfe2db2bbcdbfb8f1d55534ea10f3e2d6f594f2eb7befa2d398eee3a",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/forward/": {
-      "sha256": "5cba2f440582cb532990c116326c3a9a4e08efda5b0bc043ce1f3a4e4e53b68c",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "b1c18bdd2af3c4635b0360c6beafdf9bfc86cf8bb51596dc9f2f2ec92fbbdd34",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/": {
-      "sha256": "f6f6f2a3abfee49fcda98b55509846ed4045d923f814229c1ab5b474c72b873c",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "67f96e982258d81726ee55f3e744f879aa5e65082f7d9b59b79a7cbd8c3efc65",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/no1/": {
-      "sha256": "a647fef2ead71ddd75788b02045f5fd1ebdb80843d29cfa9ea07212f0d552da0",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "866792d1eadc6211a30faf5b380ee8212faad7b815fc32f16d1f5ab1651afb31",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/no2/": {
-      "sha256": "8ce32e98ae0c64396a6b643ba6411b61f14b0c9a650ffb137421ccf1e3a57eda",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "90a66e9c2fcb3da9405c55ba776719946bcd30d3356ea43f545be2599156a0e3",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/no3/": {
-      "sha256": "0b3829de8090d97fb8f912363ca6c440dbbfc0018f29c01633a018636606a3d3",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "34d4b24b6a6d9b36f7695b5281402b81074296407ec742f5270053d64e6c80c0",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/no4/": {
-      "sha256": "f62c09061a8a10ca38f6914df75d5a3f28fd310663162b567a6b03c0ad8f63f8",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "71220027d4e98b654a60906d52fd70dd3becaf22a266f569d8eb4dcb81f3b07e",
+      "modified": "2026-12-07T18:20:05+00:00"
     },
     "/weather/no5/": {
-      "sha256": "54895ff631f5bba0ddb34a3ced48d0c1a78ad90df7bfe508b9837ae1beb910e4",
-      "modified": "2026-12-06T19:50:01+01:00"
+      "sha256": "41375a5517db095e0a912bfd11eec26511a00f652cdd49ce7c3a951c0926d34d",
+      "modified": "2026-12-07T18:20:05+00:00"
     }
   }
 }

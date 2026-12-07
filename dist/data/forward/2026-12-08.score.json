@@ -1,0 +1,26 @@
+{
+  "target": "2026-12-08",
+  "zone": "NO2",
+  "unit": "EUR/MWh",
+  "scoredAt": "2026-12-07T18:16:31.608322+00:00",
+  "forecastSHA256": "3f4d2e1af3183a7ea9d6e83ce8eb698445cf9bf4201ae2584f4755c0c065f738",
+  "actual": 229.9679,
+  "intervalCovered": true,
+  "priceSource": {
+    "url": "https://api.energy-charts.info/v2/price?bzn=NO2&start=2026-12-08&end=2026-12-08",
+    "sourceGeneratedAt": "2026-12-07T19:16:31+01:00",
+    "license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
+    "quarters": 96,
+    "lastDeliveryDate": "2026-12-08",
+    "sha256": "18838e896eaa6d16b3c4f9e25426cc77388e822f4166d316619d733326881e46"
+  },
+  "absoluteErrors": {
+    "lear": 16.2134,
+    "xgboost": 6.7712,
+    "lightgbm": 3.7122,
+    "nbeatsx": 13.6719,
+    "ensemble": 3.2562,
+    "persistence": 0.3051,
+    "baseline": 39.0136
+  }
+}

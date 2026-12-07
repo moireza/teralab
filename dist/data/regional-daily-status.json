@@ -1,13 +1,13 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
   "status": "current",
-  "checkedAt": "2026-12-06T18:19:28Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-06T18:19:36Z",
-  "lastCompleteVerificationAt": "2026-12-06T18:19:28Z",
-  "requestedThrough": "2026-12-05",
+  "checkedAt": "2026-12-07T18:17:15Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-07T18:17:21Z",
+  "lastCompleteVerificationAt": "2026-12-07T18:17:15Z",
+  "requestedThrough": "2026-12-06",
   "firstCompleteDay": "2021-11-01",
-  "lastCompleteDay": "2026-12-05",
-  "completeDays": 1861,
+  "lastCompleteDay": "2026-12-06",
+  "completeDays": 1862,
   "unit": "EUR/MWh",
   "zoneOrder": [
     "NO1",
@@ -19,18 +19,20 @@
   "timezone": "Europe/Oslo",
   "revisionDays": 15,
   "verifiedDaysThisRun": 15,
-  "addedDates": [],
+  "addedDates": [
+    "2026-12-06"
+  ],
   "revisedDates": [],
   "incompleteSourceDays": [],
   "unpublishedDates": [],
   "providerErrors": [],
   "requests": [
     {
-      "from": "2026-11-21",
-      "stopExclusive": "2026-12-06",
-      "observedAt": "2026-12-06T18:19:36Z",
-      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-11-20T23%3A00%3A00.000Z&end=2026-12-05T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
-      "sourceSha256": "e0ac6e2624a3f5a860b0f9e23687e2890872debf3f15ff1b75268a687faa7e0b",
+      "from": "2026-11-22",
+      "stopExclusive": "2026-12-07",
+      "observedAt": "2026-12-07T18:17:21Z",
+      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-11-21T23%3A00%3A00.000Z&end=2026-12-06T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+      "sourceSha256": "441171b87bdad9922bd5975cc80c65b458de354136090c67d68caca04acb9f20",
       "sourceAreaRows": 7200,
       "usableAreaRows": 7200,
       "expectedAreaRows": 7200,
@@ -45,9 +47,22 @@
     "lastDate": "2026-12-05"
   },
   "output": "regional-daily-latest.csv",
-  "outputSha256": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+  "outputSha256": "0ca41df7a3c87f4ee5a3f9e53ed15d8236344ef5fad0cc2c6b102c105eb80d2c",
   "reconciledPriorHashMismatch": false,
-  "rowObservationLog": [],
+  "rowObservationLog": [
+    {
+      "date": "2026-12-06",
+      "seenAt": "2026-12-07T18:17:21Z",
+      "event": "first tracked complete daily row",
+      "valuesEurMWh": [
+        "218.930833",
+        "228.182708",
+        "129.290938",
+        "18.651979",
+        "212.710521"
+      ]
+    }
+  ],
   "description": "Completely observed days from eSett EXP14. Existing rows survive partial or unavailable provider data. The row observation log starts with additions or changes after the tracked historical seed.",
   "source": "https://api.opendata.esett.com/EXP14/Prices",
   "publisherLicenseDeclaration": "https://opendata.esett.com/",
