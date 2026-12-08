@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-08",
+  "slug": "samme-land-fredag",
+  "title": "Samme land: 18 ganger dyrere i sør",
+  "text": "Samme land. Samme fredag\n408 øre i Sørvest-Norge, 23 i Nord-Norge\n(Kilde: eSett via teralab.no)",
+  "image": "chart.png",
+  "alt": "Teralabs graf over døgnpris i NO1 til NO5 fra 1. til 7. desember 2026. Sør-sonene topper rundt 380 euro per MWh 4. desember, mens NO4 ligger nær null hele uka.",
+  "sources": [
+    {
+      "name": "eSett open data",
+      "url": "https://opendata.esett.com/",
+      "retrieved": "2026-12-08"
+    },
+    {
+      "name": "Norges Bank, valutakurs EUR/NOK 4. desember 2026",
+      "url": "https://www.norges-bank.no/tema/Statistikk/Valutakurser/",
+      "retrieved": "2026-12-08"
+    }
+  ],
+  "linkedin_url": null,
+  "tags": [
+    "sammeland"
+  ]
+}

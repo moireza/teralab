@@ -1,2 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<rss version="2.0"><channel><title>TeraLab News</title><link>https://teralab.no/notes/</link><language>nb</language><description>Short posts on the Norwegian power market from TeraLab, written in Norwegian, each with one chart and its source.</description></channel></rss>
+<rss version="2.0"><channel><title>TeraLab News</title><link>https://teralab.no/notes/</link><language>nb</language><description>Short posts on the Norwegian power market from TeraLab, written in Norwegian, each with one chart and its source.</description><item><title>Samme land: 18 ganger dyrere i sør</title><link>https://teralab.no/notes/samme-land-fredag/</link><guid>https://teralab.no/notes/samme-land-fredag/</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description>Samme land. Samme fredag
+408 øre i Sørvest-Norge, 23 i Nord-Norge
+(Kilde: eSett via teralab.no)</description><enclosure url="https://teralab.no/notes/samme-land-fredag/chart.png" length="59638" type="image/png" /></item><item><title>Rekordforbruk for et tredje kvartal</title><link>https://teralab.no/notes/rekordforbruk-tredje-kvartal/</link><guid>https://teralab.no/notes/rekordforbruk-tredje-kvartal/</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description>Husholdningene: 6,8 TWh i tredje kvartal
+Høyeste for kvartalet siden 2020, sier SSB
+Det var visst kaldt i august
+(Kilde: SSB)</description><enclosure url="https://teralab.no/notes/rekordforbruk-tredje-kvartal/chart.png" length="69841" type="image/png" /></item><item><title>Magasinet: rekordlavt i Sørvest-Norge</title><link>https://teralab.no/notes/magasinet-no2-rekordlavt/</link><guid>https://teralab.no/notes/magasinet-no2-rekordlavt/</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description>Uke 48 i Sørvest-Norge
+47,9% i magasinene. Laveste for uka på over 30 år
+Vinteren kan bare komme
+(Kilde: NVE)</description><enclosure url="https://teralab.no/notes/magasinet-no2-rekordlavt/chart.png" length="130275" type="image/png" /></item></channel></rss>

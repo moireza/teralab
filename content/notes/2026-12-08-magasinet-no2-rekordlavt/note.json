@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-08",
+  "slug": "magasinet-no2-rekordlavt",
+  "title": "Magasinet: rekordlavt i Sørvest-Norge",
+  "text": "Uke 48 i Sørvest-Norge\n47,9% i magasinene. Laveste for uka på over 30 år\nVinteren kan bare komme\n(Kilde: NVE)",
+  "image": "chart.png",
+  "alt": "NVEs graf over fyllingsgrad i NO2 i 2026. Den svarte linjen for 2026 ligger under minimumskurven for de siste 20 årene og er 47,9 % i uke 48, mot en median rundt 79 %.",
+  "sources": [
+    {
+      "name": "NVE, magasinstatistikk",
+      "url": "https://www.nve.no/energi/analyser-og-statistikk/magasinstatistikk/",
+      "retrieved": "2026-12-08"
+    }
+  ],
+  "linkedin_url": null,
+  "tags": [
+    "magasinet"
+  ]
+}
