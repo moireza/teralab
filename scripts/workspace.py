@@ -5,6 +5,7 @@ from html import escape
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from brand import mark_svg
 from site_host import GITHUB, LINKEDIN, repository_url
 
 
@@ -45,12 +46,7 @@ def glyph(name, extra=""):
     return f'<svg class="glyph {escape(extra)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
 
 
-MARK = '''<svg xmlns="http://www.w3.org/2000/svg" class="teralab-mark" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width="2.7" stroke-linecap="butt" stroke-linejoin="round">
-    <path d="M2 25 13.25 5.5h2.1l5.4 9.35 4.5-7.8L36 25.05"/>
-    <path d="m5.5 29 8.95-15.5 6.3 10.9 4.5-7.8 7.15 12.4"/>
-  </g>
-</svg>'''
+MARK = mark_svg(attrs=' class="teralab-mark" width="38" height="35" aria-hidden="true" focusable="false"')
 
 
 def brand():

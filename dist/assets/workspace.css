@@ -28,7 +28,7 @@ body {background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--type);let
 .workspace-top {position:sticky;top:0;z-index:15;border-bottom:1px solid var(--line)}
 .top-inner {width:min(calc(100% - 2 * clamp(1.1rem,2.5vw,3rem)),94rem);height:var(--mast);margin:auto;display:flex;align-items:center;gap:clamp(1rem,3.4vw,4rem)}
 .wordmark {display:inline-flex;align-items:center;gap:.62rem;text-decoration:none;color:var(--ink);width:fit-content;flex:none}
-.teralab-mark {color:var(--salmon);width:2.17rem;height:2.02rem;flex:none}
+.teralab-mark {color:var(--salmon);width:2.17rem;height:1.99rem;flex:none}
 .wordmark>span {display:block;font:550 1.02rem/.99 var(--type);letter-spacing:-.046em}
 .wordmark strong {display:block;font:inherit}
 .mast-links,.top-actions,.top-freshness,.command-trigger,.icon-btn,.mobile-toggle,.rail-toggle {display:flex;align-items:center}
