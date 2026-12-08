@@ -15,7 +15,7 @@ UTC=timezone.utc;OSLO=ZoneInfo("Europe/Oslo");DAY=timedelta(days=1);HOUR=timedel
 API="https://api.opendata.esett.com/EXP14/Prices";TERMS="https://opendata.esett.com/terms"
 ZONES={"NO1":"10YNO_1________2","NO2":"10YNO_2________T","NO3":"10YNO_3________J","NO4":"10YNO_4________9","NO5":"10Y1001A1001A48H"}
 START=date(2021,11,1);QUARTER_START=date(2023,5,22)
-AGENT="Teralab Open Power Research (+https://kraftobservatoriet-no2.moireza.chatgpt.site/)"
+AGENT="Teralab Open Power Research (+https://teralab.no/)"
 def iso(t):return t.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00","Z")
 def stamp():return iso(datetime.now(UTC))
 def midnight(d):return datetime.combine(d,clock.min,OSLO).astimezone(UTC)

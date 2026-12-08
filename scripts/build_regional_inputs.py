@@ -39,7 +39,7 @@ START = date(2021, 11, 1)
 QUARTER_START = date(2023, 5, 22)
 REVISION_DAYS = 15
 DAILY_HEADER = ["date", "deliveryHours", *ZONES]
-AGENT = "Teralab Open Power Research (+https://kraftobservatoriet-no2.moireza.chatgpt.site/)"
+AGENT = "Teralab Open Power Research (+https://teralab.no/)"
 
 
 def iso(t):

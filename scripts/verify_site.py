@@ -105,9 +105,9 @@ def verify_model_portfolios():
 def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
-        assert doc.lang=='en' and doc.titles==1,path
+        page_url='/'+path.relative_to(DIST.parent).as_posix().split('/',1)[1]
+        assert doc.lang==('nb' if page_url.startswith('/notes/') else 'en') and doc.titles==1,path
         assert {'main','mobile-nav','command-palette','command-results','command-query'} <= doc.ids,path
-        page_url='/'+str(path.relative_to(DIST.parent)).split('/',1)[1]
         for raw in doc.hrefs:
             url=urlparse(urljoin(page_url,raw))
             if url.scheme or url.netloc:continue
@@ -118,11 +118,11 @@ def verify():
             links+=1
     sitemap = ElementTree.parse(DIST / "sitemap.xml")
     urls = {node.text for node in sitemap.findall(".//{*}loc")}
-    # Every published page is in the side menu. Dated records are reached through their latest entry.
+    # Every published page is in the side menu. Dated records and single notes are reached through their index page.
     rail = re.search(r'<nav class="rail-nav".*?</nav>', (DIST/"forecasts/index.html").read_text(), re.S).group(0)
     menu = set(re.findall(r'href="([^"]+)"', rail))
     unlisted = [u for u in urls if u.removeprefix(HOST) not in menu
-                and not re.fullmatch(r"/forecasts/(norway|no2)/\d{4}-\d{2}-\d{2}/", u.removeprefix(HOST))]
+                and not re.fullmatch(r"/forecasts/(norway|no2)/\d{4}-\d{2}-\d{2}/|/notes/[a-z0-9-]+/", u.removeprefix(HOST))]
     assert not unlisted, unlisted
     expected_urls = set()
     titles = set()

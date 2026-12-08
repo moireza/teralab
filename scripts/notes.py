@@ -1,0 +1,179 @@
+"""Render the Norwegian /notes/ section from content/notes/<YYYY-MM-DD>-<slug>/note.json and its chart.
+
+The schema is documented in content/notes/README.md. An invalid note stops the build with the folder name in the error.
+"""
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
+import json
+from pathlib import Path
+import re
+import shutil
+import struct
+from xml.etree import ElementTree as ET
+
+from site_host import LINKEDIN_PAGE
+from ui import DIST, HOST, ROOT, e, layout
+
+CONTENT = ROOT / "content/notes"
+FOLDER = re.compile(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)")
+FIELDS = {"date", "slug", "title", "text", "image", "alt", "sources", "linkedin_url", "tags"}
+MONTHS = "januar februar mars april mai juni juli august september oktober november desember".split()
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+def norsk_dato(value):
+    return f"{value.day}. {MONTHS[value.month - 1]} {value.year}"
+
+
+def text_field(note, key, limit):
+    value = note[key]
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise ValueError(f"{key} must be non-empty text of at most {limit} characters")
+    return value.strip()
+
+
+def iso_date(value, key):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{key} must be a date in YYYY-MM-DD form") from None
+
+
+def load_note(folder):
+    """Return a validated note dictionary with the parsed date and chart bytes."""
+    match = FOLDER.fullmatch(folder.name)
+    if not match:
+        raise ValueError("the folder name must be <YYYY-MM-DD>-<slug> with a lowercase ASCII slug")
+    # Notes are published as they are, so only plain files the schema names may sit in the folder.
+    entries = list(folder.iterdir())
+    if folder.is_symlink() or any(p.is_symlink() or not p.is_file() for p in entries):
+        raise ValueError("a note folder may only contain regular files, no links or subfolders")
+    note = json.loads((folder / "note.json").read_text(encoding="utf-8"))
+    if not isinstance(note, dict) or set(note) != FIELDS:
+        raise ValueError(f"note.json must have exactly the fields {sorted(FIELDS)}")
+    if note["date"] != match[1] or note["slug"] != match[2]:
+        raise ValueError("date and slug must match the folder name")
+    clean = {"date": iso_date(note["date"], "date"), "slug": note["slug"],
+             "title": text_field(note, "title", 120), "text": text_field(note, "text", 5000),
+             "alt": text_field(note, "alt", 400)}
+    image = note["image"]
+    if not isinstance(image, str) or not re.fullmatch(r"[a-z0-9-]+\.png", image) or not (folder / image).is_file():
+        raise ValueError("image must name a lowercase .png file in the note folder")
+    if {p.name for p in entries} != {"note.json", image}:
+        raise ValueError(f"a note folder may only contain note.json and {image}")
+    chart = (folder / image).read_bytes()
+    if not chart.startswith(PNG) or len(chart) < 24:
+        raise ValueError("image is not a PNG file")
+    clean["image"], clean["chart"] = image, chart
+    clean["size"] = struct.unpack(">II", chart[16:24])
+    sources = note["sources"]
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("sources must list at least one source")
+    clean["sources"] = []
+    for source in sources:
+        if not isinstance(source, dict) or set(source) != {"name", "url", "retrieved"}:
+            raise ValueError("each source needs exactly name, url and retrieved")
+        if not isinstance(source["url"], str) or not source["url"].startswith("https://"):
+            raise ValueError("source urls must use https")
+        clean["sources"].append({"name": text_field(source, "name", 200), "url": source["url"],
+                                 "retrieved": iso_date(source["retrieved"], "retrieved")})
+    linkedin = note["linkedin_url"]
+    if linkedin is not None and not (isinstance(linkedin, str) and linkedin.startswith("https://www.linkedin.com/")):
+        raise ValueError("linkedin_url must be null or a https://www.linkedin.com/ address")
+    clean["linkedin_url"] = linkedin
+    tags = note["tags"]
+    if not isinstance(tags, list) or not all(isinstance(t, str) and re.fullmatch(r"[a-z0-9æøå-]+", t) for t in tags):
+        raise ValueError("tags must be a list of lowercase words")
+    clean["tags"] = tags
+    return clean
+
+
+def load_notes(content=CONTENT):
+    notes, slugs, titles = [], set(), set()
+    for folder in sorted(p for p in content.glob("*") if p.is_dir()) if content.is_dir() else []:
+        try:
+            note = load_note(folder)
+        except (ValueError, KeyError, json.JSONDecodeError, FileNotFoundError) as error:
+            raise ValueError(f"content/notes/{folder.name}: {error}") from None
+        if note["slug"] in slugs or note["title"] in titles:
+            raise ValueError(f"content/notes/{folder.name}: slug and title must be unique")
+        slugs.add(note["slug"]); titles.add(note["title"])
+        notes.append(note)
+    return sorted(notes, key=lambda n: (n["date"], n["slug"]), reverse=True)
+
+
+def paragraphs(text):
+    return [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+
+
+def summary(text, limit=155):
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def note_card(note, heading):
+    """One note as a feed post: avatar and date, the full text, the chart in full width, then sources and links."""
+    url = f"/notes/{note['slug']}/"
+    width, height = note["size"]
+    text = "".join("<p>" + "<br>".join(e(line) for line in part.splitlines()) + "</p>" for part in paragraphs(note["text"]))
+    if note["tags"]:
+        text += '<p class="note-tags">' + " ".join("#" + e(t) for t in note["tags"]) + "</p>"
+    sources = ", ".join(f'<a href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>' for s in note["sources"])
+    links = [f"<span>Kilde: {sources}</span>"]
+    linkedin = note["linkedin_url"] or LINKEDIN_PAGE
+    if linkedin:
+        links.append(f'<a href="{e(linkedin)}" target="_blank" rel="noreferrer">Se på LinkedIn</a>')
+    links.append(f'<a href="{url}">Lenke til notatet</a>')
+    return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
+            f'<div><strong>TeraLab</strong><a class="note-date" href="{url}"><time datetime="{note["date"].isoformat()}">{norsk_dato(note["date"])}</time></a></div></header>'
+            f'<{heading} class="sr-only">{e(note["title"])}</{heading}><div class="note-text">{text}</div>'
+            f'<img class="note-image" src="{url}{note["image"]}" alt="{e(note["alt"])}" width="{width}" height="{height}">'
+            f'<footer class="note-foot">{"".join(links)}</footer></article>')
+
+
+def note_body(note):
+    sources = "".join(f'<li><a class="textlink" href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>'
+                      f' <span class="muted">(hentet {norsk_dato(s["retrieved"])})</span></li>' for s in note["sources"])
+    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">Notater</a></p></div><div class="note-feed">{note_card(note, "h1")}'
+            f'<h2 class="note-sources-title">Kilder</h2><ul class="note-sources">{sources}</ul>'
+            '<p class="footlinks rule"><a class="textlink" href="/notes/">Alle notater</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
+
+
+def index_body(notes):
+    feed_items = "".join(note_card(n, "h2") for n in notes) if notes else '<p class="hint">Ingen notater ennå.</p>'
+    return ('<div class="pagehead"><h1>Notater</h1><p class="lede">Korte notater om strømmarkedet. Hvert notat har én graf og oppgir kilden.</p></div>'
+            f'<div class="note-feed">{feed_items}<p class="footlinks rule"><a class="textlink" href="/notes/feed.xml">RSS-feed</a></p></div>')
+
+
+def feed(notes):
+    rss = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(rss, "channel")
+    for tag, text in (("title", "TeraLab notater"), ("link", HOST + "/notes/"), ("language", "nb"),
+                      ("description", "Korte notater om strømmarkedet fra TeraLab.")):
+        ET.SubElement(channel, tag).text = text
+    for n in notes:
+        item = ET.SubElement(channel, "item")
+        link = f"{HOST}/notes/{n['slug']}/"
+        published = datetime(n["date"].year, n["date"].month, n["date"].day, tzinfo=timezone.utc)
+        for tag, text in (("title", n["title"]), ("link", link), ("guid", link),
+                          ("pubDate", format_datetime(published)), ("description", n["text"])):
+            ET.SubElement(item, tag).text = text
+        ET.SubElement(item, "enclosure", url=link + n["image"], length=str(len(n["chart"])), type="image/png")
+    return ET.tostring(rss, encoding="utf-8", xml_declaration=True)
+
+
+def build_notes(content=CONTENT, out=DIST / "notes"):
+    """Rebuild out/ from scratch so a deleted note also leaves the sitemap."""
+    notes = load_notes(content)
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    write = lambda path, html: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(html, encoding="utf-8"))
+    write(out / "index.html", layout("/notes/", "Notater", "Korte notater om strømmarkedet fra TeraLab, med graf og kilde.",
+                                     index_body(notes), lang="nb"))
+    for n in notes:
+        folder = out / n["slug"]
+        write(folder / "index.html", layout(f"/notes/{n['slug']}/", n["title"], summary(n["text"]), note_body(n),
+                                            lang="nb", image=f"{HOST}/notes/{n['slug']}/{n['image']}"))
+        (folder / n["image"]).write_bytes(n["chart"])
+    (out / "feed.xml").write_bytes(feed(notes))
+    return notes

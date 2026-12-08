@@ -5,7 +5,8 @@ from hashlib import sha256
 from discovery import integration_tags, search_settings
 import json
 import math
-from site_host import GITHUB, LINKEDIN, public_origin, repository_url
+from brand import TAGLINE
+from site_host import GITHUB, LINKEDIN, LINKEDIN_PAGE, public_origin, repository_url
 from pathlib import Path
 from workspace import chrome, command_palette, footer
 
@@ -32,9 +33,7 @@ def embedded(x):return json.dumps(x,ensure_ascii=False,separators=(",",":"),allo
 def read(name):
     return json.loads((DATA/name).read_text())
 def href(label,url,cl="textlink",new=False):
-    downloads = {"/downloads/power-observatory-source.zip": "TeraLab-source.zip", "/downloads/norway-power-observatory.bundle": "TeraLab.bundle"}
-    attachment = ' download="' + downloads[url] + '"' if url in downloads else ""
-    return f'<a class="{e(cl)}" href="{e(url)}"' + attachment +(' target="_blank" rel="noreferrer"' if new else '')+'>'+e(label)+'</a>'
+    return f'<a class="{e(cl)}" href="{e(url)}"' +(' target="_blank" rel="noreferrer"' if new else '')+'>'+e(label)+'</a>'
 def button(label,url,cl=""):
     return href(label,url,"button "+cl)
 def zone_url(section,zone):
@@ -54,21 +53,26 @@ def zone_map(current,section="market",hero=False):
         attr=f' data-hero-zone="{z}"' if hero else ''
         paths.append(f'<a href="{zone_url(section,z)}" aria-label="Explore {z}, {ZONES[z]}" aria-current="{str(current==z).lower()}"{attr}><title>{z}, {ZONES[z]}</title><path fill-rule="evenodd" d="{geom}"/></a>')
     return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
-def page_schema(path, title, desc, modified):
+def page_schema(path, title, desc, modified, lang="en"):
     site_id = HOST + "/#website"
     author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/", "sameAs": [LINKEDIN]}
     page = {"@type": "WebPage", "@id": HOST + path + "#page", "name": title,
-            "url": HOST + path, "description": desc, "inLanguage": "en",
+            "url": HOST + path, "description": desc, "inLanguage": lang,
             "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
     if modified:
         page["dateModified"] = modified
+    logo = {"@type": "ImageObject", "@id": HOST + "/#logo", "url": HOST + "/assets/teralab-logo-512.png",
+            "contentUrl": HOST + "/assets/teralab-logo-512.png", "width": 512, "height": 512, "caption": BRAND}
+    org = {"@type": "Organization", "@id": HOST + "/#organization", "name": BRAND, "url": HOST + "/",
+           "description": TAGLINE, "logo": logo, "image": {"@id": logo["@id"]}, "founder": {"@id": author["@id"]},
+           "sameAs": [url for url in (repository_url(), LINKEDIN_PAGE) if url.startswith("https://")]}
     graph = [{"@type": "WebSite", "@id": site_id, "url": HOST + "/", "name": BRAND, "inLanguage": "en",
-              "publisher": {"@id": author["@id"]}}, author, page]
+              "publisher": {"@id": org["@id"]}}, org, author, page]
     if path != "/":
         links = [("TeraLab", "/")]
         parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
                    ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker"),
-                   ("/forecasts/no2/", "NO2 price forecasts")]
+                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "Notater")]
         links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
         links.append((title, path))
         crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",
@@ -127,17 +131,26 @@ def page_schema(path, title, desc, modified):
     if path == "/open-source/":
         software = {"@type": "SoftwareSourceCode", "@id": HOST + path + "#code", "name": BRAND,
                     "programmingLanguage": "Python", "license": "https://www.apache.org/licenses/LICENSE-2.0",
-                    "codeRepository": GITHUB if repository_url() == GITHUB else HOST + "/source.git",
+                    "codeRepository": GITHUB,
                     "author": {"@id": author["@id"]}}
         graph.append(software)
         page["mainEntity"] = {"@id": software["@id"]}
     return {"@context": "https://schema.org", "@graph": graph}
 
 
-def layout(path,title,desc,body,active="",payload=None,modified=None):
+def share_image(image=None):
+    """Open Graph and Twitter image tags. A page's own image (a note's chart) replaces the logo card."""
+    if image:
+        return f'<meta property="og:image" content="{e(image)}"><meta name="twitter:image" content="{e(image)}">'
+    card = HOST + "/assets/og-card.png"
+    return (f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="{BRAND} logo: {e(TAGLINE)}"><meta name="twitter:image" content="{card}">')
+
+
+def layout(path,title,desc,body,active="",payload=None,modified=None,lang="en",image=None):
     prefix = "Norwegian power prices and forecasts" if path == "/" else title
     rail, top, drawer = chrome(path)
-    schema = page_schema(path, prefix, desc, modified)
+    schema = page_schema(path, prefix, desc, modified, lang)
     settings = search_settings() if HOST == "https://teralab.no" else {}
     integrations = integration_tags(settings, path == "/")
     features = '<script src="/assets/workspace.js" defer></script>'
@@ -146,10 +159,10 @@ def layout(path,title,desc,body,active="",payload=None,modified=None):
     if "data-feed=" in body:
         features += '<script src="/assets/current.js" defer></script>'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
+<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website">{share_image(image)}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 {features}{integrations}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>

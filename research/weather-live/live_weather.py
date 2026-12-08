@@ -23,7 +23,7 @@ UTC = timezone.utc
 BASE = Path(__file__).resolve().parent
 VERSION = "norway-weather-forward-v1"
 PARAM_SHA = "056c1e4440f601760d07bfd89c5a612c670116ccdd5b33cdccea53cf0e345c29"
-UA = "Kraftobservatoriet/1.0 (+https://kraftobservatoriet-no2.moireza.chatgpt.site/)"
+UA = "Kraftobservatoriet/1.0 (+https://teralab.no/)"
 CITIES = {"NO1": ("Oslo / Gardermoen", "01384", 60.2, 11.0833),
           "NO2": ("Kristiansand / Kjevik", "01452", 58.2, 8.0833),
           "NO3": ("Trondheim / Værnes", "01271", 63.4667, 10.9333),

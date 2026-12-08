@@ -190,7 +190,7 @@ def products_page():
         _product("Private-input scenario", "Weekly futures and area hedges",
                  "Size a hypothetical NO2 baseload position at a bid or ask. A buyer can also compare an area-price hedge with a Nordic system-price hedge.",
                  "The desk accounts for displayed depth, contract hours and costs. The accompanying audit takes private dated quotes and official final settlements. Its results describe a scenario at the prices supplied by the user.",
-                 [("Paper futures desk", "/tools/#trader"), ("Business hedge", "/tools/#company"), ("Source and audit", "/downloads/power-observatory-source.zip")]),
+                 [("Paper futures desk", "/tools/#trader"), ("Business hedge", "/tools/#company"), ("Source and audit", "https://github.com/moireza/teralab/archive/refs/heads/main.zip")]),
         _product("Observed prices and editable tariffs", "Charging and retail costs",
                  "Find the cheapest continuous charging session for a household or fleet.",
                  "The tool identifies the price source, bidding zone and local delivery day. Energy, charging power, exchange rate, tariff and available hours are editable.",

@@ -325,7 +325,7 @@ def model_lab_page(regional):
         "Historical inputs may have been revised. Each forward forecast preserves the inputs and the time it was issued.</p>"
         +linkrow([("Scoring protocol","/data/model-lab-protocol.json"),("Model comparison","/data/model-comparison-method.md"),
                   ("Model implementations","/data/model-lab-method.md"),("Complete study","/data/model-combinations.json"),
-                  ("Open source","/downloads/power-observatory-source.zip")])))
+                  ("Open source","https://github.com/moireza/teralab/archive/refs/heads/main.zip")])))
     stamps=[r["scoredAt"] or r["issuedAt"] for r in forward["records"]]+[r["scoredAt"] or r["origin"] for r in records]+[current["issuedAt"]]
     full(PATH,"Norwegian power model portfolios","Compare individual power price forecasts, daily live scores and dated tests of model combinations.",
          '<div class="wrap content">'+''.join(parts)+'</div><script defer src="/assets/lab-charts.js"></script>',modified=max(stamps))

@@ -32,7 +32,7 @@ DAY = timedelta(days=1)
 ZONES = tuple("NO" + str(i) for i in range(1, 6))
 NVE = "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/"
 ELHUB = "https://api.elhub.no/energy-data/v0/price-areas"
-UA = "Kraftobservatoriet/1.0 (+https://kraftobservatoriet-no2.moireza.chatgpt.site/)"
+UA = "Kraftobservatoriet/1.0 (+https://teralab.no/)"
 SOURCE = {
     "reservoir": (
         "NVE reservoir inventory",

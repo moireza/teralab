@@ -28,7 +28,7 @@ body {background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--type);let
 .workspace-top {position:sticky;top:0;z-index:15;border-bottom:1px solid var(--line)}
 .top-inner {width:min(calc(100% - 2 * clamp(1.1rem,2.5vw,3rem)),94rem);height:var(--mast);margin:auto;display:flex;align-items:center;gap:clamp(1rem,3.4vw,4rem)}
 .wordmark {display:inline-flex;align-items:center;gap:.62rem;text-decoration:none;color:var(--ink);width:fit-content;flex:none}
-.teralab-mark {color:var(--salmon);width:2.17rem;height:2.02rem;flex:none}
+.teralab-mark {color:var(--salmon);width:2.17rem;height:1.99rem;flex:none}
 .wordmark>span {display:block;font:550 1.02rem/.99 var(--type);letter-spacing:-.046em}
 .wordmark strong {display:block;font:inherit}
 .mast-links,.top-actions,.top-freshness,.command-trigger,.icon-btn,.mobile-toggle,.rail-toggle {display:flex;align-items:center}
@@ -526,3 +526,18 @@ body dialog:not([open]) {display:none}
 .rail-zones a {flex:1;padding:.2rem 0;text-align:center;border:1px solid #3d3d3d;border-radius:.18rem;color:#bdbdbd;font:500 .66rem/1 var(--mono);text-decoration:none}
 .rail-zones a:hover {background:#2c2c2c;color:#fff}
 .rail-zones a[aria-current] {color:#ff9b92;border-color:#543731;background:#352725}
+
+/* Notes (/notes/): a feed of posts in a narrow column */
+.note-feed {display:grid;gap:1rem;max-width:35rem}
+.note-card {padding:0;overflow:hidden}
+.note-head {display:flex;align-items:center;gap:.7rem;padding:1rem 1.1rem .4rem}
+.note-head strong {display:block;line-height:1.2}
+.note-avatar {width:2.6rem;height:2.6rem;border-radius:50%;background:#1c1c1c;border:1px solid var(--line);padding:.5rem;flex:none}
+.note-date {display:block;color:var(--dim);font-size:.84rem;text-decoration:none}
+.note-text {padding:.2rem 1.1rem .4rem}
+.note-text p {margin:0 0 .8rem;line-height:1.55}
+.note-tags {color:var(--salmon)}
+.note-image {display:block;width:100%;height:auto}
+.note-foot {display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);font-size:.86rem;color:var(--dim)}
+.note-sources-title {font-size:1.1rem;margin:.6rem 0 .3rem}
+.note-sources {margin:0;padding-left:1.1rem}

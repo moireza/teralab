@@ -5,7 +5,8 @@ from html import escape
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from site_host import GITHUB, LINKEDIN, repository_url
+from brand import mark_svg
+from site_host import GITHUB, LINKEDIN, LINKEDIN_PAGE, repository_url
 
 
 def glyph(name, extra=""):
@@ -45,12 +46,7 @@ def glyph(name, extra=""):
     return f'<svg class="glyph {escape(extra)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
 
 
-MARK = '''<svg xmlns="http://www.w3.org/2000/svg" class="teralab-mark" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width="2.7" stroke-linecap="butt" stroke-linejoin="round">
-    <path d="M2 25 13.25 5.5h2.1l5.4 9.35 4.5-7.8L36 25.05"/>
-    <path d="m5.5 29 8.95-15.5 6.3 10.9 4.5-7.8 7.15 12.4"/>
-  </g>
-</svg>'''
+MARK = mark_svg(attrs=' class="teralab-mark" width="38" height="35" aria-hidden="true" focusable="false"')
 
 
 def brand():
@@ -94,11 +90,12 @@ PAGES = {
     "paper": ("Paper futures desk", "/tools/#trader", "trade", "Tools", "trader trading quote bids asks strategy"),
     "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
     "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
+    "notes": ("Notes", "/notes/", "file", "Resources", "notater innlegg linkedin kommentar graf kilde norsk strømmarked"),
     "opensource": ("Open source", "/open-source/", "code", "Resources", "open-source code licence contributing citation quickstart"),
     "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
     "repository": ("Source repository", repository_url(), "code", "Resources", "Git GitHub community contributions clone open source"),
     "creator": ("Mohammad Allahdadi on LinkedIn", LINKEDIN, "company", "Resources", "author creator contact profile"),
-    "source": ("Download source code", "/downloads/power-observatory-source.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
+    "source": ("Download source code", "https://github.com/moireza/teralab/archive/refs/heads/main.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
     "excel": ("Download Excel workbook", "/downloads/TeraLab.xlsx", "download", "Downloads", "xlsx spreadsheet"),
 }
 
@@ -130,6 +127,8 @@ def page_key(path):
         return "reservoirs"
     if path.startswith("/weather/"):
         return "weather"
+    if path.startswith("/notes/"):
+        return "notes"
     return "forecast" if path.startswith("/forecasts/") else "overview"
 
 
@@ -164,7 +163,7 @@ def navigation(current, path=""):
             + group("Research", "research", ["weatherproof","models","catalogue","portfolio","evidence"], current)
             + '<p class="rail-label">Resources</p>' + nav_item("products", current)
             + group("Market tools", "tools", ["tools","charging","hedge","paper"], current)
-            + nav_item("data", current) + nav_item("opensource", current) + nav_item("updates", current)
+            + nav_item("data", current) + nav_item("notes", current) + nav_item("opensource", current) + nav_item("updates", current)
             + nav_item("about", current) + '</nav>')
 
 
@@ -248,4 +247,4 @@ def footer(analytics=False):
                '<a href="/about/#privacy">Privacy details</a></p><div><button type="button" data-analytics-choice="no">Decline</button>'
                '<button type="button" data-analytics-choice="yes">Allow</button></div></section>') if analytics else ""
     return (f'<footer class="workspace-footer wrap"><span>TeraLab · <a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn">Mohammad Allahdadi</a></span>'
-            f'<div><a href="{repository_url()}">Source repository</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>{choice}</div></footer>{consent}')
+            f'<div><a href="{repository_url()}">Source repository</a><a href="{LINKEDIN_PAGE}" rel="noreferrer">TeraLab on LinkedIn</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>{choice}</div></footer>{consent}')

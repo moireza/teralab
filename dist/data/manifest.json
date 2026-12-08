@@ -338,8 +338,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 74702,
-      "sha256": "7ee547c9fb67a2395d57333009573a0bd529d3fa126aae13439fcac63de0e0e0"
+      "bytes": 77545,
+      "sha256": "7d6f15c54ed06dd7845703d717952a7f9807214f265f981b9531e40a2fe5bfae"
     },
     {
       "path": "/data/individual-months.json",
@@ -433,8 +433,8 @@
     },
     {
       "path": "/data/model-lab-method.md",
-      "bytes": 12135,
-      "sha256": "cf9cdb419863a766d811110822c66ec7b68779ed5e1fbb7b7adfaa007a24c2fd"
+      "bytes": 12140,
+      "sha256": "81b41d8833adbecb14c012762fc05687759e6012772a0230fb044e312c77becc"
     },
     {
       "path": "/data/model-lab-months.json",

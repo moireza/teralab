@@ -23,7 +23,7 @@ LOCATIONS = {
 FIELDS = {"temperature": ("temperature_2m", "temp"), "wind": ("wind_speed_10m", "wspd"),
           "rain": ("precipitation", "prcp")}
 OBSERVED = {"isd_lite", "metar", "dwd_poi", "ghcnh"}
-UA = "Kraftobservatoriet/1.0 (+https://kraftobservatoriet-no2.moireza.chatgpt.site/)"
+UA = "Kraftobservatoriet/1.0 (+https://teralab.no/)"
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".weather-cache"
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"

@@ -135,7 +135,7 @@ def tools_page(spot=None, settled=None):
         'checks the timestamps, quote age and contract week. It reports the model and midpoint errors, '
         'wins, losses, ties and pending cases. Retain the original quotes and forecast receipts.</li></ol>'
         '<p><code>python market_check.py my-market.csv --as-of 2026-12-05T21:00:00Z</code></p>'
-        + linkrow([("Source and full method", "/downloads/power-observatory-source.zip"),
+        + linkrow([("Source and full method", "https://github.com/moireza/teralab/archive/refs/heads/main.zip"),
                    ("EEX Nordic power contracts", "https://www.eex.com/en/markets/power/nordic-power-markets")])
         + '</details>')
     series_source = spot.get("source") or "NO2 auction archive"
@@ -168,7 +168,7 @@ def tools_page(spot=None, settled=None):
         local_method,
         major("Downloads"),
         '<div class="actions">'+button("Excel workbook", "/downloads/TeraLab.xlsx", "solid")+
-        button("Download open source", "/downloads/power-observatory-source.zip", "outline")+'</div>',
+        button("Download open source", "https://github.com/moireza/teralab/archive/refs/heads/main.zip", "outline")+'</div>',
         '<script src="/assets/tools.js" defer></script>',
     ]
     full("/tools/", "Electricity cost and paper trading tools",

@@ -8,12 +8,11 @@ Use Python 3.12 and Git. These commands run against the bundled data without a n
 
 ```sh
 python3 scripts/build_site.py
-python3 scripts/package_release.py
 python3 scripts/verify_site.py
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-Open the site locally with `python3 -m http.server 8000 --directory dist`. Page templates live in `scripts/`, model code and methods in `research/`, and public forecast receipts in `dist/data/`. Submit edits to the source templates or model code. The publisher builds the release archives.
+Open the site locally with `python3 -m http.server 8000 --directory dist`. Page templates live in `scripts/`, model code and methods in `research/`, and public forecast receipts in `dist/data/`. Submit edits to the source templates or model code.
 
 ## Propose a model
 

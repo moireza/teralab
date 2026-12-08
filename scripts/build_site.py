@@ -17,6 +17,7 @@ from tools_page import tools_page
 from regional_pages import regional_register, national_pages, regional_area_pages
 from market_workbook import build_workbook
 from model_lab_page import model_lab_page
+from notes import build_notes
 from update_page import update_page
 from ui import CHART_FILES, DATA, DIST, HOST, ZONES, read
 
@@ -52,6 +53,7 @@ def build():
     tools_page()
     about()
     open_source()
+    build_notes()
     for obsolete in (DIST / 'assets/chart-data').glob('*.json'):
         if obsolete not in CHART_FILES:
             obsolete.unlink()

@@ -1,4 +1,4 @@
-# TeraLab
+# <img src="dist/assets/teralab-mark.svg" alt="TeraLab logo" height="34"> TeraLab
 
 We forecast power prices across Norway’s five bidding zones. Compare the models before the auction, then check how close each forecast came after delivery. The dashboard and model code are open source, and the original forecasts stay public.
 
@@ -8,7 +8,7 @@ We forecast power prices across Norway’s five bidding zones. Compare the model
 
 For delivery on **8 December 2026** in southwestern Norway (NO2), Anchored Chronos-Bolt forecast **227.13 EUR/MWh** and NBEATSx forecast **283.17 EUR/MWh**. For a buyer budgeting 100 MWh at the daily average price, the two wholesale cost estimates differ by about **EUR 5,600**. You can inspect both forecasts as they were issued. [Open the dated record](https://teralab.no/forecasts/norway/2026-12-08/)
 
-![Individual model forecasts of daily wholesale electricity prices in NO1 through NO5 for 8 December 2026, in EUR/MWh](docs/forecast-example.png)
+![Individual model forecasts of daily wholesale electricity prices in NO1 through NO5 for 8 December 2026, in EUR/MWh](docs/forecast-example.svg)
 
 ## Put the forecasts to work
 

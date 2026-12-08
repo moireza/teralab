@@ -10,7 +10,6 @@ import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
-from site_host import promote
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dist/data"
@@ -166,7 +165,6 @@ def issue_and_score(python, options):
     if not options.skip_receipt:
         write_receipt({"startedAt": now.isoformat(), "finishedAt": clock().isoformat(), "target": target, "operator": options.audit_origin,
                        "steps": results, "status": "complete" if all(r["status"] not in ("failed","timeout","cutoff-passed") for r in results) else "partial"})
-    promote()
     subprocess.run([sys.executable, str(ROOT / "scripts/build_site.py")], check=True)
     return any(r["status"] in ("failed","timeout","cutoff-passed") for r in results)
 

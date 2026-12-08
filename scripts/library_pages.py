@@ -3,7 +3,7 @@ from ui import *
 from model_pages import NAMES
 from current import current_panel
 from individual_forecasts import LIVE_RESULTS
-from site_host import GITHUB, LINKEDIN, repository_url
+from site_host import GITHUB, LINKEDIN, SOURCE_ZIP, repository_url
 
 PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
 
@@ -121,7 +121,7 @@ def catalogue(m,w):
     refs=table(['Provider or product','Use in this release','Reuse basis'],[[href(a,url,'textlink',True),e(b),e(c)] for a,b,c,url in src],safe=True)
     official=[(x['name'],x['url']) for x in m['sources'] if x['id'] in ('capacity','svk','fingrid','entsoe')]
     api=disclosure('Browse machine-readable snapshots',linkrow([('All individual price forecasts', '/data/individual-price-forecasts.csv'), ('National model scorecard','/data/individual-price-scorecard.json'),('Release and freshness','/updates/'),('NVE latest week','/data/nve-current.json'),('Elhub latest complete day','/data/elhub-current.json'),('Market','/data/market.json'),('Weather','/data/weather.json'),('Price models','/data/price.json'),('Settlement references','/data/esett-reference.json'),('Power system','/data/system.json'),('Dataset manifest','/data/manifest.json'),('Forward model scorecard','/data/live-scorecard.json'),('Weather verification register','/data/weather-forward.json'),('Balancing market','/data/balancing.json'),('Standalone forecast replay','/downloads/price-research.zip'),('Flexible demand replay','/downloads/flex-research.zip')]))
-    body=head('Data and downloads.','Download price forecasts for NO1 to NO5, power prices, reservoir levels and station weather.')+'<div class="actions">'+button('Download complete source release','/downloads/power-observatory-source.zip','solid')+button('Download Excel','/downloads/TeraLab.xlsx','outline')+button('Download Git bundle','/downloads/norway-power-observatory.bundle','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
+    body=head('Data and downloads.','Download price forecasts for NO1 to NO5, power prices, reservoir levels and station weather.')+'<div class="actions">'+button('Download complete source release',SOURCE_ZIP,'solid')+button('Download Excel','/downloads/TeraLab.xlsx','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
     full('/data/','Open Norwegian power market data catalogue','Download reservoir archives, electricity prices, hydrology, weather, price-model outputs and documentation.','<div class="wrap content">'+body+'</div>','Data')
 
 
@@ -136,16 +136,14 @@ def open_source():
         filename = path + ".txt"
         (folder / filename).write_bytes((ROOT / path).read_bytes())
         references.append((label, route + filename))
-    github = repository_url() == GITHUB
-    clone = GITHUB + ".git" if github else "https://teralab.no/source.git"
-    actions = (button("View on GitHub", GITHUB, "solid") if github else "") + button("Download source", "/downloads/power-observatory-source.zip", "outline" if github else "solid")
+    clone = GITHUB + ".git"
+    actions = button("View on GitHub", GITHUB, "solid") + button("Download source", SOURCE_ZIP, "outline")
     body = (head("TeraLab source code.", "Run the forecast dashboard locally or use its daily prices in your own analysis.")
             + '<div class="actions">' + actions + button("Get the forecast CSV", "/data/individual-price-forecasts.csv", "outline") + '</div>'
             + '<div class="cols space">' + card("Clone and run", '<pre class="source-command"><code>git clone ' + e(clone)
             + ' teralab\ncd teralab\npython3 -m http.server 8000 --directory dist</code></pre><p class="hint">Open localhost on port 8000. The dashboard ships ready to run.</p>')
             + card("Work with the forecasts", linkrow([("Individual forecasts", "/forecasts/model-portfolios/"), ("Excel workbook", "/downloads/TeraLab.xlsx"), ("Release history", "/updates/")]))
-            + '</div>' + disclosure("Project files and reuse terms", linkrow(references))
-            + disclosure("Offline Git bundle", linkrow([("Download Git history", "/downloads/norway-power-observatory.bundle")])))
+            + '</div>' + disclosure("Project files and reuse terms", linkrow(references)))
     full(route, "Open-source Norwegian power forecasting", "Clone the open TeraLab forecast models, download dated Norwegian electricity prices and reproduce the results.", '<div class="wrap content">' + body + '</div>')
 
 

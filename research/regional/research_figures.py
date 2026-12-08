@@ -1,13 +1,16 @@
-"""Render the public architecture and historical forecast-skill figures from the frozen study."""
+"""Render the public architecture, historical forecast-skill and README example figures from frozen data."""
 import csv
 from datetime import date, timedelta
 from io import StringIO
 import json
 from pathlib import Path
+import sys
+import tempfile
 from xml.sax.saxutils import escape
 
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Rectangle
@@ -17,12 +20,18 @@ from combination_rules import ARCHITECTURES, LABELS, MODELS, ZONES
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import brand  # noqa: E402
+
 DATA = ROOT / "dist/data"
 ASSETS = ROOT / "dist/assets"
 WIDTH = 860
-PAPER, PANEL, GRID = "#191b1d", "#252a2d", "#414a4d"
-INK, MUTED = "#f4f4ee", "#bcc6c5"
-CORAL, MINT, STEEL, GOLD = "#f6a28d", "#9cdbca", "#aabedb", "#dec594"
+# The site's dark workspace and chart colours (brand.py, ui.py), so the figures match teralab.no.
+PAPER, PANEL, GRID = brand.NIGHT, brand.PANEL, brand.LINE
+INK, MUTED = brand.INK, brand.DIM
+CORAL, MINT, STEEL, GOLD = "#ff8174", "#83d2bb", "#8da6ff", "#e4ba74"
+# The README example is the dated record the README text cites, so it never needs refreshing.
+EXAMPLE_DAY = "2026-12-08"
 REFERENCE = "availableBaseline"
 NAMES = {**LABELS, REFERENCE: "Issue-time benchmark", "previousDayMarket": "Previous-day area price"}
 BLOCK_DAYS, DRAWS, SEED = 7, 2500, 171
@@ -44,19 +53,30 @@ def canvas(title, subtitle, height, width=WIDTH):
     label(ax, margin, 32, title, 24, weight="semibold")
     label(ax, margin, 61, subtitle, 13.5 if width == WIDTH else 15, MUTED)
     if width == WIDTH:
-        label(ax, width-margin, 32, "TeraLab", 14, CORAL, "bold", "right")
+        logo(fig, ax, width-margin, 32)
     line(ax, [margin, width-margin], [82, 82])
     return fig, ax
 
 
-def save(fig, filename, title, description):
+def logo(fig, ax, right, y, size=24):
+    """The TeraLab mark and wordmark, right-aligned at (right, y)."""
+    word = ax.text(right, y, brand.NAME, fontsize=15, color=INK, weight="semibold", ha="right", va="center")
+    left = ax.transData.inverted().transform(word.get_window_extent(fig.canvas.get_renderer()))[0][0]
+    scale = size / (brand.HEIGHT + brand.STROKE)
+    x0, y0 = left - 9 - (brand.WIDTH + brand.STROKE) * scale, y - size / 2
+    for points in brand.polylines():
+        xs, ys = zip(*((x0 + (px + brand.STROKE/2) * scale, y0 + (py + brand.STROKE/2) * scale) for px, py in points))
+        ax.plot(xs, ys, color=brand.SALMON, linewidth=brand.STROKE * scale, solid_capstyle="round", solid_joinstyle="round")
+
+
+def save(fig, filename, title, description, folder=ASSETS):
     out = StringIO()
     fig.savefig(out, format="svg", metadata={"Title": title, "Creator": "TeraLab", "Date": None})
     plt.close(fig)
     svg = out.getvalue().replace("<svg ", '<svg role="img" aria-labelledby="title description" ', 1)
     svg = svg.replace("<title>", '<title id="title">', 1)
     svg = svg.replace("</title>", '</title>\n <desc id="description">' + escape(description) + "</desc>", 1)
-    (ASSETS / filename).write_text("\n".join(row.rstrip() for row in svg.splitlines()) + "\n", encoding="utf-8")
+    (folder / filename).write_text("\n".join(row.rstrip() for row in svg.splitlines()) + "\n", encoding="utf-8")
 
 
 def architecture_icon(ax, x, y, family):
@@ -345,7 +365,55 @@ def compact_accuracy(title, period, days, scores, order, lower, upper, descripti
     save(fig, "regional-historical-accuracy-narrow.svg", title, description)
 
 
+def forecast_example(day=EXAMPLE_DAY):
+    """The README table: every model's issued forecast for one delivery day, as the site's forecast table."""
+    with (DATA / "individual-price-forecasts.csv").open(newline="") as source:
+        values = {(r["model"], r["area"]): float(r["forecast_EUR_MWh"]) for r in csv.DictReader(source) if r["delivery"] == day}
+    if set(values) != {(m, z) for m in MODELS for z in ZONES}:
+        raise ValueError(f"The README example needs all seven models in all five areas on {day}")
+    delivery = date.fromisoformat(day)
+    title = "Norwegian day-ahead forecasts"
+    fig, ax = canvas(title, f"Delivery on {delivery.day} {delivery:%B %Y}   ·   Daily mean   ·   EUR/MWh", 450)
+    left, cell = 300, 106.4
+    for i, zone in enumerate(ZONES):
+        x = left + (i + 1) * cell
+        label(ax, x, 110, zone, 14, weight="semibold", align="right")
+        label(ax, x, 129, {"NO1": "Eastern", "NO2": "Southwestern", "NO3": "Central", "NO4": "Northern", "NO5": "Western"}[zone],
+              12, MUTED, align="right")
+    label(ax, 28, 110, "Model", 14, MUTED, "semibold")
+    low = {z: min(MODELS, key=lambda m: values[m, z]) for z in ZONES}
+    high = {z: max(MODELS, key=lambda m: values[m, z]) for z in ZONES}
+    for row, model in enumerate(MODELS):
+        y = 166 + row * 34
+        line(ax, [28, 832], [y - 17, y - 17], width=0.6)
+        label(ax, 28, y, LABELS[model], 14)
+        for i, zone in enumerate(ZONES):
+            color = MINT if low[zone] == model else CORAL if high[zone] == model else INK
+            label(ax, left + (i + 1) * cell, y, f"{values[model, zone]:.2f}", 14, color,
+                  "semibold" if color != INK else "normal", "right")
+    line(ax, [28, 832], [387, 387], width=0.6)
+    for x, color, text in ((28, MINT, "Lowest"), (110, CORAL, "Highest")):
+        ax.plot(x + 5, 414, marker="o", markersize=6, color=color)
+        label(ax, x + 16, 414, text, 13, MUTED)
+    label(ax, 832, 414, f"teralab.no/forecasts/norway/{day}/", 13, MUTED, align="right")
+    rows = ". ".join(f"{LABELS[m]}: " + ", ".join(f"{z} {values[m, z]:.2f}" for z in ZONES) for m in MODELS)
+    save(fig, "forecast-example.svg", title,
+         f"Individual model forecasts of the daily mean wholesale price for delivery on {delivery.day} {delivery:%B %Y} "
+         f"in EUR/MWh, as issued before the auction. {rows}.", ROOT / "docs")
+
+
+def site_fonts():
+    """Register Geist, the site's typeface, so the SVG text is drawn as outlines in the same face."""
+    folder = Path(tempfile.mkdtemp())
+    for weight in (400, 600):
+        path = folder / f"geist-{weight}.ttf"
+        path.write_bytes(brand.geist(weight))
+        font_manager.fontManager.addfont(str(path))
+
+
 if __name__ == "__main__":
-    with plt.rc_context({"font.family": "DejaVu Sans", "svg.fonttype": "none", "svg.hashsalt": "TeraLab regional figures"}):
+    site_fonts()
+    with plt.rc_context({"font.family": ["Geist", "DejaVu Sans"], "svg.fonttype": "path", "svg.hashsalt": "TeraLab regional figures"}):
         forecast_method(json.loads((DATA / "model-lab-protocol.json").read_text()))
         historical_accuracy(json.loads((DATA / "model-combinations.json").read_text())["test"])
+        forecast_example()

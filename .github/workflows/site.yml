@@ -1,0 +1,104 @@
+name: Build and publish TeraLab
+# One file serves both repositories:
+#   moireza/teralab-ops (private, canonical): verify, then copy the public tree to moireza/teralab.
+#   moireza/teralab (public mirror): verify, then deploy dist/ to GitHub Pages (teralab.no).
+# The publish and deploy jobs always build and verify the newest main themselves. A re-run, a late run
+# or a run whose queued successor was cancelled therefore publishes the latest data, never older data.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the site
+        run: python3 scripts/build_site.py
+      - name: Verify pages, receipts, workbook and collectors
+        run: |
+          python3 scripts/verify_site.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+
+  publish:
+    needs: verify
+    if: github.repository == 'moireza/teralab-ops' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: moireza/teralab
+          ssh-key: ${{ secrets.PUBLIC_DEPLOY_KEY }}
+          path: .public
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify the newest main
+        run: |
+          python3 scripts/build_site.py
+          python3 scripts/verify_site.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Copy the public tree
+        # Only these paths are public. Anything else in this repository stays private.
+        run: |
+          find .public -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a README.md CONTRIBUTING.md CITATION.cff NOTICE.md LICENSE .gitignore .github dist docs research scripts .public/
+          mkdir .public/content && cp -a content/notes .public/content/
+      - name: Push to moireza/teralab
+        working-directory: .public
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The public tree is unchanged."
+            exit 0
+          fi
+          git -c user.name='TeraLab publisher' -c user.email='41898282+github-actions[bot]@users.noreply.github.com'             commit -q -m 'Publish the open Norwegian power research release'
+          git push origin HEAD:main
+
+  deploy:
+    needs: verify
+    if: github.repository == 'moireza/teralab' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify the newest main
+        run: |
+          python3 scripts/build_site.py
+          python3 scripts/verify_site.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

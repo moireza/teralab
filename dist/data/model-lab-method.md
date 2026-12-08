@@ -66,4 +66,4 @@ python3 scripts/build_site.py
 python3 scripts/verify_site.py
 ```
 
-The scheduled publisher timestamps each challenger release and links it to the original five-area forecast. It adds the first complete outcome after delivery. The source download includes the TeraLab implementation, the fixed training data, CPU settings, chart code and every forecast and procurement decision. Each upstream dependency retains its own licence. [Source download](https://teralab.no/downloads/power-observatory-source.zip)
+The scheduled publisher timestamps each challenger release and links it to the original five-area forecast. It adds the first complete outcome after delivery. The source download includes the TeraLab implementation, the fixed training data, CPU settings, chart code and every forecast and procurement decision. Each upstream dependency retains its own licence. [Source download](https://github.com/moireza/teralab/archive/refs/heads/main.zip)
