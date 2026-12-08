@@ -5,7 +5,8 @@ from hashlib import sha256
 from discovery import integration_tags, search_settings
 import json
 import math
-from site_host import GITHUB, LINKEDIN, public_origin, repository_url
+from brand import TAGLINE
+from site_host import GITHUB, LINKEDIN, LINKEDIN_PAGE, public_origin, repository_url
 from pathlib import Path
 from workspace import chrome, command_palette, footer
 
@@ -62,8 +63,13 @@ def page_schema(path, title, desc, modified):
             "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
     if modified:
         page["dateModified"] = modified
+    logo = {"@type": "ImageObject", "@id": HOST + "/#logo", "url": HOST + "/assets/teralab-logo-512.png",
+            "contentUrl": HOST + "/assets/teralab-logo-512.png", "width": 512, "height": 512, "caption": BRAND}
+    org = {"@type": "Organization", "@id": HOST + "/#organization", "name": BRAND, "url": HOST + "/",
+           "description": TAGLINE, "logo": logo, "image": {"@id": logo["@id"]}, "founder": {"@id": author["@id"]},
+           "sameAs": [url for url in (repository_url(), LINKEDIN_PAGE) if url.startswith("https://")]}
     graph = [{"@type": "WebSite", "@id": site_id, "url": HOST + "/", "name": BRAND, "inLanguage": "en",
-              "publisher": {"@id": author["@id"]}}, author, page]
+              "publisher": {"@id": org["@id"]}}, org, author, page]
     if path != "/":
         links = [("TeraLab", "/")]
         parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
@@ -148,8 +154,8 @@ def layout(path,title,desc,body,active="",payload=None,modified=None):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/ringedalsvatnet.webp">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
+<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website"><meta property="og:image" content="{HOST}/assets/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{BRAND} logo: {TAGLINE}"><meta name="twitter:image" content="{HOST}/assets/og-card.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 {features}{integrations}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>

@@ -11,6 +11,7 @@ STATE = ROOT / "scripts/site-origin.txt"
 CUSTOM = "https://teralab.no"
 MARKER = "/assets/teralab-site.txt"
 LINKEDIN = "https://www.linkedin.com/in/moireza/"
+LINKEDIN_PAGE = ""  # TeraLab company page, e.g. https://www.linkedin.com/company/teralab/
 GITHUB = "https://github.com/moireza/teralab"
 GITHUB_STATE = ROOT / "scripts/github-origin.txt"
 
