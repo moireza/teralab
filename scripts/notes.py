@@ -3,6 +3,7 @@
 The schema is documented in content/notes/README.md. An invalid note stops the build with the folder name in the error.
 """
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from email.utils import format_datetime
 import json
 from pathlib import Path
@@ -107,8 +108,10 @@ def summary(text, limit=155):
     return flat if len(flat) <= limit else flat[:limit].rsplit(" ", 1)[0] + "…"
 
 
-def note_card(note, heading):
-    """One note as a feed post: avatar and date, the full text, the chart in full width, then sources and links."""
+def note_card(note, heading=None):
+    """One note as a feed post: avatar and date, the full text, the chart in full width, then sources and links.
+
+    The chart links to the LinkedIn post (or the company page until the post exists) to send readers there."""
     url = f"/notes/{note['slug']}/"
     width, height = note["size"]
     text = "".join("<p>" + "<br>".join(e(line) for line in part.splitlines()) + "</p>" for part in paragraphs(note["text"]))
@@ -120,17 +123,20 @@ def note_card(note, heading):
     if linkedin:
         links.append(f'<a href="{e(linkedin)}" target="_blank" rel="noreferrer">See on LinkedIn</a>')
     links.append(f'<a href="{url}">Permalink</a>')
+    image = f'<img class="note-image" src="{url}{note["image"]}" alt="{e(note["alt"])}" lang="nb" width="{width}" height="{height}">'
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
             f'<div><strong>TeraLab</strong><a class="note-date" href="{url}"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></a></div></header>'
-            f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}><div class="note-text" lang="nb">{text}</div>'
-            f'<img class="note-image" src="{url}{note["image"]}" alt="{e(note["alt"])}" lang="nb" width="{width}" height="{height}">'
-            f'<footer class="note-foot">{"".join(links)}</footer></article>')
+            + (f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}>' if heading else "")
+            + f'<div class="note-text" lang="nb">{text}</div>'
+            + (f'<a class="note-image-link" href="{e(linkedin)}" target="_blank" rel="noopener" title="Open the post on LinkedIn">{image}</a>' if linkedin else image)
+            + f'<footer class="note-foot">{"".join(links)}</footer></article>')
 
 
 def note_body(note):
     sources = "".join(f'<li><a class="textlink" href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>'
                       f' <span class="muted">(retrieved {day(s["retrieved"])})</span></li>' for s in note["sources"])
-    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">News</a></p></div><div class="note-feed">{note_card(note, "h1")}'
+    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">News</a></p><h1 class="note-title" lang="nb">{e(note["title"])}</h1></div>'
+            f'<div class="note-feed">{note_card(note)}'
             f'<h2 class="note-sources-title">Sources</h2><ul class="note-sources">{sources}</ul>'
             '<p class="footlinks rule"><a class="textlink" href="/notes/">All news</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
 
@@ -171,9 +177,12 @@ def feed(notes):
     return ET.tostring(rss, encoding="utf-8", xml_declaration=True)
 
 
-def build_notes(content=CONTENT, out=DIST / "notes"):
-    """Rebuild out/ from scratch so a deleted note also leaves the sitemap."""
-    notes = load_notes(content)
+def build_notes(content=CONTENT, out=DIST / "notes", today=None):
+    """Rebuild out/ from scratch so a deleted note also leaves the sitemap.
+
+    Every note is validated, but a note is published only from its date (Oslo time), so posts can be planned ahead."""
+    today = today or datetime.now(ZoneInfo("Europe/Oslo")).date()
+    notes = [n for n in load_notes(content) if n["date"] <= today]
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     write = lambda path, html: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(html, encoding="utf-8"))

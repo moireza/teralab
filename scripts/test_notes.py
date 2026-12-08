@@ -1,3 +1,4 @@
+from datetime import date
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,6 +6,8 @@ import unittest
 from xml.etree import ElementTree as ET
 
 from notes import build_notes
+
+LATER = date(2026, 12, 31)  # Fixed "today" so the tests do not depend on when they run.
 
 # Signature and IHDR header are all the build reads: 800 x 450 pixels.
 CHART = b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + (800).to_bytes(4, "big") + (450).to_bytes(4, "big") + b"\x08\x02\x00\x00\x00"
@@ -30,7 +33,7 @@ class NotesTest(unittest.TestCase):
         with TemporaryDirectory() as directory:
             content, out = Path(directory, "content"), Path(directory, "notes")
             write(content, "2026-12-09-strompris-no2", note())
-            build_notes(content, out)
+            build_notes(content, out, today=LATER)
             page = (out / "strompris-no2/index.html").read_text(encoding="utf-8")
             self.assertIn('<html lang="en">', page)
             self.assertIn('<div class="note-text" lang="nb">', page)
@@ -49,15 +52,29 @@ class NotesTest(unittest.TestCase):
             self.assertEqual(item.findtext("link"), "https://teralab.no/notes/strompris-no2/")
             self.assertEqual(item.find("enclosure").get("url"), "https://teralab.no/notes/strompris-no2/chart.png")
 
+    def test_future_notes_wait_and_the_chart_links_to_linkedin(self):
+        with TemporaryDirectory() as directory:
+            content, out = Path(directory, "content"), Path(directory, "notes")
+            write(content, "2026-12-09-strompris-no2", note(linkedin_url="https://www.linkedin.com/feed/update/urn:li:activity:1/"))
+            write(content, "2026-12-10-neste-sak", note(date="2026-12-10", slug="neste-sak", title="Neste sak"))
+            build_notes(content, out, today=date(2026, 12, 9))
+            self.assertFalse((out / "neste-sak").exists())
+            self.assertNotIn("neste-sak", (out / "feed.xml").read_text(encoding="utf-8"))
+            page = (out / "strompris-no2/index.html").read_text(encoding="utf-8")
+            self.assertIn('<a class="note-image-link" href="https://www.linkedin.com/feed/update/urn:li:activity:1/"', page)
+            self.assertIn('<h1 class="note-title" lang="nb">Strømprisen i NO2 tok fri</h1>', page)
+            build_notes(content, out, today=date(2026, 12, 10))
+            self.assertTrue((out / "neste-sak/index.html").is_file())
+
     def test_deleted_note_leaves_the_site(self):
         with TemporaryDirectory() as directory:
             content, out = Path(directory, "content"), Path(directory, "notes")
             write(content, "2026-12-09-strompris-no2", note())
-            build_notes(content, out)
+            build_notes(content, out, today=LATER)
             (content / "2026-12-09-strompris-no2/note.json").unlink()
             (content / "2026-12-09-strompris-no2/chart.png").unlink()
             (content / "2026-12-09-strompris-no2").rmdir()
-            build_notes(content, out)
+            build_notes(content, out, today=LATER)
             self.assertFalse((out / "strompris-no2").exists())
 
     def test_rejects_invalid_notes(self):

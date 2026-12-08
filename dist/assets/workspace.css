@@ -538,6 +538,9 @@ body dialog:not([open]) {display:none}
 .note-text p {margin:0 0 .8rem;line-height:1.55}
 .note-tags {color:var(--salmon)}
 .note-image {display:block;width:100%;height:auto}
+.note-image-link {display:block}
+.note-image-link:hover .note-image,.note-image-link:focus-visible .note-image {opacity:.92}
+.pagehead h1.note-title {font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.03em;line-height:1.08;max-width:35rem}
 .note-foot {display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);font-size:.86rem;color:var(--dim)}
 .note-sources-title {font-size:1.1rem;margin:.6rem 0 .3rem}
 .note-sources {margin:0;padding-left:1.1rem}

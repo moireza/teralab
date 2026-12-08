@@ -8,7 +8,7 @@ Short Norwegian posts, each with one chart and its sources. `scripts/notes.py` r
 - `/notes/<slug>/`: one page per note, with the chart as `og:image` for link previews and `NewsArticle` structured data for search engines and AI answers
 - `/notes/feed.xml`: RSS 2.0
 
-The pages appear in the sitemap and the search manifest automatically, so the next IndexNow run picks them up. Every push to `main` builds and publishes the site, so a committed note is live a few minutes later.
+The pages appear in the sitemap and the search manifest automatically, so the next IndexNow run picks them up. A note is published from its `date` (Oslo time). A note dated today is live a few minutes after it is pushed to `main`. A note dated later waits, and the daily 06.05 build publishes it on its date, so posts can be planned ahead. The chart links to `linkedin_url`, or to the TeraLab company page until the post exists, so readers who click the chart land on LinkedIn.
 
 ## One folder per note
 
@@ -49,7 +49,7 @@ Every field is required, and no other fields are allowed.
 | `image` | A lowercase `.png` file name in the same folder, normally `chart.png`. |
 | `alt` | A description of the chart for screen readers, at most 400 characters. |
 | `sources` | At least one `{name, url, retrieved}`. `url` must use `https://` and `retrieved` is `YYYY-MM-DD`. Check the licence in `NOTICE.md` before you use a new source. |
-| `linkedin_url` | `null`, or the `https://www.linkedin.com/...` address of the post once it is published. |
+| `linkedin_url` | `null`, or the `https://www.linkedin.com/...` address of the post once it is published. Fill it in as soon as the post is live, so the chart and «See on LinkedIn» send traffic to the post. |
 | `tags` | A list of lowercase words, which can be empty. |
 
 An invalid note stops the build, and the error names its folder. Check a note locally before you commit it:

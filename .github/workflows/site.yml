@@ -8,6 +8,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # News posts are published from their date. The morning build puts planned posts live well before they go out on LinkedIn.
+  schedule:
+    - cron: '5 6 * * *'
+      timezone: Europe/Oslo
   workflow_dispatch:
 permissions:
   contents: read
