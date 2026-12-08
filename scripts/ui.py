@@ -53,11 +53,11 @@ def zone_map(current,section="market",hero=False):
         attr=f' data-hero-zone="{z}"' if hero else ''
         paths.append(f'<a href="{zone_url(section,z)}" aria-label="Explore {z}, {ZONES[z]}" aria-current="{str(current==z).lower()}"{attr}><title>{z}, {ZONES[z]}</title><path fill-rule="evenodd" d="{geom}"/></a>')
     return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
-def page_schema(path, title, desc, modified, lang="en"):
+def page_schema(path, title, desc, modified, article=None):
     site_id = HOST + "/#website"
     author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/", "sameAs": [LINKEDIN]}
     page = {"@type": "WebPage", "@id": HOST + path + "#page", "name": title,
-            "url": HOST + path, "description": desc, "inLanguage": lang,
+            "url": HOST + path, "description": desc, "inLanguage": "en",
             "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
     if modified:
         page["dateModified"] = modified
@@ -72,7 +72,7 @@ def page_schema(path, title, desc, modified, lang="en"):
         links = [("TeraLab", "/")]
         parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
                    ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker"),
-                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "Nyheter")]
+                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "News")]
         links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
         links.append((title, path))
         crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",
@@ -135,6 +135,9 @@ def page_schema(path, title, desc, modified, lang="en"):
                     "author": {"@id": author["@id"]}}
         graph.append(software)
         page["mainEntity"] = {"@id": software["@id"]}
+    if article:
+        graph.append(article)
+        page["mainEntity"] = {"@id": article["@id"]}
     return {"@context": "https://schema.org", "@graph": graph}
 
 
@@ -147,10 +150,10 @@ def share_image(image=None):
             f'<meta property="og:image:alt" content="{BRAND} logo: {e(TAGLINE)}"><meta name="twitter:image" content="{card}">')
 
 
-def layout(path,title,desc,body,active="",payload=None,modified=None,lang="en",image=None):
+def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,article=None):
     prefix = "Norwegian power prices and forecasts" if path == "/" else title
     rail, top, drawer = chrome(path)
-    schema = page_schema(path, prefix, desc, modified, lang)
+    schema = page_schema(path, prefix, desc, modified, article)
     settings = search_settings() if HOST == "https://teralab.no" else {}
     integrations = integration_tags(settings, path == "/")
     features = '<script src="/assets/workspace.js" defer></script>'
@@ -159,9 +162,9 @@ def layout(path,title,desc,body,active="",payload=None,modified=None,lang="en",i
     if "data-feed=" in body:
         features += '<script src="/assets/current.js" defer></script>'
     return f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="website">{share_image(image)}
+<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image)}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 {features}{integrations}</head>

@@ -1,0 +1,34 @@
+# TeraLab
+
+> TeraLab publishes open day-ahead electricity price forecasts for Norway's five bidding zones (NO1 to NO5). Seven models issue a dated forecast before each auction, and every forecast is scored against the settled price after delivery. Forecasts, scores, input data and code are public. Prices are in EUR/MWh.
+
+Each forecast is issued around 19.15 Oslo time for delivery two days later, keeps its original timestamp and SHA-256 hash, and is never revised after release. A model is named the live leader only after 30 matched delivery days in all five areas.
+
+## Forecasts and accuracy
+
+- [Forecast tracker](https://teralab.no/forecasts/): the latest forecasts for NO1 to NO5 from seven models
+- [Model accuracy](https://teralab.no/forecasts/model-portfolios/): live scores and historical tests of the models and their combinations
+- [Daily update log](https://teralab.no/updates/): when each model and data source last ran
+
+## Data
+
+- [Individual forecasts (CSV)](https://teralab.no/data/individual-price-forecasts.csv): one row per model, area and delivery day with forecast, issue time, settlement and absolute error
+- [Individual scorecard (JSON)](https://teralab.no/data/individual-price-scorecard.json)
+- [Excel workbook](https://teralab.no/downloads/TeraLab.xlsx)
+- [Data library](https://teralab.no/data/): reservoir levels, station weather, balancing prices and source terms
+
+## Research and tools
+
+- [Research results](https://teralab.no/research/)
+- [Power market](https://teralab.no/market/) and [weather](https://teralab.no/weather/) by bidding zone
+- [Calculators](https://teralab.no/tools/): charging window, business hedge and futures scenarios
+
+## News
+
+- [News](https://teralab.no/notes/): short posts in Norwegian on the Norwegian power market, each with one chart and its source ([RSS](https://teralab.no/notes/feed.xml))
+
+## About
+
+- [About the project](https://teralab.no/about/): methods and author (Mohammad Allahdadi)
+- [Open source](https://teralab.no/open-source/): code on [GitHub](https://github.com/moireza/teralab) under Apache 2.0; datasets keep their source terms
+- [LinkedIn](https://www.linkedin.com/company/teralab-no/)

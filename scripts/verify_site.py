@@ -106,7 +106,7 @@ def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
         page_url='/'+path.relative_to(DIST.parent).as_posix().split('/',1)[1]
-        assert doc.lang==('nb' if page_url.startswith('/notes/') else 'en') and doc.titles==1,path
+        assert doc.lang=='en' and doc.titles==1,path
         assert {'main','mobile-nav','command-palette','command-results','command-query'} <= doc.ids,path
         for raw in doc.hrefs:
             url=urlparse(urljoin(page_url,raw))

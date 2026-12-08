@@ -1,11 +1,11 @@
 # News (`/notes/`)
 
-The section is called News in the site menu and Nyheter on its Norwegian pages. Its address stays `/notes/`, and the content folder stays `content/notes/`.
+The section is called News. Its pages are in English, while each post's own title, text and chart description stay Norwegian and are marked `lang="nb"`. Its address stays `/notes/`, and the content folder stays `content/notes/`.
 
 Short Norwegian posts, each with one chart and its sources. `scripts/notes.py` renders them during `python3 scripts/build_site.py`:
 
 - `/notes/`: a feed of posts in a narrow column, newest first, each with the TeraLab avatar, the date, the full text, the chart in full width and a footer with the sources. The title is not shown in the post; it is the page title and the RSS title.
-- `/notes/<slug>/`: one page per note, `lang="nb"`, with the chart as `og:image` for link previews
+- `/notes/<slug>/`: one page per note, with the chart as `og:image` for link previews and `NewsArticle` structured data for search engines and AI answers
 - `/notes/feed.xml`: RSS 2.0
 
 The pages appear in the sitemap and the search manifest automatically, so the next IndexNow run picks them up. Every push to `main` builds and publishes the site, so a committed note is live a few minutes later.
