@@ -72,7 +72,7 @@ def page_schema(path, title, desc, modified, lang="en"):
         links = [("TeraLab", "/")]
         parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
                    ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker"),
-                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "Notater")]
+                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "Nyheter")]
         links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
         links.append((title, path))
         crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",

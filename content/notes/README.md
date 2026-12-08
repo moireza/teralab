@@ -1,4 +1,6 @@
-# Notes (`/notes/`)
+# News (`/notes/`)
+
+The section is called News in the site menu and Nyheter on its Norwegian pages. Its address stays `/notes/`, and the content folder stays `content/notes/`.
 
 Short Norwegian posts, each with one chart and its sources. `scripts/notes.py` renders them during `python3 scripts/build_site.py`:
 

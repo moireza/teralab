@@ -90,7 +90,7 @@ PAGES = {
     "paper": ("Paper futures desk", "/tools/#trader", "trade", "Tools", "trader trading quote bids asks strategy"),
     "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
     "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
-    "notes": ("Notes", "/notes/", "file", "Resources", "notater innlegg linkedin kommentar graf kilde norsk strømmarked"),
+    "notes": ("News", "/notes/", "file", "News", "news nyheter notater innlegg linkedin kommentar graf kilde norsk strømmarked"),
     "opensource": ("Open source", "/open-source/", "code", "Resources", "open-source code licence contributing citation quickstart"),
     "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
     "repository": ("Source repository", repository_url(), "code", "Resources", "Git GitHub community contributions clone open source"),
@@ -208,7 +208,7 @@ def chrome(path):
              '" data-run-state="' + state.lower() + '"><i class="health-light" aria-hidden="true"></i>'
              '<span class="update-word">Last check </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
     channels = [("Markets", "/market/", "Markets"), ("Forecasts", "/forecasts/", "Forecasts"),
-                ("Research", "/research/", "Research"), ("Tools", "/tools/", "Tools")]
+                ("Research", "/research/", "Research"), ("News", "/notes/", "News"), ("Tools", "/tools/", "Tools")]
     active = "Forecasts" if key == "forecast" else PAGES[key][3]
     primary = ''.join('<a href="' + url + '"' + (' aria-current="location"' if active == group_name else '')
                       + '>' + label + '</a>' for label, url, group_name in channels)

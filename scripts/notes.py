@@ -123,7 +123,7 @@ def note_card(note, heading):
     linkedin = note["linkedin_url"] or LINKEDIN_PAGE
     if linkedin:
         links.append(f'<a href="{e(linkedin)}" target="_blank" rel="noreferrer">Se på LinkedIn</a>')
-    links.append(f'<a href="{url}">Lenke til notatet</a>')
+    links.append(f'<a href="{url}">Lenke til saken</a>')
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
             f'<div><strong>TeraLab</strong><a class="note-date" href="{url}"><time datetime="{note["date"].isoformat()}">{norsk_dato(note["date"])}</time></a></div></header>'
             f'<{heading} class="sr-only">{e(note["title"])}</{heading}><div class="note-text">{text}</div>'
@@ -134,22 +134,22 @@ def note_card(note, heading):
 def note_body(note):
     sources = "".join(f'<li><a class="textlink" href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>'
                       f' <span class="muted">(hentet {norsk_dato(s["retrieved"])})</span></li>' for s in note["sources"])
-    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">Notater</a></p></div><div class="note-feed">{note_card(note, "h1")}'
+    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">Nyheter</a></p></div><div class="note-feed">{note_card(note, "h1")}'
             f'<h2 class="note-sources-title">Kilder</h2><ul class="note-sources">{sources}</ul>'
-            '<p class="footlinks rule"><a class="textlink" href="/notes/">Alle notater</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
+            '<p class="footlinks rule"><a class="textlink" href="/notes/">Alle nyheter</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
 
 
 def index_body(notes):
-    feed_items = "".join(note_card(n, "h2") for n in notes) if notes else '<p class="hint">Ingen notater ennå.</p>'
-    return ('<div class="pagehead"><h1>Notater</h1><p class="lede">Korte notater om strømmarkedet. Hvert notat har én graf og oppgir kilden.</p></div>'
+    feed_items = "".join(note_card(n, "h2") for n in notes) if notes else '<p class="hint">Ingen nyheter ennå.</p>'
+    return ('<div class="pagehead"><h1>Nyheter.</h1><p class="lede">Korte nyheter om strømmarkedet. Hver sak har én graf og oppgir kilden.</p></div>'
             f'<div class="note-feed">{feed_items}<p class="footlinks rule"><a class="textlink" href="/notes/feed.xml">RSS-feed</a></p></div>')
 
 
 def feed(notes):
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
-    for tag, text in (("title", "TeraLab notater"), ("link", HOST + "/notes/"), ("language", "nb"),
-                      ("description", "Korte notater om strømmarkedet fra TeraLab.")):
+    for tag, text in (("title", "TeraLab nyheter"), ("link", HOST + "/notes/"), ("language", "nb"),
+                      ("description", "Korte nyheter om strømmarkedet fra TeraLab.")):
         ET.SubElement(channel, tag).text = text
     for n in notes:
         item = ET.SubElement(channel, "item")
@@ -168,11 +168,11 @@ def build_notes(content=CONTENT, out=DIST / "notes"):
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     write = lambda path, html: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(html, encoding="utf-8"))
-    write(out / "index.html", layout("/notes/", "Notater", "Korte notater om strømmarkedet fra TeraLab, med graf og kilde.",
-                                     index_body(notes), lang="nb"))
+    write(out / "index.html", layout("/notes/", "Nyheter", "Korte nyheter om strømmarkedet fra TeraLab, med graf og kilde.",
+                                     '<div class="wrap content">' + index_body(notes) + "</div>", lang="nb"))
     for n in notes:
         folder = out / n["slug"]
-        write(folder / "index.html", layout(f"/notes/{n['slug']}/", n["title"], summary(n["text"]), note_body(n),
+        write(folder / "index.html", layout(f"/notes/{n['slug']}/", n["title"], summary(n["text"]), '<div class="wrap content">' + note_body(n) + "</div>",
                                             lang="nb", image=f"{HOST}/notes/{n['slug']}/{n['image']}"))
         (folder / n["image"]).write_bytes(n["chart"])
     (out / "feed.xml").write_bytes(feed(notes))
