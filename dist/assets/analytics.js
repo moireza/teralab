@@ -15,7 +15,8 @@
   }
   const region = tag.dataset.region;
   if (region !== "eu" && region !== "us") return;
-  const endpoint = "https://" + region + ".i.posthog.com/i/v0/e/";
+  // The EU project goes through PostHog's managed reverse proxy on our own domain, so blockers drop fewer events.
+  const endpoint = region === "eu" ? "https://e.teralab.no/i/v0/e/" : "https://" + region + ".i.posthog.com/i/v0/e/";
   const preference = "teralab.usage.v1";
   const session = "teralab.visit.v1";
   let reported = false;
