@@ -62,7 +62,7 @@ jobs:
           cp -a README.md CONTRIBUTING.md CITATION.cff NOTICE.md LICENSE .gitignore .github dist docs research scripts .public/
           mkdir .public/content && cp -a content/notes .public/content/
           # Operations material stays private even though it lives in public folders.
-          rm -f .public/research/price/OPERATIONS.md .public/scripts/compare_publishers.py .public/scripts/test_compare_publishers.py
+          rm -f .public/research/price/OPERATIONS.md
       - name: Refuse to publish anything that looks like a secret
         run: |
           if grep -rIlE 'BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-|AIza[0-9A-Za-z_-]{30,}' .public --exclude-dir=.git; then
