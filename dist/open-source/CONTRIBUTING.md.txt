@@ -16,7 +16,7 @@ Open the site locally with `python3 -m http.server 8000 --directory dist`. Page 
 
 ## Propose a model
 
-Specify the target, horizon, units and information available at decision time. Compare with the previous-day price on identical delivery days. Document the training and holdout windows, missing inputs and runtime. Add a new model version or a dated correction when specifications change. Preserve issued values and their recorded timestamps. [Price methods](research/regional/README.md) · [Operating instructions](research/price/OPERATIONS.md)
+Specify the target, horizon, units and information available at decision time. Compare with the previous-day price on identical delivery days. Document the training and holdout windows, missing inputs and runtime. Add a new model version or a dated correction when specifications change. Preserve issued values and their recorded timestamps. [Price methods](research/regional/README.md)
 
 ## Published data
 
