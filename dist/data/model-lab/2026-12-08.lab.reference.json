@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "type": "previous_day_market_reference",
+  "target": "2026-12-08",
+  "referenceDay": "2026-12-07",
+  "observedAt": "2026-12-09T18:17:42.224861+00:00",
+  "forecastSha256": "0aa8a71cbbe5aafbd79c74a313e75adae728e99499ba52406e110ac3efd78f95",
+  "settlementSha256": "57e97c640fcbfff0a88db54ad350fa8247c7c9d8b23b477c2b18f21ce4017158",
+  "prices": {
+    "NO1": 221.114167,
+    "NO2": 229.662812,
+    "NO3": 132.874896,
+    "NO4": 15.763958,
+    "NO5": 215.497292
+  },
+  "source": {
+    "from": "2026-12-07",
+    "through": "2026-12-07",
+    "retrievedAt": "2026-12-09T18:17:42Z",
+    "physicalHours": 24,
+    "nativeIntervalsPerZone": 96,
+    "sourceRequests": [
+      {
+        "from": "2026-12-07",
+        "stopExclusive": "2026-12-08",
+        "observedAt": "2026-12-09T18:17:42Z",
+        "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-06T23%3A00%3A00.000Z&end=2026-12-07T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+        "sourceSha256": "50d9c598bd6700fdee7b3c927558a397f88e2a9c30b8f296fd4e5f525eaffeda",
+        "sourceAreaRows": 480,
+        "usableAreaRows": 480,
+        "invalid": {},
+        "derivedSha256": "b479d753e0c254bd59750bf20c21d5a8baa3c5725097893c9e6b087302ef687c"
+      }
+    ],
+    "licence": "CC0 1.0",
+    "derivedSha256": "d1d56d597270cfe9d7e056bf8f46b2fe9833d94c03b26cfedb490da5948e2611"
+  }
+}

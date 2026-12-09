@@ -1,10 +1,4 @@
 area,weekEnding,issued,observedPublished,estimatedActualTwh,inflowOutlookTwh,priorWeekTwh,absoluteErrorTwh,persistenceAbsoluteErrorTwh,outcome,forecastSource,actualSource
-NO,2026-09-06,2026-09-01,2026-09-09,2.0,1.9,1.5,0.1,0.5,win,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
-NO1,2026-09-06,2026-09-01,2026-09-09,0.3,0.3,0.2,0.0,0.1,win,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
-NO2,2026-09-06,2026-09-01,2026-09-09,0.5,0.3,0.2,0.2,0.3,win,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
-NO3,2026-09-06,2026-09-01,2026-09-09,0.3,0.5,0.2,0.2,0.1,loss,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
-NO4,2026-09-06,2026-09-01,2026-09-09,0.4,0.4,0.4,0.0,0.0,tie,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
-NO5,2026-09-06,2026-09-01,2026-09-09,0.5,0.5,0.4,0.0,0.1,win,https://www.nve.no/media/20394/2026_35_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf
 NO,2026-09-13,2026-09-09,2026-09-16,2.7,2.8,2.0,0.1,0.7,win,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf
 NO1,2026-09-13,2026-09-09,2026-09-16,0.2,0.3,0.3,0.1,0.1,tie,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf
 NO2,2026-09-13,2026-09-09,2026-09-16,0.9,0.7,0.5,0.2,0.4,win,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf
@@ -77,3 +71,9 @@ NO2,2026-11-29,2026-11-25,2026-12-02,0.1,0.1,0.2,0.0,0.1,win,https://www.nve.no/
 NO3,2026-11-29,2026-11-25,2026-12-02,0.1,0.1,0.1,0.0,0.0,tie,https://www.nve.no/media/20570/2026_47_kraftsituasjonen.pdf,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf
 NO4,2026-11-29,2026-11-25,2026-12-02,0.1,0.2,0.2,0.1,0.1,tie,https://www.nve.no/media/20570/2026_47_kraftsituasjonen.pdf,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf
 NO5,2026-11-29,2026-11-25,2026-12-02,0.1,0.1,0.1,0.0,0.0,tie,https://www.nve.no/media/20570/2026_47_kraftsituasjonen.pdf,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf
+NO,2026-12-06,2026-12-02,2026-12-09,1.9,1.7,0.4,0.2,1.5,win,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
+NO1,2026-12-06,2026-12-02,2026-12-09,0.2,0.1,0.1,0.1,0.1,tie,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
+NO2,2026-12-06,2026-12-02,2026-12-09,0.7,0.6,0.1,0.1,0.6,win,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
+NO3,2026-12-06,2026-12-02,2026-12-09,0.4,0.3,0.1,0.1,0.3,win,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
+NO4,2026-12-06,2026-12-02,2026-12-09,0.4,0.3,0.1,0.1,0.3,win,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
+NO5,2026-12-06,2026-12-02,2026-12-09,0.4,0.3,0.1,0.1,0.3,win,https://www.nve.no/media/20611/2026_48_kraftsituasjonen-1.pdf,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf
