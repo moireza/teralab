@@ -529,7 +529,11 @@ body dialog:not([open]) {display:none}
 
 /* Notes (/notes/): a feed of posts in a narrow column */
 .note-feed {display:grid;gap:1rem;max-width:35rem}
-.note-card {padding:0;overflow:hidden}
+.note-card {padding:0;overflow:hidden;position:relative}
+.note-card-link::after {content:"";position:absolute;inset:0;z-index:1}
+.note-card-link:focus-visible {outline:none}
+.note-card:hover,.note-card:has(.note-card-link:focus-visible) {border-color:var(--salmon)}
+.note-foot a:not(.note-card-link) {position:relative;z-index:2}
 .note-head {display:flex;align-items:center;gap:.7rem;padding:1rem 1.1rem .4rem}
 .note-head strong {display:block;line-height:1.2}
 .note-avatar {width:2.6rem;height:2.6rem;border-radius:50%;background:#1c1c1c;border:1px solid var(--line);padding:.5rem;flex:none}
@@ -538,8 +542,6 @@ body dialog:not([open]) {display:none}
 .note-text p {margin:0 0 .8rem;line-height:1.55}
 .note-tags {color:var(--salmon)}
 .note-image {display:block;width:100%;height:auto}
-.note-image-link {display:block}
-.note-image-link:hover .note-image,.note-image-link:focus-visible .note-image {opacity:.92}
 .pagehead h1.note-title {font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.03em;line-height:1.08;max-width:35rem}
 .note-foot {display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);font-size:.86rem;color:var(--dim)}
 .note-sources-title {font-size:1.1rem;margin:.6rem 0 .3rem}

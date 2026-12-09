@@ -52,10 +52,15 @@ test("opt-in sends only canonical pages and coarse referrals, withdrawal stops c
   f.document.listeners.click({target:{closest:()=>({href:"https://teralab.no/downloads/TeraLab.xlsx?private=1"})}});
   assert.equal(f.requests.at(-1).payload.properties.file_type,"xlsx");
   assert.doesNotMatch(f.requests.at(-1).request.body,/private/);
+  f.document.listeners.click({target:{closest:()=>({href:"https://www.linkedin.com/company/teralab-no/",
+    dataset:{linkedinClick:"",slug:"samme-land-fredag",target:"company"}})}});
+  assert.equal(f.requests.at(-1).payload.event,"linkedin_click");
+  assert.equal(f.requests.at(-1).payload.properties.slug,"samme-land-fredag");
+  assert.equal(f.requests.at(-1).payload.properties.target,"company");
   f.decline();
   assert.equal(f.sessionStorage.getItem("teralab.visit.v1"),null);
   f.document.listeners["teralab:calculated"]({detail:"company"});
-  assert.equal(f.requests.length,3);
+  assert.equal(f.requests.length,4);
 });
 
 test("declined choices, privacy signals and unofficial hosts suppress all requests", () => {

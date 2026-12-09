@@ -111,7 +111,8 @@ def summary(text, limit=155):
 def note_card(note, heading=None):
     """One note as a feed post: avatar and date, the full text, the chart in full width, then sources and links.
 
-    The chart links to the LinkedIn post (or the company page until the post exists) to send readers there."""
+    The whole card is one stretched link to the LinkedIn post, or to the company page until the post exists, so a click
+    anywhere sends readers there. The source links sit above it and still work on their own."""
     url = f"/notes/{note['slug']}/"
     width, height = note["size"]
     text = "".join("<p>" + "<br>".join(e(line) for line in part.splitlines()) + "</p>" for part in paragraphs(note["text"]))
@@ -121,14 +122,14 @@ def note_card(note, heading=None):
     links = [f"<span>Source: {sources}</span>"]
     linkedin = note["linkedin_url"] or LINKEDIN_PAGE
     if linkedin:
-        links.append(f'<a href="{e(linkedin)}" target="_blank" rel="noreferrer">See on LinkedIn</a>')
-    links.append(f'<a href="{url}">Permalink</a>')
-    image = f'<img class="note-image" src="{url}{note["image"]}" alt="{e(note["alt"])}" lang="nb" width="{width}" height="{height}">'
+        target = "post" if note["linkedin_url"] else "company"
+        links.append(f'<a class="note-card-link" href="{e(linkedin)}" target="_blank" rel="noopener" data-linkedin-click '
+                     f'data-slug="{note["slug"]}" data-target="{target}">See on LinkedIn</a>')
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
-            f'<div><strong>TeraLab</strong><a class="note-date" href="{url}"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></a></div></header>'
+            f'<div><strong>TeraLab</strong><span class="note-date"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></span></div></header>'
             + (f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}>' if heading else "")
             + f'<div class="note-text" lang="nb">{text}</div>'
-            + (f'<a class="note-image-link" href="{e(linkedin)}" target="_blank" rel="noopener" title="Open the post on LinkedIn">{image}</a>' if linkedin else image)
+            + f'<img class="note-image" src="{url}{note["image"]}" alt="{e(note["alt"])}" lang="nb" width="{width}" height="{height}">'
             + f'<footer class="note-foot">{"".join(links)}</footer></article>')
 
 

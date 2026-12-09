@@ -92,6 +92,11 @@
   document.addEventListener("click", event => {
     const link = event.target.closest?.("a[href]");
     if (!link) return;
+    // A news card opens LinkedIn in a new tab. Count which posts send readers there, and whether to the post or the page.
+    if (link.dataset?.linkedinClick !== undefined) {
+      capture("linkedin_click", {slug: link.dataset.slug, target: link.dataset.target});
+      return;
+    }
     const url = new URL(link.href, location.href);
     if (url.origin !== primary) return;
     if (url.pathname === "/forecasts/" && link.classList.contains("flight-cta")) capture("forecast_comparison_opened");
