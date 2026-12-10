@@ -137,9 +137,13 @@
       "sha256": "e569edbd6ed9c80c98256f830b22911dec1c9b2e02f5a9ac40252bb5e3112724",
       "modified": "2026-12-08T21:05:42+00:00"
     },
+    "/notes/fredagsgrafen-eksport/": {
+      "sha256": "9b6fe524464177930863433b8745747dd1df48cf10884201c6689e79c585f15c",
+      "modified": "2026-12-10T08:18:08+00:00"
+    },
     "/notes/": {
-      "sha256": "2018bf6bd433903befc5279e4da561dbc6dbc50ca7086b75ccd6fe5870625ca6",
-      "modified": "2026-12-10T05:31:01+00:00"
+      "sha256": "d85d469ab934749713f2fa31997f1f6216e06822ed0384722bba289d2a295a24",
+      "modified": "2026-12-10T08:18:08+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "b76d560345c7da1e6aac00f02a5d6b4bc6f96516a2d1a46d3cc46e40b9efa19a",
@@ -155,7 +159,7 @@
     },
     "/notes/sju-modeller-en-torsdag/": {
       "sha256": "77ae2ae45c0b24de3b96e03792ad112c44c991cc05729e2de0901a4f4853e9ae",
-      "modified": "2026-12-10T05:31:01+00:00"
+      "modified": "2026-12-10T08:18:08+00:00"
     },
     "/open-source/": {
       "sha256": "e433d64beed4fd29d88f25203a410c5ef573788f5b02f9a7e834a71832e9c85f",
