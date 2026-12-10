@@ -8,7 +8,7 @@ Short Norwegian posts, each with one chart and its sources. `scripts/notes.py` r
 - `/notes/<slug>/`: one page per note, with the chart as `og:image` for link previews and `NewsArticle` structured data for search engines and AI answers
 - `/notes/feed.xml`: RSS 2.0
 
-The pages appear in the sitemap and the search manifest automatically, so the next IndexNow run picks them up. A note is published from its `date` (Oslo time). A note dated today is live a few minutes after it is pushed to `main`. A note dated later waits, and the daily 06.05 build publishes it on its date, so posts can be planned ahead. The chart links to `linkedin_url`, or to the TeraLab company page until the post exists, so readers who click the chart land on LinkedIn.
+The pages appear in the sitemap and the search manifest automatically, so the next IndexNow run picks them up. A note is published from its `date` (Oslo time). The owner decided that a note goes live the evening before its LinkedIn post, so give it the date it is committed, normally the day before the post. It is then live a few minutes after the push. A note with a later date waits for a build on that date: the daily 06.05 build, or the 19.15 run. GitHub can delay or skip the 06.05 run, so do not rely on a future date when a LinkedIn post links to the page. The chart links to `linkedin_url`, or to the TeraLab company page until the post exists, so readers who click the chart land on LinkedIn.
 
 ## One folder per note
 
@@ -42,7 +42,7 @@ Every field is required, and no other fields are allowed.
 
 | Field | Rule |
 | --- | --- |
-| `date` | `YYYY-MM-DD`, the same as the folder name. Use the day the post goes out on LinkedIn. |
+| `date` | `YYYY-MM-DD`, the same as the folder name. Use the day the note is committed, normally the day before the LinkedIn post. |
 | `slug` | The same as the folder name. |
 | `title` | Plain text, at most 120 characters. |
 | `text` | Plain text, at most 5,000 characters. A blank line starts a new paragraph. HTML is shown as text, never rendered. |
