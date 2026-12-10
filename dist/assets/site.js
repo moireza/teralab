@@ -126,7 +126,7 @@
       if (spec.archive && count > spec.rows.length) {
         report.textContent = 'Loading history…';
         try {
-          loading ??= fetch(spec.archive).then(async response => {
+          loading ??= fetch('/assets/chart-data/' + spec.archive + '.json').then(async response => {
             if (!response.ok) throw Error();
             const rows = await response.json();
             if (!Array.isArray(rows) || rows.length !== spec.count) throw Error();

@@ -252,7 +252,9 @@ def chart(key,title,description,rows,series,unit,periods=(),start=None,downloads
         if not archive.exists():
             archive.write_bytes(source)
         CHART_FILES.add(archive)
-        spec.update(rows=rows[-90:], count=len(rows), archive="/" + archive.relative_to(DIST).as_posix())
+        # Only the hash goes in the page: site.js builds the path. A full path in the inline JSON is a URL
+        # Google crawls, and each rebuild deletes the old file, so Search Console reported it as a 404.
+        spec.update(rows=rows[-90:], count=len(rows), archive=archive.stem)
     tabrows=[[r[0]]+[snum(v,2) for v in r[1:]] for r in reversed(data[-12:])]
     dt='<a href="'+e(downloads)+'" download>Download data</a>' if downloads else ''
     return f'''<article class="paper-card plot" id="{e(key)}"><div class="plot-head"><div><h2>{e(title)}</h2><p class="hint">{e(description)}</p></div><div class="seg">{controls}</div></div>{legend(series)}<div class="chart-wrap">{svg_plot(data,series,unit,title)}</div><div class="chart-foot"><span>{e(unit)}</span>{dt}</div><details class="chart-table"><summary>Read plotted values</summary><div class="plot-table">{table(["Date / period"]+[v[0] for v in series],tabrows,"scrollbox")}</div></details><script class="plot-data" type="application/json">{embedded(spec)}</script></article>'''

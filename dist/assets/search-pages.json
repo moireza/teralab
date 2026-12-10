@@ -102,36 +102,36 @@
       "modified": "2026-12-09T18:19:27+00:00"
     },
     "/market/": {
-      "sha256": "e021ae33a7fd28252f45616960ace54f3f46e9b9ac403f9c583a0c56971a89c8",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "e20ab18f0494caae867cc5595c1bcdecdb9afa088d270a81a303148084b2b500",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/no1/": {
-      "sha256": "064b19165731b9ac47a04569c36259649fc53071744b110e96b35e7d5835c771",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "f22399c031ed6e44cd37ba0590bc7e394d891f1a831e990133ff29869288b9e6",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/no2/": {
-      "sha256": "2465a1ddd80e9867fcad74ca04bce4354abb059159cef0326c74b77dba2b9517",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "5d63680ac60982e520168877f63ddf6afa4476bcae6197627edfc26c21c0d1e4",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/no3/": {
-      "sha256": "e6a790e580a817cbe9dfb8f4ba39df681ca641d3f21e4d4f3067ab36f8e7f28f",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "159371574bbc45967d65d29717e7364d4ac74d1893ca52b5fc879bd898203060",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/no4/": {
-      "sha256": "f720cfa8ec884cfb3b27a154902c6aec8f6c1cdd843d6a9556fb704ec6634f0e",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "14621eda48f55f3224681ccda4bba10cf08cd5783dbf4fb86fd17e6482f6b025",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/no5/": {
-      "sha256": "46912bc9cacd6be11cd07850fc793cfd62dd57542a448e7e2f69025217d2398e",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "c9eb3fa0bfa94e8505973e013ef22a05e0b51d0dc21114876b40c8695cfce3b7",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/prices/": {
-      "sha256": "76d777451aaf54cce5e99111020917dbdb52b9250e2cb25dcf5c6a28d9d6a9ae",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "b6160043d9928acb2f617273f988664b322c3f60a4e70bae8978cc0c9a849beb",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/market/system/": {
-      "sha256": "cc58ffaa927f75f386701aa24073082637c1d0a5e5b538bb6d265a4952920584",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "6beb11ccccfaea12bbd759592475613ec43a5c7686dc317c8f7888a04c0fd992",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/models/": {
       "sha256": "e569edbd6ed9c80c98256f830b22911dec1c9b2e02f5a9ac40252bb5e3112724",
@@ -139,11 +139,11 @@
     },
     "/notes/fredagsgrafen-eksport/": {
       "sha256": "9b6fe524464177930863433b8745747dd1df48cf10884201c6689e79c585f15c",
-      "modified": "2026-12-10T08:49:38+00:00"
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/notes/": {
       "sha256": "d85d469ab934749713f2fa31997f1f6216e06822ed0384722bba289d2a295a24",
-      "modified": "2026-12-10T08:49:38+00:00"
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "b76d560345c7da1e6aac00f02a5d6b4bc6f96516a2d1a46d3cc46e40b9efa19a",
@@ -159,11 +159,11 @@
     },
     "/notes/sju-modeller-en-torsdag/": {
       "sha256": "77ae2ae45c0b24de3b96e03792ad112c44c991cc05729e2de0901a4f4853e9ae",
-      "modified": "2026-12-10T08:49:38+00:00"
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/open-source/": {
-      "sha256": "e433d64beed4fd29d88f25203a410c5ef573788f5b02f9a7e834a71832e9c85f",
-      "modified": "2026-12-08T21:05:42+00:00"
+      "sha256": "a069ccb32bcf41c9692d954da83d3bdef20f763ff9262f6d31517817b3df9d2c",
+      "modified": "2026-12-10T11:38:13+00:00"
     },
     "/products/": {
       "sha256": "d9b4278cd589e1ca9a5d2d57e6d352fce73ff82465fe484b386227387ca1867d",

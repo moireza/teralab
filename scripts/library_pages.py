@@ -127,15 +127,11 @@ def catalogue(m,w):
 
 def open_source():
     route = "/open-source/"
-    folder = DIST / "open-source"
-    folder.mkdir(parents=True, exist_ok=True)
+    # Link the files where they live. Plain-text copies on the site cannot carry a canonical tag, and
+    # Search Console reported LICENSE.txt as "Duplicate without user-selected canonical".
     paths = [("Quickstart", "README.md"), ("Contributing", "CONTRIBUTING.md"),
              ("Citation", "CITATION.cff"), ("Code licence", "LICENSE"), ("Data licences", "NOTICE.md")]
-    references = []
-    for label, path in paths:
-        filename = path + ".txt"
-        (folder / filename).write_bytes((ROOT / path).read_bytes())
-        references.append((label, route + filename))
+    references = [(label, GITHUB + "/blob/main/" + path) for label, path in paths]
     clone = GITHUB + ".git"
     actions = button("View on GitHub", GITHUB, "solid") + button("Download source", SOURCE_ZIP, "outline")
     body = (head("TeraLab source code.", "Run the forecast dashboard locally or use its daily prices in your own analysis.")

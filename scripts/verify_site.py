@@ -140,7 +140,7 @@ def verify():
         for block in re.findall(r'<script class="plot-data" type="application/json">(.*?)</script>', html):
             spec = json.loads(block)
             if "archive" in spec:
-                archive = DIST / spec["archive"].lstrip("/")
+                archive = DIST / "assets/chart-data" / (spec["archive"] + ".json")
                 assert archive.is_file() and len(json.loads(archive.read_bytes())) == spec["count"]
     assert urls == expected_urls
     from discovery import MANIFEST, signature
