@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-10",
-  "slug": "sju-modeller-en-torsdag",
-  "title": "Sju modeller, én torsdag",
-  "text": "Sju modeller er enige om én ting i dag\nAt de er uenige\n(Kilde: teralab.no)",
-  "image": "chart.png",
-  "alt": "Teralabs prognosekort for 10. desember 2026. Laveste og høyeste individuelle modellestimat er 22,2 og 244,1 euro per MWh. Spennet per sone er NO1 182,8 til 242,1, NO2 213,5 til 244,1, NO3 124,3 til 182,4, NO4 22,2 til 78,8 og NO5 183,6 til 237,0.",
-  "sources": [
-    {
-      "name": "TeraLab, prognoser for 10. desember 2026",
-      "url": "https://teralab.no/forecasts/",
-      "retrieved": "2026-12-09"
-    }
-  ],
-  "linkedin_url": null,
-  "tags": []
+ "date": "2026-12-10",
+ "slug": "sju-modeller-en-torsdag",
+ "title": "Sju modeller, én torsdag",
+ "text": "Sju modeller er enige om én ting i dag\nAt de er uenige\n(Kilde: teralab.no)",
+ "image": "chart.png",
+ "alt": "Teralabs prognosekort for 10. desember 2026. Laveste og høyeste individuelle modellestimat er 22,2 og 244,1 euro per MWh. Spennet per sone er NO1 182,8 til 242,1, NO2 213,5 til 244,1, NO3 124,3 til 182,4, NO4 22,2 til 78,8 og NO5 183,6 til 237,0.",
+ "sources": [
+  {
+   "name": "TeraLab, prognoser for 10. desember 2026",
+   "url": "https://teralab.no/forecasts/",
+   "retrieved": "2026-12-09"
+  }
+ ],
+ "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:share:7536716900979052544",
+ "tags": []
 }
