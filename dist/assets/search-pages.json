@@ -138,8 +138,8 @@
       "modified": "2026-12-08T21:05:42+00:00"
     },
     "/notes/": {
-      "sha256": "8c2d366ef6aaf481117de960b20d7c98abbffe25f4545afe131c14865b8c5ab7",
-      "modified": "2026-12-09T18:19:27+00:00"
+      "sha256": "2018bf6bd433903befc5279e4da561dbc6dbc50ca7086b75ccd6fe5870625ca6",
+      "modified": "2026-12-10T05:31:01+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "b76d560345c7da1e6aac00f02a5d6b4bc6f96516a2d1a46d3cc46e40b9efa19a",
@@ -152,6 +152,10 @@
     "/notes/samme-land-fredag/": {
       "sha256": "905013461d5ca8fda607c659845b2c3bc7b02cf0d63eb1128bc897d5ec036504",
       "modified": "2026-12-09T18:19:27+00:00"
+    },
+    "/notes/sju-modeller-en-torsdag/": {
+      "sha256": "77ae2ae45c0b24de3b96e03792ad112c44c991cc05729e2de0901a4f4853e9ae",
+      "modified": "2026-12-10T05:31:01+00:00"
     },
     "/open-source/": {
       "sha256": "e433d64beed4fd29d88f25203a410c5ef573788f5b02f9a7e834a71832e9c85f",
