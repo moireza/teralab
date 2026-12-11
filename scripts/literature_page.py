@@ -4,7 +4,7 @@ The evidence lives in dist/data/research-literature.json. Each review updates th
 """
 from statistics import median
 
-from ui import CORAL, DARKBLUE, GREEN, GREY, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
+from ui import CORAL, DARKBLUE, GREEN, GREY, bars, card, day, disclosure, e, figure, full, head, href, linkrow, major, pairs, read, snum, table
 
 ROUTE = "/research/literature/"
 DATAFILE = "research-literature.json"
@@ -22,41 +22,6 @@ def label(study):
     """'Chomon og Ziel (2026)' -> 'Chomon 2026'."""
     name = study["short"].split()[0].rstrip(",")
     return name + " " + study["short"].rsplit("(", 1)[-1].rstrip(")")
-
-
-def bars(rows, unit, decimals=1, marker=None):
-    """Horizontal bar chart. rows: (label, [(value, colour), ...]); several values in a row are drawn as a group."""
-    width, left, right = 560, 150, 56
-    top = 26 if marker else 10
-    per = max(len(values) for _, values in rows)
-    band = 16 * per + 14
-    height = top + band * len(rows) + 24
-    peak = max(v for _, values in rows for v, _ in values) * 1.08
-    tick_decimals = 0 if peak >= 10 else 1
-    x = lambda v: left + (width - left - right) * v / peak
-    parts = []
-    for i in range(5):
-        tick = peak * i / 4
-        parts.append(f'<line class="grid" x1="{x(tick):.1f}" x2="{x(tick):.1f}" y1="{top}" y2="{height - 22}"/>'
-                     f'<text x="{x(tick):.1f}" y="{height - 6}" text-anchor="middle">{snum(tick, tick_decimals)}</text>')
-    for r, (name, values) in enumerate(rows):
-        y0 = top + r * band + 7
-        parts.append(f'<text x="{left - 10}" y="{y0 + 8 * per + 4:.1f}" text-anchor="end">{e(name)}</text>')
-        for j, (value, colour) in enumerate(values):
-            y = y0 + 16 * j
-            parts.append(f'<rect x="{left}" y="{y}" width="{x(value) - left:.1f}" height="12" rx="2" fill="{colour}"><title>{e(name)}: {snum(value, decimals)} {e(unit)}</title></rect>'
-                         f'<text x="{x(value) + 6:.1f}" y="{y + 10}">{snum(value, decimals)}</text>')
-    if marker:
-        value, text = marker
-        parts.append(f'<line x1="{x(value):.1f}" x2="{x(value):.1f}" y1="{top - 4}" y2="{height - 22}" stroke="#ffffff" stroke-dasharray="4 4" stroke-width="1"/>'
-                     f'<text x="{x(value):.1f}" y="{top - 10}" text-anchor="middle">{e(text)}</text>')
-    return f'<svg role="img" class="chart" viewBox="0 0 {width} {height}" aria-label="{e(unit)}">' + "".join(parts) + "</svg>"
-
-
-def figure(title, chart, foot, keys=()):
-    swatches = ''.join(f'<span><i aria-hidden="true" style="display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:{colour}"></i>{e(name)}</span>' for name, colour in keys)
-    return (f'<article class="paper-card"><h2>{e(title)}</h2>' + (f'<div class="plot-legend">{swatches}</div>' if keys else "")
-            + f'<div class="chart-wrap">{chart}</div><p class="hint">{foot}</p></article>')
 
 
 def literature():
