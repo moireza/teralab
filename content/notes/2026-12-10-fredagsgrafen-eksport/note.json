@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-10",
-  "slug": "fredagsgrafen-eksport",
-  "title": "Fredagsgrafen: eksport med lite vann",
-  "text": "Fredagsgrafen!\nLite vann i sør, men 2 TWh nettoeksport i tredje kvartal\nI fjor 5,4. Det kalles visst sparing\n(Kilde: SSB)",
-  "image": "chart.png",
-  "alt": "SSBs figur over total produksjon, brutto forbruk og eksportoverskudd av elektrisk kraft per kvartal fra 2012 til tredje kvartal 2026, i TWh. Eksportoverskuddet er 2 TWh i tredje kvartal 2026.",
-  "sources": [
-    {
-      "name": "SSB, Stor oppgang i strømforbruket (19. oktober 2026)",
-      "url": "https://www.ssb.no/energi-og-industri/energi/statistikk/elektrisitet/artikler/stor-oppgang-i-stromforbruket",
-      "retrieved": "2026-12-09"
-    }
-  ],
-  "linkedin_url": null,
-  "tags": [
-    "fredagsgrafen"
-  ]
+ "date": "2026-12-10",
+ "slug": "fredagsgrafen-eksport",
+ "title": "Fredagsgrafen: eksport med lite vann",
+ "text": "Fredagsgrafen!\nLite vann i sør, men 2 TWh nettoeksport i tredje kvartal\nI fjor 5,4. Det kalles visst sparing\n(Kilde: SSB)",
+ "image": "chart.png",
+ "alt": "SSBs figur over total produksjon, brutto forbruk og eksportoverskudd av elektrisk kraft per kvartal fra 2012 til tredje kvartal 2026, i TWh. Eksportoverskuddet er 2 TWh i tredje kvartal 2026.",
+ "sources": [
+  {
+   "name": "SSB, Stor oppgang i strømforbruket (19. oktober 2026)",
+   "url": "https://www.ssb.no/energi-og-industri/energi/statistikk/elektrisitet/artikler/stor-oppgang-i-stromforbruket",
+   "retrieved": "2026-12-09"
+  }
+ ],
+ "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:share:7537079349779427328",
+ "tags": [
+  "fredagsgrafen"
+ ]
 }
