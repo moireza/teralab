@@ -4,10 +4,13 @@ The evidence lives in dist/data/research-literature.json. Each review updates th
 """
 from statistics import median
 
-from ui import card, day, disclosure, e, full, head, href, linkrow, major, read, snum, stats, table
+from ui import CORAL, DARKBLUE, GREEN, GREY, card, day, disclosure, e, full, head, href, linkrow, major, pairs, read, snum, table
 
 ROUTE = "/research/literature/"
 DATAFILE = "research-literature.json"
+# The Nord Pool 2016–2018 test set that Lago et al. (S01) and Olivares et al. (S03) share: ensemble MAE in EUR/MWh.
+NP_MAE = [("LEAR · Lago", "S01", 1.738), ("DNN · Lago", "S01", 1.667), ("LEARx · Olivares", "S03", 1.74),
+          ("DNN · Olivares", "S03", 1.68), ("NBEATSx · Olivares", "S03", 1.58)]
 
 
 def gain(model_error, naive_error):
@@ -15,117 +18,110 @@ def gain(model_error, naive_error):
     return 100 * (1 - model_error / naive_error)
 
 
+def label(study):
+    """'Chomon og Ziel (2026)' -> 'Chomon 2026'."""
+    name = study["short"].split()[0].rstrip(",")
+    return name + " " + study["short"].rsplit("(", 1)[-1].rstrip(")")
+
+
+def bars(rows, unit, decimals=1, marker=None):
+    """Horizontal bar chart. rows: (label, [(value, colour), ...]); several values in a row are drawn as a group."""
+    width, left, right = 560, 150, 56
+    top = 26 if marker else 10
+    per = max(len(values) for _, values in rows)
+    band = 16 * per + 14
+    height = top + band * len(rows) + 24
+    peak = max(v for _, values in rows for v, _ in values) * 1.08
+    tick_decimals = 0 if peak >= 10 else 1
+    x = lambda v: left + (width - left - right) * v / peak
+    parts = []
+    for i in range(5):
+        tick = peak * i / 4
+        parts.append(f'<line class="grid" x1="{x(tick):.1f}" x2="{x(tick):.1f}" y1="{top}" y2="{height - 22}"/>'
+                     f'<text x="{x(tick):.1f}" y="{height - 6}" text-anchor="middle">{snum(tick, tick_decimals)}</text>')
+    for r, (name, values) in enumerate(rows):
+        y0 = top + r * band + 7
+        parts.append(f'<text x="{left - 10}" y="{y0 + 8 * per + 4:.1f}" text-anchor="end">{e(name)}</text>')
+        for j, (value, colour) in enumerate(values):
+            y = y0 + 16 * j
+            parts.append(f'<rect x="{left}" y="{y}" width="{x(value) - left:.1f}" height="12" rx="2" fill="{colour}"><title>{e(name)}: {snum(value, decimals)} {e(unit)}</title></rect>'
+                         f'<text x="{x(value) + 6:.1f}" y="{y + 10}">{snum(value, decimals)}</text>')
+    if marker:
+        value, text = marker
+        parts.append(f'<line x1="{x(value):.1f}" x2="{x(value):.1f}" y1="{top - 4}" y2="{height - 22}" stroke="#ffffff" stroke-dasharray="4 4" stroke-width="1"/>'
+                     f'<text x="{x(value):.1f}" y="{top - 10}" text-anchor="middle">{e(text)}</text>')
+    return f'<svg role="img" class="chart" viewBox="0 0 {width} {height}" aria-label="{e(unit)}">' + "".join(parts) + "</svg>"
+
+
+def figure(title, chart, foot, keys=()):
+    swatches = ''.join(f'<span><i aria-hidden="true" style="display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:{colour}"></i>{e(name)}</span>' for name, colour in keys)
+    return (f'<article class="paper-card"><h2>{e(title)}</h2>' + (f'<div class="plot-legend">{swatches}</div>' if keys else "")
+            + f'<div class="chart-wrap">{chart}</div><p class="hint">{foot}</p></article>')
+
+
 def literature():
     lit = read(DATAFILE)
     studies = {s["id"]: s for s in lit["studies"]}
     link = lambda sid: href(studies[sid]["short"], studies[sid]["url"], "textlink", True)
-    cross = [(row, gain(row["modelError"], row["naiveError"])) for row in lit["crossStudy"]]
+    independent = set(lit["independentSubset"])
+    cross = sorted(((row, gain(row["modelError"], row["naiveError"])) for row in lit["crossStudy"]), key=lambda item: -item[1])
     gains = [g for _, g in cross]
-    subset = [g for row, g in cross if row["study"] in lit["independentSubset"]]
     zones = lit["zones"]
-    zone_gain = [gain(z["lassoMae"], z["naiveMae"]) for z in zones]
-    numbered = sum(1 for s in lit["studies"] if not s["comparable"].startswith("Bakgrunn"))
+    local = [gain(z["lassoMae"], z["naiveMae"]) for z in zones]
+    linked = [gain(z["networkLassoMae"], z["naiveMae"]) for z in zones]
     search = lit["search"]
 
-    figures = stats([
-        ("Studier", str(len(studies)), "", f"{numbered} med tall, {len(studies) - numbered} som bakgrunn"),
-        ("Med NO1–NO5", "1", "studie", "Døgnmarkedet med naiv referanse"),
-        ("Sist søkt", day(lit["searched"]), "", f"{search['queries']} søk, {search['included']} studier tatt med"),
-        ("Neste gjennomgang", day(lit["nextReview"]), "", lit["frequency"]),
-    ])
+    overall = figure("Forbedring mot naiv prognose",
+                     bars([(label(studies[row["study"]]), [(g, CORAL if row["study"] in independent else GREY)]) for row, g in cross],
+                          "% lavere MAE", marker=(median(gains), f"Median {snum(median(gains), 0)} %")),
+                     "Prosent lavere MAE for LEAR og LASSO enn studiens egen naive prognose. Ett estimat per studie.",
+                     [("Uavhengig estimat", CORAL), ("Samme modeller som Lago, eller ikke LEAR alene", GREY)])
+    findings = card("Hovedfunn", pairs([
+        ("LEAR og LASSO mot naiv prognose", f"{snum(min(gains), 0)}\u2060–\u2060{snum(max(gains), 0)}\u00a0%"),
+        ("Samme metode i NO1–NO5", f"{snum(min(local), 0)}\u2060–\u2060{snum(max(local), 0)}\u00a0%"),
+        ("Nevrale nett mot LEAR", "1\u2060–\u206012\u00a0%"),
+        ("Snitt av modeller mot beste enkeltmodell", "3\u2060–\u206011\u00a0%"),
+    ]) + '<p class="hint">Prosent lavere MAE. Ikke testet i Norden: LightGBM, XGBoost, kvartersoppløsning, flytbasert markedskobling og magasindata.</p>')
 
-    findings = '<div class="resource-grid">' + "".join(card(title, "<p>" + e(text) + "</p>") for title, text in [
-        ("LEAR og LASSO slår naive prognoser",
-         f"Alle {len(gains)} estimatene vi fant, gir lavere feil enn en naiv prognose. Forbedringen er "
-         f"{snum(min(gains), 0)} til {snum(max(gains), 0)} prosent, med median {snum(median(gains), 1)} prosent. "
-         "Studiene bruker ulike naive referanser, så spennet er et grovt mål."),
-        ("Gevinsten er mindre i Norge",
-         f"Den eneste studien med NO1–NO5 i døgnmarkedet finner {snum(min(zone_gain), 0)} til {snum(max(zone_gain), 0)} "
-         "prosent lavere MAE enn naiv prognose for LASSO fra oktober 2023 til september 2025. Feilen er 6 til 12 EUR/MWh, "
-         "flere ganger høyere enn på Nord Pool-data fra 2016–2018."),
-        ("Nevrale nett og snitt gir litt mer",
-         "På Nord Pool-data fra 2016–2018 har nevrale nett (DNN) lavere feil enn LEAR i alle tre sammenligningene, med 1 til 12 prosent. "
-         "Et snitt av flere varianter er 3 til 11 prosent bedre enn den beste enkeltvarianten."),
-        ("Hull i forskningen",
-         "Vi fant ingen studie av LightGBM, XGBoost eller CatBoost for døgnmarkedet i Norden. Ingen studie måler effekten av "
-         "kvartersoppløsning fra 1. oktober 2025 eller flytbasert markedskobling fra oktober 2024, og ingen tallfester gevinsten "
-         "av magasin- og tilsigsdata."),
-    ]) + "</div>"
+    by_zone = figure("NO1–NO5",
+                     bars([(z["zone"], [(a, CORAL), (b, GREEN)]) for z, a, b in zip(zones, local, linked)], "% lavere MAE"),
+                     "Prosent lavere MAE enn naiv prognose, timepriser okt. 2023–sep. 2025. Kilde: " + link(lit["zonesSource"]) + ", preprint.",
+                     [("LASSO", CORAL), ("LASSO med naboområder", GREEN)])
+    zone_mae = card("Feil i EUR/MWh", table(["", "Naiv", "LASSO", "Med naboer"],
+                    [[z["zone"], snum(z["naiveMae"], 1), snum(z["lassoMae"], 1), snum(z["networkLassoMae"], 1)] for z in zones])
+                    + '<p class="hint">MAE per time. Lavere er bedre.</p>')
 
-    zone_rows = [[z["zone"], snum(z["naiveMae"], 2), snum(z["lassoMae"], 2), snum(g, 1) + " %",
-                  snum(z["networkLassoMae"], 2), snum(gain(z["networkLassoMae"], z["naiveMae"]), 1) + " %"]
-                 for z, g in zip(zones, zone_gain)]
-    zone_table = (table(["Prisområde", "Naiv prognose", "LASSO", "Forbedring", "LASSO med naboområder", "Forbedring"], zone_rows)
-                  + '<p class="hint">MAE i EUR/MWh for timepriser i døgnmarkedet, oktober 2023 til september 2025. Kilde: '
-                  + link(lit["zonesSource"]) + ', preprint, tabell 2. Naiv prognose: samme time dagen før, eller uken før for lørdag, '
-                  'søndag og mandag. Forbedring = 1 − MAE for modellen / MAE for naiv prognose. Prisområdene har de samme dagene og er koblet, '
-                  'så tallene er ikke uavhengige.</p>')
+    same_data = figure("Samme testdata, ulike modeller",
+                       bars([(name, [(value, DARKBLUE)]) for name, _, value in NP_MAE], "EUR/MWh", decimals=2),
+                       "MAE i EUR/MWh, Nord Pool systempris 2016–2018, snitt av flere varianter. Kilder: " + link("S01") + " og " + link("S03") + ".")
+    methods = card("Metodene vi bruker", table(["Metode", "Forskningen", "Vi"], [
+        ["LEAR og LASSO", f"{snum(min(gains), 0)}–{snum(max(gains), 0)}\u00a0% bedre enn naiv", "Ja"],
+        ["Nevrale nett", "1–12\u00a0% bedre enn LEAR", "Ja"],
+        ["Snitt av modeller", "3–11\u00a0% bedre enn beste enkeltmodell", "Ja"],
+        ["LightGBM, XGBoost, CatBoost", "Ikke testet i Norden", "Ja"],
+        ["Kvantilregresjon", "Ingen nordiske tall", "Ja"],
+        ["Vær og hydrologi", "Bare kvalitative funn", "Vær"],
+    ]))
 
-    np_rows = [
-        [link("S01"), "LEAR, snitt av fire vinduer", "1,74", "0,420"],
-        [link("S01"), "DNN, snitt av fire varianter", "1,67", "0,403"],
-        [link("S01"), "Beste enkle LEAR", "1,95", "0,472"],
-        [link("S01"), "Beste enkle DNN", "1,72", "0,415"],
-        [link("S02"), "LEAR", "Ikke oppgitt", "0,482"],
-        [link("S02"), "DNN med 24 utganger", "Ikke oppgitt", "0,472"],
-        [link("S03"), "LEARx, snitt", "1,74", "Annen skala"],
-        [link("S03"), "DNN, snitt", "1,68", "Annen skala"],
-        [link("S03"), "NBEATSx-G, snitt", "1,58", "Annen skala"],
-    ]
-    np_table = (table(["Studie", "Modell", "MAE EUR/MWh", "rMAE"], np_rows, safe=True)
-                + '<p class="hint">Nord Pool systempris, timepriser, testperiode 27. desember 2016 til 24. desember 2018. rMAE er MAE delt på MAE '
-                'for samme time uken før. Olivares mfl. bruker en annen naiv referanse, så deres rMAE kan ikke sammenlignes med de andre. '
-                'Marcjasz mfl. bruker de samme modellene som Lago mfl. og er ikke en uavhengig kontroll.</p>')
+    kinds = {"Fagfellevurdert, bare sammendraget lest": "Fagfellevurdert"}
+    all_studies = disclosure(f"Alle {len(studies)} studiene", table(["Studie", "Marked", "Periode", "Type"],
+        [[href(s["short"], s["url"], "textlink", True), e(s["market"]), e(s["period"]), e(kinds.get(s["status"], s["status"]))] for s in lit["studies"]],
+        safe=True))
+    about = disclosure("Om oversikten", pairs([
+        ("Sist søkt", day(lit["searched"])),
+        ("Søk", str(search["queries"])),
+        ("Funnet, åpnet, tatt med", f'{search["identified"]}, {search["opened"]}, {search["included"]}'),
+        ("Oppdateres", lit["frequency"].lower()),
+        ("Neste gjennomgang", day(lit["nextReview"])),
+    ]) + '<p class="hint">Tallene er hentet fra studiene og ikke slått sammen til ett estimat, fordi studiene bruker ulike naive referanser og ikke oppgir usikkerhet. '
+        "TeraLabs egne resultater står på egne sider.</p>"
+        + linkrow([("Last ned oversikten (JSON)", "/data/" + DATAFILE), ("Våre egne prognoseresultater", "/research/")]))
 
-    cross_rows = [[link(row["study"]), e(row["estimate"]), e(row["naive"]), e(row["market"]), snum(g, 1) + " %"] for row, g in cross]
-    cross_table = (table(["Studie", "Estimat", "Naiv referanse", "Marked og periode", "Forbedring"], cross_rows, safe=True)
-                   + f'<p>Median {snum(median(gains), 1)} prosent over {len(gains)} estimater, spenn {snum(min(gains), 1)} til {snum(max(gains), 1)} prosent. '
-                   f'Uten Marcjasz mfl. (samme modeller som Lago mfl.) og SE3-ensemblet (ikke LEAR alene) er medianen '
-                   f'{snum(median(subset), 1)} prosent over {len(subset)} estimater. Alle estimatene er positive.</p>')
-    pooling = disclosure("Hvorfor vi ikke slår tallene sammen til ett estimat",
-                         "<p>En formell metaanalyse med tilfeldige effekter krever et usikkerhetsmål for hvert estimat. Studiene oppgir "
-                         "testverdier, ikke standardfeil for forbedringen. Estimatene er heller ikke uavhengige: to studier deler modeller og "
-                         "testdata, og prisområdene i samme studie deler dager. Vi fant fem ulike naive referanser, tre feilmål og seks markeder "
-                         "eller perioder. Derfor viser vi spenn, median og antall positive funn, med referansen for hvert tall.</p>")
-
-    families = table(["Metode", "Hva vi fant", "Studier", "TeraLab bruker"], [
-        ["LEAR og LASSO", "Klart bedre enn naiv prognose i alle studier. I NO1–NO5 27–36 prosent lavere MAE, men bare litt bedre enn en vanlig lineær modell.", "S01–S04, S06, S07", "Ja"],
-        ["Nevrale nett", "Litt bedre enn LEAR på Nord Pool-data fra 2016–2018. Ingen tall for NO1–NO5 i døgnmarkedet.", "S01–S03", "Ja"],
-        ["Snitt av modeller", "Oftest bedre enn beste enkeltmodell, med 3 til 11 prosent på Nord Pool-data.", "S01, S05, S06, S10", "Ja"],
-        ["LightGBM, XGBoost, CatBoost", "Ingen studie for døgnmarkedet i Norden. Én studie for neste time i NO1–NO5.", "S08", "Ja"],
-        ["Kvantilregresjon", "Ingen nordiske tall. Bare oversiktsartikkel.", "S12", "Ja"],
-        ["Vær og hydrologi", "Bare kvalitative funn. Magasinfyllingen forklarer prisforskjeller i NO1.", "S08, S14, S15", "Ja, vær"],
-    ])
-
-    study_rows = [[href(s["short"], s["url"], "textlink", True), e(s["status"]), e(s["market"]), e(s["period"]), e(s["result"]), e(s["comparable"])]
-                  for s in lit["studies"]]
-    all_studies = table(["Studie", "Status", "Marked", "Testperiode", "Hovedresultat", "Sammenlignbarhet"], study_rows, safe=True)
-
-    method = disclosure("Slik er oversikten laget", (
-        f"<p><strong>Søk.</strong> {search['queries']} søk {day(lit['searched'])} i generelt nettsøk, som fanger arXiv, MDPI, ScienceDirect og RePEc. "
-        "Artiklene er åpnet direkte på arXiv, MDPI og RePEc, og DOI-ene er kontrollert mot Crossref. Google Scholar, SSRN og forlagenes egne "
-        "søk ble ikke brukt direkte, så søket er systematisk, men ikke uttømmende.</p>"
-        f"<p><strong>Utvalg.</strong> Omtrent {search['identified']} relevante dokumenter ble funnet og {search['opened']} åpnet. "
-        f"{search['included']} er tatt med og {search['excluded']} utelatt. Vi tar med prognoser for døgnmarkedet, helst i Norden, "
-        "referansestudier på Nord Pool-data og de viktigste oversiktsartiklene. Tall tas bare med når vi har sett dem i kilden. "
-        "Preprints og masteroppgaver er med, men merket.</p>"
-        f"<p><strong>Oppdatering.</strong> {e(lit['frequency'])}. Vi søker på nytt, legger til nye studier, bytter preprints med publiserte "
-        "versjoner og kontrollerer tallene mot kilden. Neste gjennomgang er " + day(lit["nextReview"]) + ".</p>"
-        "<p><strong>Skille fra våre egne tall.</strong> Tabellene her inneholder bare tall fra publisert forskning. TeraLabs egne "
-        "modellresultater står på egne sider og blandes ikke inn.</p>"
-        + linkrow([("Last ned hele oversikten (JSON)", "/data/" + DATAFILE), ("TeraLabs egne prognoseresultater", "/research/"),
-                   ("Modellnøyaktighet i alle prisområder", "/forecasts/model-portfolios/")])))
-
-    body = (head("Forskning på prisprognoser.",
-                 "En løpende oversikt over hva forskningen finner om prognoser for døgnmarkedet, med vekt på Norden, NO1–NO5 og metodene "
-                 "vi selv bruker. Tallene på denne siden kommer fra publiserte studier, ikke fra våre egne modeller.")
-            + figures + major("Hva forskningen viser", "Fire funn som går igjen. Hvert tall oppgir hvilken referanse det måles mot.") + findings
-            + major("NO1–NO5 i døgnmarkedet", "De eneste tallene vi fant for norske prisområder med naiv referanse.") + zone_table
-            + major("Samme testdata, ulike studier", "Tre studier bruker de samme Nord Pool-dataene og kan sammenlignes direkte.") + np_table
-            + major("Forbedring mot naiv prognose", "Ett estimat per studie for LEAR og LASSO, med hver studies egen naive referanse.") + cross_table + pooling
-            + major("Metodene vi bruker", "Hva forskningen sier om hver metodefamilie i TeraLabs modeller.") + families
-            + major("Alle studiene") + all_studies + method)
+    body = (head("Forskning på prisprognoser.", "Hva publiserte studier finner om prognoser for døgnmarkedet i Norden. Tallene er fra forskningen, ikke fra våre modeller.")
+            + '<div class="start-grid">' + overall + findings + "</div>"
+            + major("Norske prisområder") + '<div class="start-grid">' + by_zone + zone_mae + "</div>"
+            + major("Metodene") + '<div class="cols">' + same_data + methods + "</div>"
+            + all_studies + about)
     full(ROUTE, "Forskning på prisprognoser for strøm",
-         "Løpende oversikt over forskning på prisprognoser for døgnmarkedet i Norden og NO1–NO5: søk, utvalg, sammenlignbare resultater og "
-         "metodene TeraLab bruker. Holdt adskilt fra TeraLabs egne resultater.",
+         "Hva forskningen finner om prisprognoser for døgnmarkedet i Norden og NO1–NO5, i grafer og korte tabeller. Holdt adskilt fra TeraLabs egne resultater.",
          '<div class="wrap content">' + body + "</div>")
