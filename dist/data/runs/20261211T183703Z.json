@@ -1,0 +1,165 @@
+{
+  "finishedAt": "2026-12-11T18:37:03+00:00",
+  "operator": "scheduled",
+  "startedAt": "2026-12-11T18:33:18+00:00",
+  "status": "complete",
+  "steps": [
+    {
+      "status": "ok",
+      "step": "Score five areas 2026-12-10"
+    },
+    {
+      "status": "ok",
+      "step": "Issue five areas 2026-12-13"
+    },
+    {
+      "status": "ok",
+      "step": "Issue model portfolios 2026-12-13"
+    },
+    {
+      "status": "ok",
+      "step": "Check dated model combinations 2026-12-13"
+    },
+    {
+      "status": "ok",
+      "step": "Score model portfolios 2026-12-10"
+    },
+    {
+      "status": "ok",
+      "step": "Match previous-day area prices 2026-12-10"
+    },
+    {
+      "status": "ok",
+      "step": "Score model combinations 2026-12-10"
+    },
+    {
+      "status": "ok",
+      "step": "Score NO2 2026-12-12"
+    },
+    {
+      "status": "issued",
+      "step": "Issue NO2 2026-12-13"
+    },
+    {
+      "status": "ok",
+      "step": "Issue shadow CatBoost 2026-12-13"
+    },
+    {
+      "status": "ok",
+      "step": "Score shadow CatBoost 2026-12-12"
+    },
+    {
+      "status": "ok",
+      "step": "Check five-area price history"
+    },
+    {
+      "status": "ok",
+      "step": "Update five weather stations"
+    },
+    {
+      "status": "ok",
+      "step": "Update five balancing areas"
+    },
+    {
+      "sources": [
+        {
+          "id": "reservoir",
+          "lastSuccessfulCheck": "2026-12-11T18:36:38Z",
+          "name": "NVE reservoir inventory",
+          "period": "2026-12-06",
+          "reason": null,
+          "status": "unchanged"
+        },
+        {
+          "id": "metering",
+          "lastSuccessfulCheck": "2026-12-11T18:36:37Z",
+          "name": "Elhub generation and end-use demand",
+          "period": "2026-12-10",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "met",
+          "lastSuccessfulCheck": "2026-12-11T18:36:38Z",
+          "name": "MET Norway point forecasts",
+          "period": "2026-12-11",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "spot",
+          "lastSuccessfulCheck": "2026-12-11T18:36:41Z",
+          "name": "NO2 day-ahead auction archive",
+          "period": "2026-12-12",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "settlement",
+          "lastSuccessfulCheck": "2026-12-11T18:36:40Z",
+          "name": "eSett settlement-implied area references",
+          "period": "2026-12-10",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "skagerrak",
+          "lastSuccessfulCheck": "2026-12-11T18:36:40Z",
+          "name": "Energinet physical Skagerrak flow",
+          "period": "2026-12-10",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "statnett",
+          "lastSuccessfulCheck": "2026-12-11T18:36:52Z",
+          "name": "Statnett national operating figures",
+          "period": "2026-12-10",
+          "reason": null,
+          "status": "updated"
+        },
+        {
+          "id": "market",
+          "lastSuccessfulCheck": "2026-12-11T18:37:00Z",
+          "name": "Norwegian and Nordic market release",
+          "period": "2026-12-10",
+          "reason": null,
+          "status": "updated"
+        }
+      ],
+      "status": "ok",
+      "step": "Refresh market fundamentals"
+    },
+    {
+      "sources": [
+        {
+          "id": "ssb_balance",
+          "lastSuccessfulCheck": "2026-12-11T18:37:01Z",
+          "name": "Statistics Norway electricity balance",
+          "period": "2026-10",
+          "reason": null,
+          "status": "unchanged"
+        },
+        {
+          "id": "ssb_retail",
+          "lastSuccessfulCheck": "2026-12-11T18:37:02Z",
+          "name": "Statistics Norway household and business prices",
+          "period": "2026-Q3",
+          "reason": null,
+          "status": "unchanged"
+        },
+        {
+          "id": "scb_sweden",
+          "lastSuccessfulCheck": "2026-12-11T18:37:03Z",
+          "name": "Swedish-Norwegian bilateral electricity flow",
+          "period": "2026-10",
+          "reason": null,
+          "status": "unchanged"
+        }
+      ],
+      "status": "ok",
+      "step": "Check official statistics"
+    }
+  ],
+  "target": "2026-12-13"
+}
