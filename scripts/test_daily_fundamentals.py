@@ -96,6 +96,20 @@ class RetentionTest(unittest.TestCase):
         self.assertEqual(fresh, stored["NO2"])
         self.assertEqual(old["issued_at"], result["detail"]["stations"]["NO3"]["providerIssuedAt"])
 
+    def test_skagerrak_week_survives_an_hour_of_missing_readings_only(self):
+        def week(missing):
+            def fetch(path, *args):
+                d.put(Path(args[-1]) / "system-skagerrak.json", {
+                    "rows": 2016 - missing, "intervals_expected": 2016, "intervals_missing": missing,
+                    "net_energy_estimate_mwh": None if missing > 12 else 1.0, "last": {"interval_start_utc": "2026-12-10T22:55:00Z"}})
+            return fetch
+
+        with patch.object(self.s, "command", side_effect=week(12)):
+            self.assertEqual(12, self.s.skagerrak(self.data).detail["missingIntervals"])
+        with patch.object(self.s, "command", side_effect=week(13)):
+            with self.assertRaises(ValueError):
+                self.s.skagerrak(self.data)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -73,6 +73,23 @@ class LedgerTests(unittest.TestCase):
         self.assertIn("customer-api.open-meteo.com",get.call_args.args[0])
         self.assertNotIn("example-test-token",str(record))
 
+    def test_rate_limited_provider_is_retried_once(self):
+        limited=live.HTTPError("https://example.invalid/",429,"Too Many Requests",{"Retry-After":"3"},None)
+        class Body:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"ok"
+        with patch.object(live,"urlopen",side_effect=[limited,Body()]), patch.object(live,"sleep") as wait:
+            self.assertEqual(b"ok",live.http("https://example.invalid/"))
+        wait.assert_called_once_with(3)
+        with patch.object(live,"urlopen",side_effect=[limited,limited]), patch.object(live,"sleep"):
+            with self.assertRaisesRegex(RuntimeError,"Provider HTTP 429"):
+                live.http("https://example.invalid/")
+        with patch.object(live,"urlopen",side_effect=[limited]), patch.object(live,"sleep") as wait, patch.object(live,"RETRY_UNTIL",0):
+            with self.assertRaisesRegex(RuntimeError,"Provider HTTP 429"):
+                live.http("https://example.invalid/")
+        wait.assert_not_called()
+
     def test_unavailable_station_stays_pending(self):
         utc=timezone.utc
         target=datetime(2030,1,2,12,tzinfo=utc)

@@ -15,6 +15,7 @@ from pathlib import Path
 import statistics
 import tempfile
 import threading
+from time import monotonic, sleep
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -115,15 +116,28 @@ def state_lock(state):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+# Retries stop after four minutes, so the step ends well inside the publisher's 540-second limit.
+RETRY_UNTIL = monotonic() + 240
+
+
 def http(url):
     # Propagate status only. Customer API query strings can contain a credential.
-    try:
-        with urlopen(Request(url, headers={"User-Agent": UA}), timeout=30) as response:
-            return response.read()
-    except HTTPError as exc:
-        raise RuntimeError(f"Provider HTTP {exc.code}") from None
-    except (OSError, TimeoutError) as exc:
-        raise RuntimeError(f"Provider unavailable ({type(exc).__name__})") from None
+    for attempt in range(2):
+        try:
+            with urlopen(Request(url, headers={"User-Agent": UA}), timeout=30) as response:
+                return response.read()
+        except HTTPError as exc:
+            error, wait = f"Provider HTTP {exc.code}", exc.headers.get("Retry-After", "")
+            if exc.code not in (429, 500, 502, 503, 504):
+                break
+        except (OSError, TimeoutError) as exc:
+            # Slow failures are not retried, so the step stays inside the publisher's 540-second limit.
+            raise RuntimeError(f"Provider unavailable ({type(exc).__name__})") from None
+        if attempt or monotonic() >= RETRY_UNTIL:
+            break
+        # Shared runners meet rate limits; the provider answers at once, so one short wait is cheap.
+        sleep(min(20, int(wait) if wait.isdecimal() else 10))
+    raise RuntimeError(error) from None
 
 
 class Measurements:

@@ -7,6 +7,8 @@ import csv
 import json
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+from time import sleep
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -22,8 +24,16 @@ LOCAL = ZoneInfo("Europe/Copenhagen")
 def fetch_json(url):
     request = Request(url, headers={"Accept": "application/json",
                                   "User-Agent": "Norwegian-Market-Research/1.0"})
-    with urlopen(request, timeout=30) as response:
-        return json.load(response)
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except HTTPError as error:
+            # Energinet answers bursts with 429 and a Retry-After in seconds.
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            retry = error.headers.get("Retry-After", "")
+            sleep(min(30, int(retry) if retry.isdecimal() else 10 * (attempt + 1)))
 
 
 def query_url(start, end):
@@ -81,7 +91,7 @@ def export(start, end, output):
         "interval_minutes": 5, "rows": len(rows), "intervals_expected": expected,
         "intervals_missing": expected - len(rows), "last": rows[-1],
         "min_mw": min(values), "max_mw": max(values), "mean_observed_mw": round(sum(values) / len(values), 3),
-        "net_energy_estimate_mwh": round(sum(values) / 12, 3) if len(values) == expected else None,
+        "net_energy_estimate_mwh": round(sum(values) / len(values) * expected / 12, 3) if expected - len(values) <= 12 else None,
         "source": "Energinet, Electricity Production and Exchange 5 min Realtime",
         "attribution": "Source: Energinet (www.energidataservice.dk). Calculated summary, original 5-minute MW values selected for DK1.",
         "source_url": "https://www.energidataservice.dk/tso-electricity/ElectricityProdex5MinRealtime",
@@ -90,7 +100,7 @@ def export(start, end, output):
         "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "sign": "Positive values are imports to Denmark from Norway. Negative values are imports to Norway.",
         "measurement": "Energinet's upscaled operational SCADA readings in MW at five-minute resolution. Values can contain uncorrected errors.",
-        "derivation": "Energy estimate sums the five-minute readings multiplied by 5/60 hours. It is provided only when all expected intervals have readings. The mean is over observed intervals.",
+        "derivation": "Energy estimate sums the five-minute readings multiplied by 5/60 hours. Up to twelve missing readings (one hour) are filled with the observed mean and counted in intervals_missing; a larger gap leaves it empty. It was earlier provided only when all expected intervals had readings. The mean is over observed intervals.",
     }
     (output / "system-skagerrak.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

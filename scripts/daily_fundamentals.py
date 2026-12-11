@@ -415,17 +415,16 @@ class Snapshot:
             stage,
         )
         r = read(stage / "system-skagerrak.json")
-        if (
-            r["rows"] != r["intervals_expected"]
-            or r["intervals_missing"]
-            or r["net_energy_estimate_mwh"] is None
-        ):
+        # Energinet's realtime feed sometimes lacks a single reading. The fetcher fills up to an
+        # hour of gaps and only then gives an energy total, so a longer gap retains the prior week.
+        if r["net_energy_estimate_mwh"] is None:
             raise ValueError("Incomplete five-minute Skagerrak measurement week")
         return Product(
             ["system-skagerrak.csv", "system-skagerrak.json"],
             str(self.today - DAY),
             {
                 "fiveMinuteIntervals": r["rows"],
+                "missingIntervals": r["intervals_missing"],
                 "latestIntervalUtc": r["last"]["interval_start_utc"],
             },
         )
