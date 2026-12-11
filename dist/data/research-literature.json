@@ -1,0 +1,1269 @@
+{
+ "name": "TeraLabs forskningsoversikt om prisprognoser for døgnmarkedet",
+ "note": "Funn fra publisert forskning. Ikke TeraLabs egne modellresultater.",
+ "searched": "2026-12-11",
+ "nextReview": "2027-03-11",
+ "frequency": "Hver tredje måned",
+ "search": {
+  "queries": 21,
+  "identified": 45,
+  "opened": 30,
+  "included": 15,
+  "excluded": 15
+ },
+ "zones": [
+  {
+   "zone": "NO1",
+   "naiveMae": 16.94,
+   "olsMae": 12.02,
+   "lassoMae": 11.89,
+   "networkLassoMae": 10.82
+  },
+  {
+   "zone": "NO2",
+   "naiveMae": 17.66,
+   "olsMae": 12.56,
+   "lassoMae": 12.49,
+   "networkLassoMae": 11.11
+  },
+  {
+   "zone": "NO3",
+   "naiveMae": 12.13,
+   "olsMae": 7.78,
+   "lassoMae": 7.76,
+   "networkLassoMae": 7.6
+  },
+  {
+   "zone": "NO4",
+   "naiveMae": 8.21,
+   "olsMae": 5.97,
+   "lassoMae": 6.0,
+   "networkLassoMae": 5.96
+  },
+  {
+   "zone": "NO5",
+   "naiveMae": 12.42,
+   "olsMae": 8.9,
+   "lassoMae": 8.76,
+   "networkLassoMae": 8.2
+  }
+ ],
+ "zonesSource": "S07",
+ "crossStudy": [
+  {
+   "study": "S01",
+   "estimate": "Median av fire LEAR-varianter (rMAE 0,478)",
+   "naive": "Samme time uken før",
+   "market": "Nord Pool systempris 2016–2018",
+   "modelError": 0.478,
+   "naiveError": 1.0
+  },
+  {
+   "study": "S02",
+   "estimate": "LEAR (rMAE 0,482)",
+   "naive": "Samme time uken før",
+   "market": "Nord Pool systempris 2016–2018",
+   "modelError": 0.482,
+   "naiveError": 1.0
+  },
+  {
+   "study": "S03",
+   "estimate": "LEARx-ensemble (rMAE 0,55)",
+   "naive": "Ikke oppgitt i teksten vi leste",
+   "market": "Nord Pool systempris 2016–2018",
+   "modelError": 0.55,
+   "naiveError": 1.0
+  },
+  {
+   "study": "S04",
+   "estimate": "LASSO (WMAE 8,419 mot 11,141)",
+   "naive": "Samme ukedag, ellers dagen før",
+   "market": "Nord Pool systempris 2014–2016",
+   "modelError": 8.419,
+   "naiveError": 11.141
+  },
+  {
+   "study": "S06",
+   "estimate": "LEAR+DNN-ensemble i SE3 (ikke LEAR alene)",
+   "naive": "Samme time uken før",
+   "market": "SE3 2024",
+   "modelError": 11.79,
+   "naiveError": 26.41
+  },
+  {
+   "study": "S07",
+   "estimate": "Lokal LASSO, median over 12 nordiske prisområder",
+   "naive": "Dagen før, uken før for lørdag til mandag",
+   "market": "Nordiske prisområder 2023–2025",
+   "modelError": 0.641,
+   "naiveError": 1.0
+  }
+ ],
+ "independentSubset": [
+  "S01",
+  "S03",
+  "S04",
+  "S07"
+ ],
+ "studies": [
+  {
+   "id": "S01",
+   "short": "Lago mfl. (2021)",
+   "status": "Fagfellevurdert",
+   "market": "Nord Pool systempris",
+   "period": "27.12.2016–24.12.2018",
+   "result": "LEAR-ensemble: MAE 1,74 EUR/MWh (rMAE 0,42). DNN-ensemble: MAE 1,67 (rMAE 0,40).",
+   "comparable": "Gruppe A, referansestudien",
+   "url": "https://doi.org/10.1016/j.apenergy.2021.116983",
+   "evidence": {
+    "id": "S01",
+    "citation": "Lago, J., Marcjasz, G., De Schutter, B., Weron, R. (2021). Forecasting day-ahead electricity prices: A review of state-of-the-art algorithms, best practices and an open-access benchmark. Applied Energy 293, 116983.",
+    "doi": "10.1016/j.apenergy.2021.116983",
+    "url_opened": "https://arxiv.org/abs/2008.08004 ; full text https://arxiv.org/pdf/2008.08004 (v2, 21 Dec 2020); https://github.com/jeslago/epftoolbox (README)",
+    "access": "Full text (arXiv v2) read; Tables 1-3 read from page images. Published Applied Energy version NOT opened - numbers could differ slightly from the journal version.",
+    "status": "peer-reviewed (numbers from arXiv v2)",
+    "market": "Nord Pool 'NP' dataset: Nordic system price (hourly), plus PJM, EPEX-BE, EPEX-FR, EPEX-DE",
+    "test_period": "NP: 27.12.2016-24.12.2018 (104 weeks; Table 1); data 01.01.2013-24.12.2018 (Sec. 3.2)",
+    "target": "hourly day-ahead price (24 values/day); system price, not a NO zone",
+    "horizon": "day-ahead (24 hourly values, daily recalibration)",
+    "methods": "LEAR (4 calibration windows: 56, 84, 1092, 1456 days), DNN (4 hyperparameter runs), LEAR ensemble, DNN ensemble",
+    "benchmark": "seasonal naive p(d-7,h) used as denominator of rMAE (Sec. 5.4.2, eq. 9); naive MAE itself is not tabulated",
+    "metrics": {
+     "table": "Table 2 (individual) and Table 3 (ensembles), NP block",
+     "rMAE": {
+      "DNN1": 0.471,
+      "DNN2": 0.415,
+      "DNN3": 0.437,
+      "DNN4": 0.438,
+      "LEAR56": 0.475,
+      "LEAR84": 0.472,
+      "LEAR1092": 0.482,
+      "LEAR1456": 0.481,
+      "DNN_ensemble": 0.403,
+      "LEAR_ensemble": 0.42
+     },
+     "MAE": {
+      "DNN1": 1.946,
+      "DNN2": 1.717,
+      "DNN3": 1.808,
+      "DNN4": 1.812,
+      "LEAR56": 1.964,
+      "LEAR84": 1.952,
+      "LEAR1092": 1.993,
+      "LEAR1456": 1.99,
+      "DNN_ensemble": 1.667,
+      "LEAR_ensemble": 1.738
+     },
+     "MAPE_pct": {
+      "DNN1": 6.04,
+      "DNN2": 5.46,
+      "DNN3": 5.93,
+      "DNN4": 5.85,
+      "LEAR56": 6.34,
+      "LEAR84": 6.36,
+      "LEAR1092": 6.1,
+      "LEAR1456": 6.14,
+      "DNN_ensemble": 5.38,
+      "LEAR_ensemble": 5.53
+     },
+     "sMAPE_pct": {
+      "DNN1": 5.59,
+      "DNN2": 5.0,
+      "DNN3": 5.22,
+      "DNN4": 5.26,
+      "LEAR56": 5.66,
+      "LEAR84": 5.62,
+      "LEAR1092": 5.64,
+      "LEAR1456": 5.66,
+      "DNN_ensemble": 4.85,
+      "LEAR_ensemble": 5.01
+     },
+     "RMSE": {
+      "DNN1": 3.579,
+      "DNN2": 3.341,
+      "DNN3": 3.502,
+      "DNN4": 3.596,
+      "LEAR56": 3.671,
+      "LEAR84": 3.664,
+      "LEAR1092": 3.605,
+      "LEAR1456": 3.604,
+      "DNN_ensemble": 3.333,
+      "LEAR_ensemble": 3.362
+     },
+     "derived_by_us_implied_naive_MAE": "MAE/rMAE = 4.13-4.14 EUR/MWh in all columns checked (derived, not reported)"
+    },
+    "units": "EUR/MWh (MAE, RMSE); % (MAPE, sMAPE); rMAE dimensionless",
+    "naive_reported": "Yes, implicitly (rMAE vs weekly naive); absolute naive MAE not printed",
+    "comparability_group": "G1 (NP 2016-2018, hourly, weekly-naive rMAE)",
+    "comparability_flag": "Anchor study. Directly comparable (same data, period, metric, units) with S02 and, on MAE only, with S03. Not comparable with NO-zone studies: system price, 2016-18, low volatility."
+   }
+  },
+  {
+   "id": "S02",
+   "short": "Marcjasz, Lago og Weron (2020)",
+   "status": "Preprint",
+   "market": "Nord Pool systempris",
+   "period": "27.12.2016–24.12.2018",
+   "result": "rMAE 0,482 for LEAR og 0,472 for DNN.",
+   "comparable": "Gruppe A, samme modeller som Lago mfl.",
+   "url": "https://doi.org/10.48550/arXiv.2008.08006",
+   "evidence": {
+    "id": "S02",
+    "citation": "Marcjasz, G., Lago, J., Weron, R. (2020). Neural networks in day-ahead electricity price forecasting: Single vs. multiple outputs. arXiv:2008.08006 (v1, 18 Aug 2020; 'Preprint submitted to Energy Conversion and Management').",
+    "doi": "10.48550/arXiv.2008.08006 (arXiv DOI; no journal DOI found)",
+    "url_opened": "https://arxiv.org/abs/2008.08006 ; https://arxiv.org/pdf/2008.08006",
+    "access": "Full text read; Table 2 read.",
+    "status": "preprint",
+    "market": "NP (Nord Pool system price), PJM, EPEX-BE, EPEX-FR, EPEX-DE (epftoolbox datasets)",
+    "test_period": "NP: 27.12.2016-24.12.2018 (Table 1)",
+    "target": "hourly day-ahead price",
+    "horizon": "day-ahead",
+    "methods": "LEAR; DNN with 24 outputs (DNN24); 24 separate single-output DNNs (DNN1)",
+    "benchmark": "seasonal naive p(d-7,h) in rMAE denominator (Sec. 3.1)",
+    "metrics": {
+     "table": "Table 2 (joint rMAE over 24 hours), NP row",
+     "rMAE": {
+      "LEAR": 0.482,
+      "DNN24": 0.472,
+      "DNN1": 0.472
+     }
+    },
+    "units": "rMAE dimensionless (no MAE reported in the part read)",
+    "naive_reported": "Yes (via rMAE)",
+    "comparability_group": "G1 (NP 2016-2018, hourly, weekly-naive rMAE)",
+    "comparability_flag": "Same data/period/metric as S01 but uses the same epftoolbox models, so NOT an independent replication of S01; do not count as independent evidence."
+   }
+  },
+  {
+   "id": "S03",
+   "short": "Olivares mfl. (2023)",
+   "status": "Fagfellevurdert",
+   "market": "Nord Pool systempris",
+   "period": "27.12.2016–24.12.2018",
+   "result": "MAE 1,58 for NBEATSx, 1,68 for DNN og 1,74 for LEAR (ensembler).",
+   "comparable": "Gruppe A for MAE. rMAE har annen naiv skala",
+   "url": "https://doi.org/10.1016/j.ijforecast.2022.03.001",
+   "evidence": {
+    "id": "S03",
+    "citation": "Olivares, K.G., Challu, C., Marcjasz, G., Weron, R., Dubrawski, A. (2023). Neural basis expansion analysis with exogenous variables: Forecasting electricity prices with NBEATSx. International Journal of Forecasting 39(2), 884-900.",
+    "doi": "10.1016/j.ijforecast.2022.03.001 (verified via Crossref API)",
+    "url_opened": "https://arxiv.org/abs/2104.05522 ; https://arxiv.org/pdf/2104.05522v6",
+    "access": "Full text (arXiv v6) read; Tables 3 and A2 read from extracted text; IJF version not opened.",
+    "status": "peer-reviewed (numbers from arXiv v6)",
+    "market": "NP (Nord Pool system price) + PJM, EPEX-BE, EPEX-FR, EPEX-DE",
+    "test_period": "NP: 27-12-2016 to 24-12-2018 (Table 1; N_d = 728)",
+    "target": "hourly day-ahead price",
+    "horizon": "day-ahead",
+    "methods": "AR1, ARx1, LEARx, DNN (all ensembled), ESRNN, NBEATS, NBEATSx-G, NBEATSx-I",
+    "benchmark": "rMAE vs an unspecified naive (footnote not recovered from extracted text); implied naive MAE (MAE/rMAE) is ~3.15-3.19, NOT the ~4.14 implied by S01 -> different naive definition",
+    "metrics": {
+     "table": "Table 3 (ensembles), NP block; Table A2 (best single models) also read",
+     "ensemble_MAE": {
+      "AR1": 2.26,
+      "ESRNN": 2.09,
+      "NBEATS": 2.08,
+      "ARx1": 2.01,
+      "LEARx": 1.74,
+      "DNN": 1.68,
+      "NBEATSx-G": 1.58,
+      "NBEATSx-I": 1.62
+     },
+     "ensemble_rMAE": {
+      "AR1": 0.71,
+      "ESRNN": 0.66,
+      "NBEATS": 0.66,
+      "ARx1": 0.63,
+      "LEARx": 0.55,
+      "DNN": 0.53,
+      "NBEATSx-G": 0.5,
+      "NBEATSx-I": 0.51
+     },
+     "ensemble_sMAPE_pct": {
+      "AR1": 6.47,
+      "ESRNN": 6.04,
+      "NBEATS": 5.96,
+      "ARx1": 5.84,
+      "LEARx": 5.01,
+      "DNN": 4.88,
+      "NBEATSx-G": 4.63,
+      "NBEATSx-I": 4.7
+     },
+     "ensemble_RMSE": {
+      "AR1": 4.08,
+      "ESRNN": 3.89,
+      "NBEATS": 3.94,
+      "ARx1": 3.71,
+      "LEARx": 3.36,
+      "DNN": 3.32,
+      "NBEATSx-G": 3.16,
+      "NBEATSx-I": 3.27
+     },
+     "best_single_MAE_TableA2": {
+      "AR1": 2.28,
+      "ESRNN": 2.11,
+      "NBEATS": 2.11,
+      "ARx1": 2.11,
+      "LEARx": 1.95,
+      "DNN": 1.71,
+      "NBEATSx-G": 1.65,
+      "NBEATSx-I": 1.68
+     }
+    },
+    "units": "EUR/MWh; % (sMAPE); rMAE dimensionless",
+    "naive_reported": "Yes (via rMAE; naive definition not confirmed)",
+    "comparability_group": "G1b (same NP test set; MAE/RMSE/sMAPE comparable with S01; rMAE NOT comparable with S01/S02)",
+    "comparability_flag": "MAE/RMSE/sMAPE comparable with S01 (e.g. DNN ens. 1.68 vs 1.667; LEAR ens. 1.74 vs 1.738). rMAE is on a different naive scale (0.53 vs 0.403 for the DNN ensemble), so do not mix rMAE from S01/S02 with S03. NBEATSx is outside TeraLab's method list."
+   }
+  },
+  {
+   "id": "S04",
+   "short": "Uniejewski, Nowotarski og Weron (2016)",
+   "status": "Fagfellevurdert",
+   "market": "Nord Pool systempris",
+   "period": "2.4.2014–29.3.2016",
+   "result": "LASSO: vektet MAE 8,42 prosent mot 11,14 for naiv prognose.",
+   "comparable": "Gruppe B, eget mål (WMAE)",
+   "url": "https://doi.org/10.3390/en9080621",
+   "evidence": {
+    "id": "S04",
+    "citation": "Uniejewski, B., Nowotarski, J., Weron, R. (2016). Automated variable selection and shrinkage for day-ahead electricity price forecasting. Energies 9(8), 621.",
+    "doi": "10.3390/en9080621",
+    "url_opened": "https://www.mdpi.com/1996-1073/9/8/621 (text); PDF fetched and Table 1 read from page image",
+    "access": "Full text read; Table 1 read from page image.",
+    "status": "peer-reviewed",
+    "market": "Nord Pool (Nordic system price); also GEFCom2014 (US) and N2EX (UK)",
+    "test_period": "Nord Pool: 2 Apr 2014-29 Mar 2016 (728 days / 104 weeks); data 1 Jan 2013-29 Mar 2016",
+    "target": "hourly day-ahead price",
+    "horizon": "day-ahead",
+    "methods": "Expert ARX benchmarks, full ARX, single-step elimination, forward/backward stepwise, Ridge, LASSO, elastic nets (EN25/50/75); 365-day window, lambda by 91-day validation",
+    "benchmark": "Naive similar-day (price of d-7 for Mon/Sat/Sun, d-1 for Tue-Fri)",
+    "metrics": {
+     "table": "Table 1, ARX-type Nord Pool column (weekly-weighted MAE, WMAE, in %)",
+     "WMAE_pct": {
+      "Naive": 11.141,
+      "ARX1": 9.739,
+      "fARX": 10.131,
+      "RidgeX": 8.972,
+      "LassoX": 8.419,
+      "EN75X": 8.056,
+      "EN50X": 8.287,
+      "EN25X": 8.529,
+      "ssARX1": 8.409,
+      "fsARX": 8.13,
+      "bsARX": 9.421,
+      "ssARX": 8.861,
+      "ARX2hm": 8.206,
+      "mARX1hm": 8.461
+     },
+     "weekly_sd_in_parentheses_examples": {
+      "Naive": 0.778,
+      "LassoX": 0.503,
+      "EN75X": 0.489
+     }
+    },
+    "units": "WMAE in percent (weekly-weighted MAE, scale-free); not EUR/MWh",
+    "naive_reported": "Yes",
+    "comparability_group": "G2 (Nord Pool system price 2014-16, WMAE% vs similar-day naive)",
+    "comparability_flag": "Only one study in this group; WMAE is relative to weekly mean price, different from MAE/rMAE of G1; period precedes G1 (no overlap). Good LASSO-vs-naive evidence for the Nordic system price but not comparable in level with other studies."
+   }
+  },
+  {
+   "id": "S05",
+   "short": "Marcjasz, Serafin og Weron (2018)",
+   "status": "Fagfellevurdert",
+   "market": "Nord Pool systempris",
+   "period": "945 dager fra 30.12.2015",
+   "result": "Snitt over kalibreringsvinduer slo beste enkeltvindu i tre av fire modeller.",
+   "comparable": "Ingen naiv referanse",
+   "url": "https://doi.org/10.3390/en11092364",
+   "evidence": {
+    "id": "S05",
+    "citation": "Marcjasz, G., Serafin, T., Weron, R. (2018). Selection of calibration windows for day-ahead electricity price forecasting. Energies 11(9), 2364.",
+    "doi": "10.3390/en11092364",
+    "url_opened": "https://www.mdpi.com/1996-1073/11/9/2364",
+    "access": "Text read through Table 2 via fetch tool (page truncated after 100,000 characters; Tables 3-4 not seen). Values transcribed from the tool output.",
+    "status": "peer-reviewed",
+    "market": "Nord Pool (hourly system prices; DK, FI, NO, SE), PJM-COMED, EPEX DE/AT",
+    "test_period": "Nord Pool: 945 days starting 30 Dec 2015; data 1 Jan 2013-31 Jul 2018",
+    "target": "hourly day-ahead price",
+    "horizon": "day-ahead",
+    "methods": "ARX1/AR1/ARX2/AR2 (24 hourly submodels, raw and asinh), single windows 28-1092 days, equal-weight window averaging (AW) and error-weighted averaging (WAW). LASSO not used.",
+    "benchmark": "no naive benchmark; comparisons vs best single window",
+    "metrics": {
+     "table": "Table 1 (Nord Pool), MAE",
+     "MAE_single_window_ARX1_ID": {
+      "28": 2.947,
+      "56": 2.598,
+      "364": 2.473,
+      "728": 2.407,
+      "1092": 2.333
+     },
+     "MAE_single_window_ARX2_asinh": {
+      "28": 3.345,
+      "56": 2.052,
+      "364": 2.052,
+      "728": 2.002,
+      "1092": 1.96
+     },
+     "MAE_recommended_window_set_AW_WAW": {
+      "ARX1_ID": [
+       2.323,
+       2.293
+      ],
+      "ARX1_asinh": [
+       2.157,
+       2.13
+      ],
+      "ARX2_ID": [
+       2.026,
+       2.006
+      ],
+      "ARX2_asinh": [
+       1.854,
+       1.855
+      ]
+     }
+    },
+    "units": "EUR/MWh (MAE)",
+    "naive_reported": "No",
+    "comparability_group": "G3 (Nord Pool system price, other periods, no naive)",
+    "comparability_flag": "Test window (from 30 Dec 2015, 945 days) partly overlaps but is not identical to G1; no naive so no relative-to-naive estimate. Supports 'averaging across calibration windows beats a single window' only descriptively."
+   }
+  },
+  {
+   "id": "S06",
+   "short": "Mascarenhas mfl. (2025)",
+   "status": "Preprint",
+   "market": "SE3",
+   "period": "1.1.2024–31.12.2024",
+   "result": "LEAR+DNN-ensemble: MAE 11,79 mot 26,41 EUR/MWh for naiv prognose.",
+   "comparable": "Gruppe C, annen naiv referanse",
+   "url": "https://doi.org/10.48550/arXiv.2507.13250",
+   "evidence": {
+    "id": "S06",
+    "citation": "Mascarenhas, M.M., De Blauwe, J., Amelin, M., Kazmi, H. (2025). Leveraging Asynchronous Cross-border Market Data for Improved Day-Ahead Electricity Price Forecasting in European Markets. arXiv:2507.13250v1 (17 Jul 2025); arXiv page lists Applied Energy as journal.",
+    "doi": "10.48550/arXiv.2507.13250 (arXiv DOI; journal DOI not verified)",
+    "url_opened": "https://arxiv.org/html/2507.13250v1 ; https://arxiv.org/pdf/2507.13250",
+    "access": "Full text read (tables via fetch tool and pdftotext).",
+    "status": "preprint",
+    "market": "SE3 (Sweden bidding zone 3) and BE (Belgium)",
+    "test_period": "01/01/2024-31/12/2024",
+    "target": "hourly day-ahead price",
+    "horizon": "day-ahead (daily recalibration)",
+    "methods": "Ensemble = mean of LEAR and DNN x 4 calibration windows (8 forecasts); variants adding AT, DE-LU, CH cross-border prices; recalibration-frequency test",
+    "benchmark": "Naive weekly persistence (price 7 days earlier)",
+    "metrics": {
+     "table": "Table 5 (SE3 full period)",
+     "SE3": {
+      "Naive": {
+       "MAE": 26.41,
+       "rMAE": 1.0,
+       "RMSE": 43.6,
+       "sMAPE_pct": 46.77,
+       "R2": -0.19
+      },
+      "Ensemble_base": {
+       "MAE": 11.79,
+       "rMAE": 0.45,
+       "RMSE": 22.66,
+       "sMAPE_pct": 27.24,
+       "R2": 0.68
+      },
+      "Ensemble_AT": {
+       "MAE": 11.34,
+       "rMAE": 0.43,
+       "RMSE": 19.94
+      },
+      "Ensemble_DE-LU": {
+       "MAE": 10.89,
+       "rMAE": 0.41,
+       "RMSE": 19.61,
+       "sMAPE_pct": 26.85,
+       "R2": 0.76
+      },
+      "Ensemble_AT/DE-LU": {
+       "MAE": 11.02,
+       "rMAE": 0.42,
+       "RMSE": 19.61
+      },
+      "Ensemble_AT/DE-LU/CH": {
+       "MAE": 11.16,
+       "rMAE": 0.42,
+       "RMSE": 20.53
+      }
+     },
+     "Table9_SE3_recalibration_LEAR_DE-LU": {
+      "Once": {
+       "MAE": 15.02,
+       "rMAE": 0.57
+      },
+      "Monthly": {
+       "MAE": 12.53,
+       "rMAE": 0.47
+      },
+      "Weekly": {
+       "MAE": 11.72,
+       "rMAE": 0.44
+      },
+      "Daily": {
+       "MAE": 11.55,
+       "rMAE": 0.44
+      }
+     },
+     "BE_Table2": {
+      "Naive": {
+       "MAE": 28.22,
+       "rMAE": 1.0,
+       "RMSE": 40.99
+      },
+      "Ensemble_base": {
+       "MAE": 13.01,
+       "rMAE": 0.46,
+       "RMSE": 19.68
+      },
+      "Ensemble_AT/DE-LU/CH": {
+       "MAE": 10.18,
+       "rMAE": 0.36
+      }
+     },
+     "note": "Abstract states 22% (BE) and 9% (SE3) gains from cross-border data; Table 5 gives MAE 11.79 -> 10.89 for SE3 = 7.6% (our calculation), a mismatch between abstract and table."
+    },
+    "units": "EUR/MWh (MAE, RMSE); % (sMAPE); rMAE, R2 dimensionless",
+    "naive_reported": "Yes (weekly persistence, MAE and RMSE tabulated)",
+    "comparability_group": "G4 (recent Nordic zonal, hourly day-ahead, with naive MAE/RMSE)",
+    "comparability_flag": "Only Nordic-zone study with LEAR/DNN and a tabulated naive besides S07. Different year (2024) than S07 (Oct 2023-Sep 2025) and different naive (weekly persistence), so levels not poolable with S07. Ensemble is LEAR+DNN mixed; cannot isolate LEAR alone."
+   }
+  },
+  {
+   "id": "S07",
+   "short": "Chomon og Ziel (2026)",
+   "status": "Preprint",
+   "market": "39 prisområder, blant dem NO1–NO5",
+   "period": "okt. 2023–sep. 2025",
+   "result": "Lokal LASSO har 27–36 prosent lavere MAE enn naiv prognose i NO1–NO5.",
+   "comparable": "Gruppe C, eneste med NO1–NO5 i døgnmarkedet",
+   "url": "https://doi.org/10.48550/arXiv.2606.07014",
+   "evidence": {
+    "id": "S07",
+    "citation": "Chomon, S.M., Ziel, F. (2026). Networked Spatial Effects in European Electricity Price Forecasting. arXiv:2606.07014v1 [stat.AP], 5 Jun 2026.",
+    "doi": "10.48550/arXiv.2606.07014 (arXiv ID; no journal DOI)",
+    "url_opened": "https://arxiv.org/pdf/2606.07014",
+    "access": "Full text read via pdftotext; Table 2 (zone-level MAE/RMSE) transcribed from extracted text; column assignment checked against the load-weighted average row.",
+    "status": "preprint",
+    "market": "39 European bidding zones incl. NO1-NO5, SE1-SE4, DK1, DK2, FI (only the 12 Nordic zones are transcribed here)",
+    "test_period": "Oct 2023-Sep 2025",
+    "target": "hourly day-ahead price (24 hourly models, 1-step day-ahead online forecasting)",
+    "horizon": "day-ahead",
+    "methods": "Local OLS expert model (r=0), NSTM-OLS and NSTM-LASSO (networked spatio-temporal, spatial radius r), error-correction post-processing, fuel/emission prices and day-ahead fundamentals as inputs",
+    "benchmark": "Parameter-free naive: y(d-7) if Sat/Sun/Mon, else y(d-1) (eq. 22)",
+    "metrics": {
+     "table": "Table 2. Per zone [RMSE, MAE] or pairs [O-0 / L-0 (local, r=0), O(r) / L(r) (networked, optimal r)]. 'OLS_base' = [RMSE, MAE] of local OLS; 'NSTM_OLS_*' and 'LASSO_*' = [r=0, optimal r]; 'Naive' = [RMSE, MAE].",
+     "zones": {
+      "NO1": {
+       "OLS_base": [
+        20.99,
+        12.02
+       ],
+       "NSTM_OLS_RMSE": [
+        20.97,
+        19.14
+       ],
+       "NSTM_OLS_MAE": [
+        11.97,
+        10.98
+       ],
+       "LASSO_RMSE": [
+        21.03,
+        19.27
+       ],
+       "LASSO_MAE": [
+        11.89,
+        10.82
+       ],
+       "Naive": [
+        29.03,
+        16.94
+       ]
+      },
+      "NO2": {
+       "OLS_base": [
+        22.64,
+        12.56
+       ],
+       "NSTM_OLS_RMSE": [
+        22.68,
+        20.78
+       ],
+       "NSTM_OLS_MAE": [
+        12.48,
+        11.13
+       ],
+       "LASSO_RMSE": [
+        22.85,
+        21.05
+       ],
+       "LASSO_MAE": [
+        12.49,
+        11.11
+       ],
+       "Naive": [
+        31.42,
+        17.66
+       ]
+      },
+      "NO3": {
+       "OLS_base": [
+        13.84,
+        7.78
+       ],
+       "NSTM_OLS_RMSE": [
+        13.85,
+        13.47
+       ],
+       "NSTM_OLS_MAE": [
+        7.8,
+        7.65
+       ],
+       "LASSO_RMSE": [
+        13.85,
+        13.42
+       ],
+       "LASSO_MAE": [
+        7.76,
+        7.6
+       ],
+       "Naive": [
+        20.7,
+        12.13
+       ]
+      },
+      "NO4": {
+       "OLS_base": [
+        10.82,
+        5.97
+       ],
+       "NSTM_OLS_RMSE": [
+        10.86,
+        10.52
+       ],
+       "NSTM_OLS_MAE": [
+        6.0,
+        5.97
+       ],
+       "LASSO_RMSE": [
+        10.87,
+        10.52
+       ],
+       "LASSO_MAE": [
+        6.0,
+        5.96
+       ],
+       "Naive": [
+        16.43,
+        8.21
+       ]
+      },
+      "NO5": {
+       "OLS_base": [
+        15.91,
+        8.9
+       ],
+       "NSTM_OLS_RMSE": [
+        15.91,
+        14.77
+       ],
+       "NSTM_OLS_MAE": [
+        8.86,
+        8.47
+       ],
+       "LASSO_RMSE": [
+        15.91,
+        14.82
+       ],
+       "LASSO_MAE": [
+        8.76,
+        8.2
+       ],
+       "Naive": [
+        21.17,
+        12.42
+       ]
+      },
+      "SE1": {
+       "OLS_base": [
+        17.76,
+        10.02
+       ],
+       "NSTM_OLS_RMSE": [
+        17.78,
+        16.57
+       ],
+       "NSTM_OLS_MAE": [
+        10.04,
+        9.39
+       ],
+       "LASSO_RMSE": [
+        17.69,
+        16.39
+       ],
+       "LASSO_MAE": [
+        9.86,
+        9.21
+       ],
+       "Naive": [
+        26.08,
+        14.76
+       ]
+      },
+      "SE2": {
+       "OLS_base": [
+        16.95,
+        9.53
+       ],
+       "NSTM_OLS_RMSE": [
+        16.98,
+        16.43
+       ],
+       "NSTM_OLS_MAE": [
+        9.54,
+        9.4
+       ],
+       "LASSO_RMSE": [
+        16.84,
+        16.21
+       ],
+       "LASSO_MAE": [
+        9.35,
+        9.16
+       ],
+       "Naive": [
+        26.6,
+        15.15
+       ]
+      },
+      "SE3": {
+       "OLS_base": [
+        23.69,
+        15.04
+       ],
+       "NSTM_OLS_RMSE": [
+        23.36,
+        21.98
+       ],
+       "NSTM_OLS_MAE": [
+        14.73,
+        13.76
+       ],
+       "LASSO_RMSE": [
+        23.04,
+        21.4
+       ],
+       "LASSO_MAE": [
+        14.31,
+        13.1
+       ],
+       "Naive": [
+        36.71,
+        22.81
+       ]
+      },
+      "SE4": {
+       "OLS_base": [
+        28.53,
+        19.22
+       ],
+       "NSTM_OLS_RMSE": [
+        28.33,
+        26.44
+       ],
+       "NSTM_OLS_MAE": [
+        19.01,
+        17.64
+       ],
+       "LASSO_RMSE": [
+        28.47,
+        26.63
+       ],
+       "LASSO_MAE": [
+        19.1,
+        17.6
+       ],
+       "Naive": [
+        45.2,
+        29.71
+       ]
+      },
+      "DK1": {
+       "OLS_base": [
+        28.52,
+        18.05
+       ],
+       "NSTM_OLS_RMSE": [
+        28.39,
+        24.55
+       ],
+       "NSTM_OLS_MAE": [
+        17.95,
+        15.14
+       ],
+       "LASSO_RMSE": [
+        28.51,
+        24.68
+       ],
+       "LASSO_MAE": [
+        17.98,
+        14.97
+       ],
+       "Naive": [
+        45.89,
+        30.37
+       ]
+      },
+      "DK2": {
+       "OLS_base": [
+        30.89,
+        20.11
+       ],
+       "NSTM_OLS_RMSE": [
+        30.64,
+        26.52
+       ],
+       "NSTM_OLS_MAE": [
+        19.94,
+        16.52
+       ],
+       "LASSO_RMSE": [
+        30.59,
+        26.48
+       ],
+       "LASSO_MAE": [
+        19.73,
+        16.27
+       ],
+       "Naive": [
+        47.25,
+        31.64
+       ]
+      },
+      "FI": {
+       "OLS_base": [
+        51.22,
+        22.86
+       ],
+       "NSTM_OLS_RMSE": [
+        51.47,
+        51.05
+       ],
+       "NSTM_OLS_MAE": [
+        22.69,
+        22.03
+       ],
+       "LASSO_RMSE": [
+        51.14,
+        50.69
+       ],
+       "LASSO_MAE": [
+        22.52,
+        21.94
+       ],
+       "Naive": [
+        66.92,
+        36.42
+       ]
+      }
+     },
+     "load_weighted_average_39_zones": {
+      "OLS_base": [
+       23.42,
+       14.53
+      ],
+      "NSTM_OLS_RMSE": [
+       23.17,
+       21.88
+      ],
+      "NSTM_OLS_MAE": [
+       14.33,
+       13.42
+      ],
+      "LASSO_RMSE": [
+       23.27,
+       21.92
+      ],
+      "LASSO_MAE": [
+       14.37,
+       13.33
+      ],
+      "Naive": [
+       36.23,
+       23.15
+      ]
+     }
+    },
+    "units": "EUR/MWh (MAE, RMSE)",
+    "naive_reported": "Yes (MAE and RMSE tabulated per zone)",
+    "comparability_group": "G4 (recent Nordic zonal, hourly day-ahead, with naive MAE/RMSE)",
+    "comparability_flag": "Only source with NO1-NO5 day-ahead (24-step) MAE/RMSE incl. tabulated naive and LASSO. Same period/naive/units for all zones, so zones are comparable with each other but strongly dependent (same days, coupled markets). Naive is a d-1/d-7 hybrid, not the weekly naive of S01. LASSO here is an expert-model LASSO with fundamentals (close to LEAR in spirit, not epftoolbox LEAR). Preprint."
+   }
+  },
+  {
+   "id": "S08",
+   "short": "Phan mfl. (2026)",
+   "status": "Preprint",
+   "market": "NO1–NO5",
+   "period": "1.1.2025–30.12.2025",
+   "result": "LightGBM var best av åtte modellfamilier, men prognosen gjelder neste time.",
+   "comparable": "Ikke sammenlignbar: neste time, ikke døgnmarkedet",
+   "url": "https://doi.org/10.48550/arXiv.2604.26634",
+   "evidence": {
+    "id": "S08",
+    "citation": "Phan, M.T.D., Truong, T.T., Ha, H.P., Nguyen, D.T. (2026). Electricity price forecasting across Norway's five bidding zones in the post-crisis era. arXiv:2604.26634v2 [cs.LG], revised 3 Jun 2026 (journal: 'To be decided').",
+    "doi": "10.48550/arXiv.2604.26634 (arXiv ID)",
+    "url_opened": "https://arxiv.org/html/2604.26634 ; https://arxiv.org/pdf/2604.26634",
+    "access": "Full text read; only Table 2 (LightGBM, three training windows) has per-zone numbers in the main text; per-model/zone Tables S4-S5 are supplementary and were NOT available. Naive MAE values not seen.",
+    "status": "preprint",
+    "market": "NO1-NO5",
+    "test_period": "1 Jan-30 Dec 2025 (8,736 h); train 2019-2023, validation 2024",
+    "target": "hourly day-ahead price per zone",
+    "horizon": "ONE-STEP-AHEAD (next hour): lagged prices 1,2,3,6,12 h before are inputs. This is NOT a 24-step day-ahead forecast.",
+    "methods": "LightGBM, XGBoost, ridge ARX, LSTM, TCN, Transformer; features incl. weather (Open-Meteo), NVE reservoir statistics, TTF gas, load/wind forecasts",
+    "benchmark": "Naive-24h and Naive-168h",
+    "metrics": {
+     "table": "Table 2 (LightGBM, test 2025): MAE / RMSE / sMAPE% / R2",
+     "LightGBM_train2019_2023": {
+      "NO1": {
+       "MAE": 5.58,
+       "RMSE": 10.88,
+       "sMAPE_pct": 15.09,
+       "R2": 0.889
+      },
+      "NO2": {
+       "MAE": 5.32,
+       "RMSE": 10.72,
+       "sMAPE_pct": 12.25,
+       "R2": 0.8885
+      },
+      "NO3": {
+       "MAE": 3.05,
+       "RMSE": 6.14,
+       "sMAPE_pct": 23.38,
+       "R2": 0.9335
+      },
+      "NO4": {
+       "MAE": 1.6,
+       "RMSE": 4.77,
+       "sMAPE_pct": 25.32,
+       "R2": 0.9328
+      },
+      "NO5": {
+       "MAE": 3.8,
+       "RMSE": 8.44,
+       "sMAPE_pct": 12.07,
+       "R2": 0.912
+      }
+     },
+     "LightGBM_train2019_2021": {
+      "NO1": {
+       "MAE": 6.14,
+       "RMSE": 11.79
+      },
+      "NO2": {
+       "MAE": 6.07,
+       "RMSE": 11.8
+      },
+      "NO3": {
+       "MAE": 3.22,
+       "RMSE": 6.49
+      },
+      "NO4": {
+       "MAE": 1.73,
+       "RMSE": 5.08
+      },
+      "NO5": {
+       "MAE": 4.14,
+       "RMSE": 8.98
+      }
+     },
+     "LightGBM_train2022_2023": {
+      "NO1": {
+       "MAE": 6.1,
+       "RMSE": 11.3
+      },
+      "NO2": {
+       "MAE": 5.43,
+       "RMSE": 10.76
+      },
+      "NO3": {
+       "MAE": 3.13,
+       "RMSE": 6.22
+      },
+      "NO4": {
+       "MAE": 1.66,
+       "RMSE": 4.68
+      },
+      "NO5": {
+       "MAE": 4.23,
+       "RMSE": 8.57
+      }
+     },
+     "text_claims": "cross-zone mean MAE 3.87; LightGBM 'reduces mean weekly MAE by 68 to 73% relative to the naive baseline' (Sec. 3.3, Naive-24h); beats Naive-24h in 260/260 weekly steps; Naive-168h underperforms Naive-24h in every zone; ridge ARX a close second."
+    },
+    "units": "EUR/MWh (MAE, RMSE); % (sMAPE)",
+    "naive_reported": "Yes (relative gain in text only; naive MAE not seen)",
+    "comparability_group": "G5 (NO1-NO5 next-hour forecasting, 2025) - NOT comparable with day-ahead studies",
+    "comparability_flag": "NOT comparable with S06/S07: next-hour information set (MAE 1.6-5.6 vs day-ahead NO-zone MAE ~6-12 in S07). Do not use its MAE or 68-73% naive gain as a day-ahead result. Qualitative evidence only for LightGBM > XGBoost/ridge ARX/DL and for feature groups (weather, reservoir, gas) in NO zones. Preprint."
+   }
+  },
+  {
+   "id": "S09",
+   "short": "Li og Becker (2021)",
+   "status": "Fagfellevurdert",
+   "market": "Nord Pool systempris",
+   "period": "2015–2019",
+   "result": "LASSO-LSTM: sMAPE 4,89 prosent mot 10,07 for NARMAX.",
+   "comparable": "Ingen naiv referanse",
+   "url": "https://doi.org/10.1016/j.energy.2021.121543",
+   "evidence": {
+    "id": "S09",
+    "citation": "Li, W., Becker, D.M. (2021). Day-ahead electricity price prediction applying hybrid models of LSTM-based deep learning methods and feature selection algorithms under consideration of market coupling. Energy 237, 121543 (arXiv:2101.05249v2).",
+    "doi": "10.1016/j.energy.2021.121543 (verified via Crossref API)",
+    "url_opened": "https://arxiv.org/pdf/2101.05249 (v2, 18 Jul 2021)",
+    "access": "Full text (arXiv v2) read via pdftotext; Table 5 and Appendix A.7-A.10 read. Journal version not opened.",
+    "status": "peer-reviewed (numbers from arXiv v2)",
+    "market": "Nord Pool Nordic system price, with cross-border features (DE, NL, PL, EE, LT, DK, RU etc.)",
+    "test_period": "Data 09/12/2015-31/12/2019; walk-forward nested CV, 80-10-10 split; exact test dates not extracted",
+    "target": "daily average system price (Table 5, per text) and hourly prices H8, H12, H18 (figures only)",
+    "horizon": "day-ahead",
+    "methods": "NARMAX benchmark (M0); PC-, PSO-ELM-, GA-ELM-, RFE-SVR-, LASSO-LSTM (M1-M5); LSTM-LSTM and CNN-LSTM encoder-decoders (M6-M8)",
+    "benchmark": "NARMAX (statistical); no naive benchmark",
+    "metrics": {
+     "table": "Table 5 sMAPE (%)",
+     "sMAPE_pct": {
+      "M0_NARMAX": 10.07,
+      "M1": 6.25,
+      "M2": 6.58,
+      "M3": 7.06,
+      "M4_RFE-SVR-LSTM": 5.29,
+      "M5_LASSO-LSTM": 4.89,
+      "M6": 5.2,
+      "M7": 6.14,
+      "M8": 6.53
+     },
+     "Appendix_mean_of_10_runs": {
+      "A.7_MAD_pct": {
+       "M4": 2.54,
+       "M5": 2.61
+      },
+      "A.8_RMSE_pct": {
+       "M4": 3.25,
+       "M5": 3.46
+      },
+      "A.10_sMAPE_pct": {
+       "M4": 6.76,
+       "M5": 6.85
+      }
+     },
+     "note": "Appendix A.10 sMAPE means (6.76 / 6.85) differ from Table 5 (5.29 / 4.89); likely a different aggregate (possibly hourly) - unresolved, flagged"
+    },
+    "units": "percent (sMAPE, MAD, RMSE as reported); no EUR/MWh",
+    "naive_reported": "No",
+    "comparability_group": "G6 (Nordic system price, non-naive benchmark)",
+    "comparability_flag": "Not comparable with any other study: different period, daily vs hourly ambiguity, sMAPE only, NARMAX not naive. Qualitative: feature selection + LSTM beats NARMAX; German-market features matter. Table 5 vs appendix inconsistency noted."
+   }
+  },
+  {
+   "id": "S10",
+   "short": "Adeli Sadabad mfl. (2025)",
+   "status": "Preprint",
+   "market": "Nord Pool systempris",
+   "period": "2015–2024",
+   "result": "Et enkelt snitt av modellene hadde lavest RMSE (11,99) av radene vi kunne lese.",
+   "comparable": "Ingen naiv referanse",
+   "url": "https://doi.org/10.48550/arXiv.2509.18887",
+   "evidence": {
+    "id": "S10",
+    "citation": "Adeli Sadabad, Y., Hesamzadeh, M.R., Dan, G., Bagherpour, M., Biggar, D.R. (2025). Driver Identification and PCA-Augmented Selection-Shrinkage Framework for Nordic System Price Forecasting. arXiv:2509.18887v1 [econ.EM], 23 Sep 2025.",
+    "doi": "10.48550/arXiv.2509.18887",
+    "url_opened": "https://arxiv.org/pdf/2509.18887",
+    "access": "Full text read via pdftotext; Table 8 row labels are offset by one row in the extraction, so only values stated in running text plus the labelled SimAV row are used. Out-of-sample dates not found.",
+    "status": "preprint",
+    "market": "Nordic system price (SP)",
+    "test_period": "Data 1 Jan 2015-31 May 2024 (3,439 days); out-of-sample dates not extracted",
+    "target": "hourly system price (24 delivery periods)",
+    "horizon": "day-ahead",
+    "methods": "VARX(10,1), LSTM, LSTM-XGBoost, LSTM-CNN, PCA selection-shrinkage combination (C-PCA-SS), simple averaging, constrained least squares, inverse-RMSE weights, NN combiner, Temporal Fusion Transformer",
+    "benchmark": "no naive; compares with TFT and combination schemes",
+    "metrics": {
+     "table": "Table 8 (average RMSE over 24 delivery periods) and running text",
+     "avg_RMSE_text": {
+      "VARX(10,1)": 15.368,
+      "LSTM": 14.138,
+      "LSTM-XGBoost": 13.277,
+      "TFT": 13.141,
+      "C-PCA-SS": 12.689,
+      "C-PCA/e-SS": 12.28
+     },
+     "avg_RMSE_SimAV_row_of_Table8": 11.99
+    },
+    "units": "RMSE, presumably EUR/MWh (unit not confirmed in extracted text)",
+    "naive_reported": "No",
+    "comparability_group": "G6 (Nordic system price, non-naive benchmark)",
+    "comparability_flag": "Not comparable: RMSE only, no naive, different period (to 2024). Descriptive evidence that an equal-weight average of heterogeneous models (SimAV 11.99) is hard to beat in the Nordic SP (supports equal-weight ensembling). Preprint; Table 8 row-label ambiguity."
+   }
+  },
+  {
+   "id": "S11",
+   "short": "Weron (2014)",
+   "status": "Oversiktsartikkel",
+   "market": "Generelt",
+   "period": "Ikke relevant",
+   "result": "Anbefaler sammenligninger på samme data med robuste feilmål og signifikanstester.",
+   "comparable": "Bakgrunn",
+   "url": "https://doi.org/10.1016/j.ijforecast.2014.08.008",
+   "evidence": {
+    "id": "S11",
+    "citation": "Weron, R. (2014). Electricity price forecasting: A review of the state-of-the-art with a look into the future. International Journal of Forecasting 30(4), 1030-1081.",
+    "doi": "10.1016/j.ijforecast.2014.08.008",
+    "url_opened": "https://ideas.repec.org/a/eee/intfor/v30y2014i4p1030-1081.html (abstract page only)",
+    "access": "Abstract/bibliographic page only; full text not opened.",
+    "status": "peer-reviewed review",
+    "market": "General (review)",
+    "test_period": "n/a",
+    "target": "n/a",
+    "horizon": "n/a",
+    "methods": "Review of multi-agent, fundamental, reduced-form, statistical and computational-intelligence EPF models",
+    "benchmark": "n/a",
+    "metrics": {
+     "none": "No numeric results extracted"
+    },
+    "units": "n/a",
+    "naive_reported": "n/a",
+    "comparability_group": "R (reviews, no numbers)",
+    "comparability_flag": "Context only. Per abstract, argues for comparative studies on the same data with robust error measures and significance tests."
+   }
+  },
+  {
+   "id": "S12",
+   "short": "Nowotarski og Weron (2018)",
+   "status": "Oversiktsartikkel",
+   "market": "Generelt",
+   "period": "Ikke relevant",
+   "result": "Oversikt over sannsynlighetsprognoser, kvantilregresjon og hvordan de bør måles.",
+   "comparable": "Bakgrunn",
+   "url": "https://doi.org/10.1016/j.rser.2017.05.234",
+   "evidence": {
+    "id": "S12",
+    "citation": "Nowotarski, J., Weron, R. (2018). Recent advances in electricity price forecasting: A review of probabilistic forecasting. Renewable and Sustainable Energy Reviews 81(P1), 1548-1568.",
+    "doi": "10.1016/j.rser.2017.05.234",
+    "url_opened": "https://ideas.repec.org/a/eee/rensus/v81y2018ip1p1548-1568.html (abstract page only)",
+    "access": "Abstract/bibliographic page only.",
+    "status": "peer-reviewed review",
+    "market": "General (probabilistic EPF review)",
+    "test_period": "n/a",
+    "target": "n/a",
+    "horizon": "n/a",
+    "methods": "Review; guidelines for probabilistic methods, measures and tests ('maximizing sharpness subject to reliability')",
+    "benchmark": "n/a",
+    "metrics": {
+     "none": "No numeric results extracted"
+    },
+    "units": "n/a",
+    "naive_reported": "n/a",
+    "comparability_group": "R (reviews, no numbers)",
+    "comparability_flag": "Context for quantile regression; no Nordic numeric evidence extracted."
+   }
+  },
+  {
+   "id": "S13",
+   "short": "Jędrzejewski mfl. (2022)",
+   "status": "Oversiktsartikkel",
+   "market": "Generelt",
+   "period": "Ikke relevant",
+   "result": "Oversikt over maskinlæring i prisprognoser.",
+   "comparable": "Bakgrunn",
+   "url": "https://doi.org/10.1109/mpe.2022.3150809",
+   "evidence": {
+    "id": "S13",
+    "citation": "Jedrzejewski, A., Lago, J., Marcjasz, G., Weron, R. (2022). Electricity Price Forecasting: The Dawn of Machine Learning. IEEE Power and Energy Magazine 20(3), 24-31.",
+    "doi": "10.1109/mpe.2022.3150809 (verified via Crossref API)",
+    "url_opened": "https://arxiv.org/abs/2204.00883",
+    "access": "arXiv abstract page only.",
+    "status": "peer-reviewed magazine review",
+    "market": "General",
+    "test_period": "n/a",
+    "target": "n/a",
+    "horizon": "n/a",
+    "methods": "Overview of EPF trends",
+    "benchmark": "n/a",
+    "metrics": {
+     "none": "No experimental results"
+    },
+    "units": "n/a",
+    "naive_reported": "n/a",
+    "comparability_group": "R (reviews, no numbers)",
+    "comparability_flag": "Context only."
+   }
+  },
+  {
+   "id": "S14",
+   "short": "Løland og Dimakos (2010)",
+   "status": "Fagfellevurdert, bare sammendraget lest",
+   "market": "NO1 mot systemprisen",
+   "period": "Ikke oppgitt",
+   "result": "Magasinfyllingen er den viktigste forklaringsvariabelen for prisforskjellen.",
+   "comparable": "Bakgrunn om hydrologi",
+   "url": "https://doi.org/10.21314/jem.2010.037",
+   "evidence": {
+    "id": "S14",
+    "citation": "Loland, A., Dimakos, X.K. (2010). Modeling Nord Pool's NO1 area price. The Journal of Energy Markets 3(1), 73-92.",
+    "doi": "10.21314/jem.2010.037 (verified via Crossref API)",
+    "url_opened": "https://ideas.repec.org/a/rsk/journ2/2160779.html (abstract page only)",
+    "access": "Abstract only (paywalled full text not opened).",
+    "status": "peer-reviewed",
+    "market": "NO1 (southern Norway) vs system price",
+    "test_period": "not extracted",
+    "target": "area price spread (NO1 minus system); not a point-forecast accuracy study",
+    "horizon": "not extracted",
+    "methods": "Statistical regression of the NO1 price spread on reservoir levels and transmission congestion (Elspot capacity, net capacity utilization)",
+    "benchmark": "not extracted",
+    "metrics": {
+     "none": "No accuracy metrics extracted. Abstract: water reservoir level is the most important explanatory variable, then Elspot capacity and net capacity utilization."
+    },
+    "units": "n/a",
+    "naive_reported": "Unknown",
+    "comparability_group": "H (hydrology/weather inputs, qualitative)",
+    "comparability_flag": "Qualitative support for reservoir level as a driver in NO1 (pre-2010, pre-flow-based). No comparable numbers."
+   }
+  },
+  {
+   "id": "S15",
+   "short": "Nielsen (2023)",
+   "status": "Masteroppgave",
+   "market": "Norden og Baltikum",
+   "period": "2015–sep. 2023",
+   "result": "ARIMA var spesielt god i Norge og Sverige. Ingen tall i tabellform.",
+   "comparable": "Bakgrunn, ikke sitert for tall",
+   "url": "https://projekter.aau.dk/projekter/files/565162718/P10_final.pdf",
+   "evidence": {
+    "id": "S15",
+    "citation": "Nielsen, A.L. (2023). Analysis of Day-Ahead Prices and Influencing Factors in the Nordic Power Market. Master's thesis, Mathematics-Economics, Aalborg University (6 Oct 2023).",
+    "doi": "none (thesis)",
+    "url_opened": "https://projekter.aau.dk/projekter/files/565162718/P10_final.pdf",
+    "access": "Full text read; results shown only as colour-coded figures (Figs 4.11-4.14); no numeric tables extracted.",
+    "status": "grey literature (master's thesis)",
+    "market": "15 Nordic/Baltic day-ahead price series incl. NO areas, SE, DK, FI, EE, LV, LT",
+    "test_period": "2015-Sep 2023 (exact test split not extracted)",
+    "target": "day-ahead price",
+    "horizon": "not verified",
+    "methods": "Lasso, neural network, random forest vs ARIMA and naive benchmarks; wind/solar forecast exogenous inputs",
+    "benchmark": "ARIMA, naive",
+    "metrics": {
+     "qualitative": "Naive almost never preferable (exception Estonia, MAE); ARIMA particularly good in Norway and Sweden; NN best outside Norway/Sweden; Lasso 'very average' but stable; random forest did not clearly beat naive. No numeric values extracted."
+    },
+    "units": "n/a",
+    "naive_reported": "Yes (numbers only in figures)",
+    "comparability_group": "H/Q (qualitative grey literature)",
+    "comparability_flag": "Not citable for numbers. Qualitative indication that wind/solar-driven ML adds little in hydro zones (NO, SE) where simple ARIMA is competitive."
+   }
+  }
+ ]
+}

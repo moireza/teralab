@@ -39,7 +39,7 @@
       return matched;
     });
     active = -1;
-    count.textContent = words.length ? String(visible.length) + (visible.length === 1 ? ' result' : ' results') : 'Suggested';
+    count.textContent = words.length ? String(visible.length) + (visible.length === 1 ? ' treff' : ' treff') : 'Forslag';
     empty.hidden = visible.length > 0;
     select(visible.length ? 0 : -1, false);
     document.getElementById('command-results').scrollTop = 0;
@@ -154,9 +154,9 @@
   const stamp = document.querySelector('[data-top-check]');
   if (stamp && Date.now() - Date.parse(stamp.dataset.topCheck) > 30 * 3600000) {
     stamp.dataset.runState = 'stale';
-    stamp.title = 'The most recent recorded check is over 30 hours old. Open the update log.';
+    stamp.title = 'Den siste registrerte kontrollen er over 30 timer gammel. Åpne oppdateringsloggen.';
     stamp.setAttribute('aria-label',stamp.title);
     const label = stamp.querySelector('.update-word');
-    if (label) label.textContent = 'Check overdue · ';
+    if (label) label.textContent = 'Kontroll forsinket · ';
   }
 })();

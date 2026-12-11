@@ -106,7 +106,7 @@ def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
         page_url='/'+path.relative_to(DIST.parent).as_posix().split('/',1)[1]
-        assert doc.lang=='en' and doc.titles==1,path
+        assert doc.lang=='nb' and doc.titles==1,path
         assert {'main','mobile-nav','command-palette','command-results','command-query'} <= doc.ids,path
         for raw in doc.hrefs:
             url=urlparse(urljoin(page_url,raw))
@@ -199,7 +199,7 @@ def verify():
     with ZipFile(DIST/'downloads/Power-Observatory.xlsx') as wb:assert wb.testzip() is None
     verify_model_portfolios()
     verify_individuals_and_combinations()
-    print(f'Verified {len(pages)} English pages, {links} internal references, {len(manifest["files"])} data hashes, individual forecasts, combination trials and the Excel register.')
+    print(f'Verified {len(pages)} Norwegian pages, {links} internal references, {len(manifest["files"])} data hashes, individual forecasts, combination trials and the Excel register.')
 
 
 def verify_individuals_and_combinations():

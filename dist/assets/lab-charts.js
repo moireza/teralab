@@ -8,15 +8,15 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const fixed = (v, d = 2) => v.toLocaleString('en-GB', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
-  const signed = (v, d = 1) => v == null ? 'n/a' : (v > 0 ? '+' : '') + fixed(v, d);
+  const fixed = (v, d = 2) => v.toLocaleString('nb-NO', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
+  const signed = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : '') + fixed(v, d);
   const finite = v => typeof v === 'number' && Number.isFinite(v);
   const points = list => list.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
   const utc = iso => new Date((iso.length === 7 ? iso + '-01' : iso) + 'T00:00:00Z');
-  const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const MONTHS = 'jan. feb. mars april mai juni juli aug. sep. okt. nov. des.'.split(' ');
   const dateLabel = (iso, {day = false, year = false} = {}) => {
     const d = utc(iso);
-    return [day ? d.getUTCDate() : '', MONTHS[d.getUTCMonth()], year ? d.getUTCFullYear() : ''].filter(String).join(' ');
+    return [day ? d.getUTCDate() + '.' : '', MONTHS[d.getUTCMonth()], year ? d.getUTCFullYear() : ''].filter(String).join(' ');
   };
   const tickText = v => String(+v.toPrecision(10)).replace('-', '−');
   const narrowFor = figure => figure.clientWidth < 520;
@@ -179,7 +179,7 @@
     for (const figure of panels) {
       const key = figure.dataset.model, model = grid.models[key];
       const svg = svgNode('svg', {class: 'chart lab-3d', viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0,
-        'aria-label': `${model.label}: mean absolute error by delivery month and price area in EUR/MWh, as 3D bars. Drag or use the arrow keys to turn the view.`});
+        'aria-label': `${model.label}: gjennomsnittlig absoluttfeil etter leveringsmåned og prisområde i EUR/MWh, som 3D-søyler. Dra eller bruk piltastene for å snu visningen.`});
       figure.insertBefore(svg, figure.querySelector('figcaption'));
       const tip = tooltip(figure);
       const dragged = turnable(svg, (dx, dy) => {
@@ -195,7 +195,7 @@
         bar.classList.add('hot');
         const i = +bar.dataset.i, j = +bar.dataset.j;
         tip.show([[model.label], [zones[j] + ' · ' + dateLabel(months[i], {year: true})],
-                  [fixed(model.mae[i][j]) + ' EUR/MWh · ' + grid.daysPerMonth[i] + ' days']], event);
+                  [fixed(model.mae[i][j]) + ' EUR/MWh · ' + grid.daysPerMonth[i] + ' døgn']], event);
       });
       svg.addEventListener('pointerleave', () => { svg.querySelector('.hot')?.classList.remove('hot'); tip.hide(); });
       svg.addEventListener('click', () => {
@@ -225,12 +225,12 @@
     const charts = figures.map(figure => {
       const panel = data.panels[+figure.dataset.panel];
       const percent = panel.unit.startsWith('%');
-      const format = v => finite(v) ? fixed(v) + (percent ? '%' : '') : 'n/a';
+      const format = v => finite(v) ? fixed(v) + (percent ? '%' : '') : '–';
       const values = panel.values.flat().filter(finite);
       const yTicks = ticks(Math.min(0, ...values), Math.max(0, ...values));
       const low = yTicks[0], high = yTicks[yTicks.length - 1];
       const svg = svgNode('svg', {class: 'chart', role: 'img'});
-      svg.setAttribute('aria-label', `${panel.title}: trailing 60-day values in ${panel.unit} for each model policy, as 3D depth tracks. The table below lists any selected window.`);
+      svg.setAttribute('aria-label', `${panel.title}: verdier for siste 60 døgn i ${panel.unit} for hver modellstrategi, som 3D-dybdespor. Tabellen under viser valgt periode.`);
       figure.append(svg);
       const tip = tooltip(figure);
       let L, slice;
@@ -314,7 +314,7 @@
         const i = state.hover;
         const ranked = data.models.map((name, m) => [name, panel.values[m][i], data.colors[m]])
           .sort((a, b) => (finite(b[1]) ? b[1] : -Infinity) - (finite(a[1]) ? a[1] : -Infinity));
-        tip.show([[`60 days to ${dateLabel(data.dates[i], {day: true, year: true})}`],
+        tip.show([[`60 døgn til ${dateLabel(data.dates[i], {day: true, year: true})}`],
                   ...ranked.map(([name, v, color]) => [`${name}  ${format(v)}`, color])], event);
       });
       svg.addEventListener('pointerleave', () => { state.hover = -1; charts.forEach(c => c.mark()); tip.hide(); });
@@ -344,7 +344,7 @@
     const lower = Math.min(-10, 10 * Math.floor(Math.min(...bounds) / 10));
     const upper = Math.max(10, 10 * Math.ceil(Math.max(...bounds) / 10));
     const svg = svgNode('svg', {class: 'chart', role: 'img',
-      'aria-label': 'Historical forecast skill against the issue-time benchmark, with paired 95% intervals, MAE and local skill for NO1 to NO5.'});
+      'aria-label': 'Historisk forbedring mot referanseprognosen ved utstedelsestidspunktet, med parvise 95 %-intervaller, MAE og lokal forbedring for NO1 til NO5.'});
     figure.insertBefore(svg, figure.querySelector('figcaption'));
     const tip = tooltip(figure);
     const MINT = '#83d2bb', CORAL = '#ff8174', STEEL = '#aabedb', INK = '#e6e6e6';
@@ -359,14 +359,14 @@
       svg.setAttribute('viewBox', `0 0 ${C.w} ${h}`);
       svg.replaceChildren();
       const text = (px, py, value, attrs = {}) => svg.append(svgNode('text', {x: px, y: py, ...attrs}, value));
-      text(0, 16, 'Model', {class: 'label'});
-      text(C.left, 16, 'Pooled skill', {class: 'label'});
-      text(C.left, 31, '95% paired interval');
-      text(C.skill, 16, 'Skill', {class: 'label', 'text-anchor': 'end'});
+      text(0, 16, 'Modell', {class: 'label'});
+      text(C.left, 16, 'Samlet forbedring', {class: 'label'});
+      text(C.left, 31, '95 % parvis intervall');
+      text(C.skill, 16, 'Forbedring', {class: 'label', 'text-anchor': 'end'});
       text(C.mae, 16, 'MAE', {class: 'label', 'text-anchor': 'end'});
       text(C.mae, 31, 'EUR/MWh', {'text-anchor': 'end'});
       if (C.cells) {
-        text(C.cells + C.cell * 2.5, 16, 'Local skill (%)', {class: 'label', 'text-anchor': 'middle'});
+        text(C.cells + C.cell * 2.5, 16, 'Lokal forbedring (%)', {class: 'label', 'text-anchor': 'middle'});
         data.zones.forEach((z, i) => text(C.cells + C.cell * (i + 0.5), 31, z, {'text-anchor': 'middle'}));
       }
       for (let v = 25 * Math.ceil(lower / 25); v <= upper; v += 25) {
@@ -375,7 +375,7 @@
       }
       const split = rowY(models) - 30;
       svg.append(svgNode('line', {class: 'grid', x1: 0, x2: C.w, y1: split, y2: split}));
-      text(0, split + 17, 'References');
+      text(0, split + 17, 'Referanser');
       rows.forEach((r, i) => {
         const y = rowY(i), color = r.reference ? STEEL : INK;
         const row = svgNode('g', {'data-row': i});
@@ -407,8 +407,8 @@
       if (!group) return tip.hide();
       group.querySelector('.row-hit').classList.add('on');
       const r = rows[+group.dataset.row];
-      tip.show([[r.name], [`Pooled skill ${signed(r.skill, 2)}%`],
-                ...(r.interval ? [[`95% interval ${signed(r.interval[0], 2)}% to ${signed(r.interval[1], 2)}%`]] : []),
+      tip.show([[r.name], [`Samlet forbedring ${signed(r.skill, 2)} %`],
+                ...(r.interval ? [[`95 %-intervall ${signed(r.interval[0], 2)}% til ${signed(r.interval[1], 2)}%`]] : []),
                 [`MAE ${fixed(r.mae)} EUR/MWh`],
                 [data.zones.map((z, k) => `${z} ${signed(r.zones[k])}%`).slice(0, 3).join(' · ')],
                 [data.zones.map((z, k) => `${z} ${signed(r.zones[k])}%`).slice(3).join(' · ')]], event);

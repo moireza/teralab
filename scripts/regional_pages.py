@@ -21,7 +21,7 @@ def record_url(target):
 
 
 def price(value):
-    return snum(value, 2) if value is not None else "Pending"
+    return snum(value, 2) if value is not None else "Venter"
 
 
 def regional_register():
@@ -103,10 +103,10 @@ def regional_register():
 
 def historical_accuracy():
     study = read("model-combinations.json")
-    return disclosure("Historical accuracy across five areas",
-        "<p>Skill is the percentage reduction in mean absolute error on the later dates. The issue-time benchmark uses prices available at release. The previous-day reference is recovered after delivery. MAE is in EUR/MWh.</p>"
-        + single_history(study) + linkrow([("Combination study","/forecasts/model-portfolios/#combinations"),
-                                          ("All model predictions","/data/model-lab-backtest.csv.gz")]))
+    return disclosure("Historisk treffsikkerhet i fem prisområder",
+        "<p>Forbedringen er den prosentvise reduksjonen i gjennomsnittlig absoluttfeil (MAE) på de senere datoene. Referansen ved utgivelse bruker priser som var tilgjengelige da prognosen ble utgitt. Referansen fra dagen før hentes inn etter levering. MAE er oppgitt i EUR/MWh.</p>"
+        + single_history(study) + linkrow([("Studie av modellkombinasjoner","/forecasts/model-portfolios/#combinations"),
+                                          ("Alle modellprognoser","/data/model-lab-backtest.csv.gz")]))
 
 
 def national_pages(register):
@@ -115,80 +115,80 @@ def national_pages(register):
     tracker=register["individualTracker"]
     modified = []
     for r in records:
-        sources = [("Original model issue",r["forecastPath"])]
+        sources = [("Opprinnelig modellutgivelse",r["forecastPath"])]
         if r["additional"]:
-            sources.append(("Additional model issue",r["additional"]["forecastPath"]))
+            sources.append(("Tilleggsutgivelse fra modeller",r["additional"]["forecastPath"]))
         if r["scorePath"]:
-            sources.append(("Settlement",r["scorePath"]))
-        title="Norwegian electricity price forecasts for "+day(r["target"])
-        info="Individual estimates of the local daily mean in EUR/MWh."
-        hashes='<p class="hash">Original SHA-256 · '+e(r["sha256"])+'</p>'
+            sources.append(("Avregning",r["scorePath"]))
+        title="Prisprognoser for strøm i Norge for "+day(r["target"])
+        info="Enkeltmodellenes anslag for lokalt døgnsnitt i EUR/MWh."
+        hashes='<p class="hash">Opprinnelig SHA-256 · '+e(r["sha256"])+'</p>'
         if r["additional"]:
-            hashes+='<p class="hash">Additional SHA-256 · '+e(r["additional"]["sha256"])+'</p>'
-        actuals=table(["Verified price",*ZONES],[["EUR/MWh",*[price(r["zones"][z]["actual"]) for z in ZONES]]]) if r["scorePath"] else "<p>Awaiting the first complete settlement.</p>"
-        body=(head(title,info)+point_table(r)+actuals+disclosure("Issue times and original records",times(r)+linkrow(sources)+hashes)
-              +href("All Norwegian price forecasts","/forecasts/"))
+            hashes+='<p class="hash">Tilleggs-SHA-256 · '+e(r["additional"]["sha256"])+'</p>'
+        actuals=table(["Verifisert pris",*ZONES],[["EUR/MWh",*[price(r["zones"][z]["actual"]) for z in ZONES]]]) if r["scorePath"] else "<p>Venter på første komplette avregning.</p>"
+        body=(head(title,info)+point_table(r)+actuals+disclosure("Utgivelsestidspunkt og originalposter",times(r)+linkrow(sources)+hashes)
+              +href("Alle prisprognoser for Norge","/forecasts/"))
         updated=max([r["scoredAt"] or r["issuedAt"]]+([r["additional"]["scoredAt"] or r["additional"]["origin"]] if r["additional"] else []), key=datetime.fromisoformat)
         modified.append(updated)
         full(record_url(r["target"]),title,info,'<div class="wrap content">'+body+'</div>',modified=updated)
-    archive=table(["Delivery","Models issued","Settlement"],[
+    archive=table(["Levering","Modeller utgitt","Avregning"],[
         [href(day(r["target"]),record_url(r["target"])),str(len(r["individuals"]["NO1"])),
-         "Verified" if r["scorePath"] else "Pending"] for r in reversed(records)],safe=True)
+         "Verifisert" if r["scorePath"] else "Venter"] for r in reversed(records)],safe=True)
     if tracker["missedAfterCutoff"]:
-        archive+="<p>Incomplete model releases · "+e(", ".join(tracker["missedAfterCutoff"]))+"</p>"
+        archive+="<p>Ufullstendige modellutgivelser · "+e(", ".join(tracker["missedAfterCutoff"]))+"</p>"
     area_links=linkrow([(z+" · "+area,"/forecasts/"+z.lower()+"/") for z,area in ZONES.items()])
-    body=(head("Norway’s price forecasts.","Our models estimate the daily wholesale price. Choose a price area to see where their forecasts agree.")
-          +card("Delivery on "+day(latest["target"]),point_table(latest)+area_links,"Local daily mean · EUR/MWh")
-          +linkrow([("Compare model accuracy",LIVE_RESULTS),("Dated forecasts",record_url(latest["target"])),
-                    ("Download model CSV","/data/individual-price-forecasts.csv")])
-          +disclosure("How are forecasts verified?",times(latest)+f'<p>Each forecast is fixed before the auction. We compare it with the first complete eSett reference after delivery. A live leader needs {tracker["minimumDaysForLeader"]} matched days across all models and five areas.</p>'
-                      +linkrow([("Latest dated record",record_url(latest["target"])),("eSett Open Data","https://opendata.esett.com/")]))
-          +disclosure("Forecast history",archive)+historical_accuracy()
-          +disclosure("Methods and data",linkrow([("Individual live scorecard","/data/individual-price-scorecard.json"),
-                             ("Model combinations","/forecasts/model-portfolios/#combinations"),("Data sources","/updates/")])))
-    full("/forecasts/","Norwegian electricity price forecasts for NO1 to NO5",
-         "Compare our open power price models for the five Norwegian bidding areas, their dates and verified outcomes.",
+    body=(head("Prisprognoser for Norge.","Modellene våre anslår engrosprisen per døgn. Velg et prisområde for å se hvor prognosene stemmer overens.")
+          +card("Levering "+day(latest["target"]),point_table(latest)+area_links,"Lokalt døgnsnitt · EUR/MWh")
+          +linkrow([("Sammenlign modellenes treffsikkerhet",LIVE_RESULTS),("Daterte prognoser",record_url(latest["target"])),
+                    ("Last ned modell-CSV","/data/individual-price-forecasts.csv")])
+          +disclosure("Hvordan verifiseres prognosene?",times(latest)+f'<p>Hver prognose låses før auksjonen. Vi sammenligner den med den første komplette eSett-referansen etter levering. For å bli løpende leder kreves {tracker["minimumDaysForLeader"]} sammenlignbare døgn for alle modeller og fem prisområder.</p>'
+                      +linkrow([("Siste daterte post",record_url(latest["target"])),("eSett Open Data","https://opendata.esett.com/")]))
+          +disclosure("Prognosehistorikk",archive)+historical_accuracy()
+          +disclosure("Metode og data",linkrow([("Løpende resultatkort per modell","/data/individual-price-scorecard.json"),
+                             ("Modellkombinasjoner","/forecasts/model-portfolios/#combinations"),("Datakilder","/updates/")])))
+    full("/forecasts/","Prisprognoser for strøm i Norge, NO1 til NO5",
+         "Sammenlign våre åpne kraftprismodeller for de fem norske prisområdene, med datoer og verifiserte utfall.",
          '<div class="wrap content">'+body+'</div>',modified=max(modified,key=datetime.fromisoformat))
 
 
 def area_title(code):
-    return f"{code} electricity price forecast for {AREA_CITIES[code]}"
+    return f"Prisprognose for strøm i {code}, {AREA_CITIES[code]}"
 
 
 def area_answer(code, register):
     latest = register["records"][-1]
     values = latest["individuals"][code].values()
     date_label = day(latest["target"])
-    location = f"{AREA_CITIES[code]} and the rest of {ZONES[code]}"
+    location = f"{AREA_CITIES[code]} og resten av {ZONES[code]}"
     if not values:
-        return f"The daily wholesale price forecast for {location} is pending for {date_label}."
-    spread = f"{price(min(values))} to {price(max(values))} EUR/MWh"
-    answer = f"For delivery on {date_label}, our models put the daily wholesale price for {location} at {spread}."
+        return f"Prognosen for engrosprisen per døgn for {location} er ikke klar for {date_label}."
+    spread = f"{price(min(values))} til {price(max(values))} EUR/MWh"
+    answer = f"For levering {date_label} anslår modellene våre engrosprisen per døgn for {location} til {spread}."
     actual = latest["zones"][code]["actual"]
-    return answer + (" Settlement is pending." if actual is None else f" The settlement reference was {price(actual)} EUR/MWh.")
+    return answer + (" Avregningen venter." if actual is None else f" Avregningsreferansen var {price(actual)} EUR/MWh.")
 
 
 def region_section(code,register):
     r=register["records"][-1]
     actual=r["zones"][code]["actual"]
     points=r["individuals"][code]
-    rows=[[INDIVIDUAL_LABELS[m],price(points[m]) if m in points else "Awaiting issue"] for m in MODELS]
-    result="Awaiting settlement" if actual is None else "Settled at "+price(actual)+" EUR/MWh"
-    body=card(code+" · "+day(r["target"]),table(["Individual model","EUR/MWh"],rows),
-              "Daily mean · "+result)
-    body+=disclosure("Issue times and evidence",times(r)+linkrow([("Dated area forecasts",record_url(r["target"])),
-                   ("Download individual estimates","/data/individual-price-forecasts.csv")]))
+    rows=[[INDIVIDUAL_LABELS[m],price(points[m]) if m in points else "Venter på utgivelse"] for m in MODELS]
+    result="Venter på avregning" if actual is None else "Avregnet til "+price(actual)+" EUR/MWh"
+    body=card(code+" · "+day(r["target"]),table(["Enkeltmodell","EUR/MWh"],rows),
+              "Døgnsnitt · "+result)
+    body+=disclosure("Utgivelsestidspunkt og dokumentasjon",times(r)+linkrow([("Daterte prognoser per prisområde",record_url(r["target"])),
+                   ("Last ned enkeltmodellenes anslag","/data/individual-price-forecasts.csv")]))
     tracker=register["individualTracker"]
     if tracker["settledDays"]:
         errors = tracker["byArea"][code]
         baseline = register["liveBenchmarkMaeByArea"][code]
-        body+=card("Live accuracy",table(["Model","Skill vs issue time","MAE · EUR/MWh"],
+        body+=card("Løpende treffsikkerhet",table(["Modell","Forbedring mot referanse ved utgivelse","MAE · EUR/MWh"],
                    [[INDIVIDUAL_LABELS[m],skill_text(errors[m],baseline),price(errors[m])] for m in MODELS]),
-                   str(tracker["settledDays"])+" matched delivery days · Positive skill means lower error than the issue-time benchmark.")
+                   str(tracker["settledDays"])+" sammenlignbare leveringsdøgn · Positiv forbedring betyr lavere feil enn referansen ved utgivelse.")
     else:
-        body+="<p class='hint space'>Live errors appear after the first settled delivery.</p>"
-    return body+linkrow([("Dated forecast", record_url(r["target"])),("All price areas","/forecasts/"),
-                         (code+" market data","/market/"+code.lower()+"/"),("National model accuracy",LIVE_RESULTS)])
+        body+="<p class='hint space'>Løpende feil vises etter første avregnede levering.</p>"
+    return body+linkrow([("Datert prognose", record_url(r["target"])),("Alle prisområder","/forecasts/"),
+                         ("Markedsdata for "+code,"/market/"+code.lower()+"/"),("Modellenes treffsikkerhet nasjonalt",LIVE_RESULTS)])
 
 
 def regional_area_pages(register):

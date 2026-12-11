@@ -1,4 +1,4 @@
-"""Shared navigation, quick actions and publication metadata for the market workspace."""
+"""Delt navigasjon, hurtigvalg og publiseringsdata for markedsarbeidsområdet."""
 from datetime import datetime
 from functools import lru_cache
 from html import escape
@@ -50,7 +50,7 @@ MARK = mark_svg(attrs=' class="teralab-mark" width="38" height="35" aria-hidden=
 
 
 def brand():
-    return ('<a class="wordmark" href="/" aria-label="TeraLab home">' + MARK
+    return ('<a class="wordmark" href="/" aria-label="TeraLab forside">' + MARK
             + '<span class="tera-word">TeraLab</span></a>')
 
 
@@ -66,37 +66,39 @@ def latest(folder, pattern):
 NATIONAL, HOURLY = latest("regional", "????-??-??.regional.forecast.json"), latest("forward", "????-??-??.forecast.json")
 
 # One set of destinations drives the permanent rail, mobile drawer and command search.
-AREAS = {"NO1": "Eastern Norway", "NO2": "Southwestern Norway", "NO3": "Central Norway", "NO4": "Northern Norway", "NO5": "Western Norway"}
+AREAS = {"NO1": "Sørøst-Norge", "NO2": "Sørvest-Norge", "NO3": "Midt-Norge", "NO4": "Nord-Norge", "NO5": "Vest-Norge"}
+MONTHS = ("jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des.")
 PAGES = {
-    "overview": ("Overview", "/", "overview", "Workspace", "home briefing dashboard market pulse"),
-    "forecast": ("Forecast tracker", "/forecasts/", "forecast", "Workspace", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas"),
-    "modelportfolios": ("Model accuracy", "/forecasts/model-portfolios/", "layers", "Forecasts", "model portfolios live scores historical accuracy individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway"),
-    "dated": ("Dated forecasts", f"/forecasts/norway/{NATIONAL}/" if NATIONAL else "/forecasts/", "file", "Forecasts", "dated daily national forecast record archive NO1 NO2 NO3 NO4 NO5 history"),
-    "hourly": ("Hourly NO2 record", f"/forecasts/no2/{HOURLY}/" if HOURLY else "/forecasts/no2/", "clock", "Forecasts", "dated NO2 hourly study auction record ensemble Kristiansand"),
-    "prices": ("Spot prices", "/market/prices/", "trade", "Markets", "day ahead wholesale electricity history NOK EUR"),
-    "reservoirs": ("Reservoirs & inflow", "/market/", "hydro", "Markets", "water hydro hydrology NVE magazines storage"),
-    "weather": ("Weather stations", "/weather/", "weather", "Markets", "MET temperature wind rain Oslo Kristiansand"),
-    "system": ("Power system", "/market/system/", "grid", "Markets", "Statnett Elhub generation demand exports Norway Sweden"),
-    "balancing": ("Balancing market", "/market/balancing/", "balance", "Markets", "eSett imbalance settlement risk volumes"),
-    "weatherproof": ("Weather verification", "/weather/forward/", "wind", "Research", "AIFS temperature wind actual forward scorecard"),
-    "models": ("Price backtests", "/models/", "activity", "Research", "LEAR XGBoost LightGBM NBEATS ensemble historical trials"),
-    "catalogue": ("Open models", "/research/open-models/", "layers", "Research", "GitHub open source model catalogue ECMWF MLForecast CatBoost"),
-    "evidence": ("Forecast results", "/research/", "book", "Research", "methodology raw benchmarks model evidence"),
-    "portfolio": ("Flexible demand study", "/research/flexible-demand/", "portfolio", "Research", "portfolio procurement savings schedules"),
-    "products": ("Product directory", "/products/", "products", "Resources", "products applications professional B2B desks"),
-    "tools": ("All calculators", "/tools/", "tools", "Tools", "market tools calculator"),
-    "charging": ("Charging planner", "/tools/#household", "bolt", "Tools", "EV household home continuous charging window"),
-    "hedge": ("Business hedge", "/tools/#company", "company", "Tools", "buyer procurement industry hedge demand"),
-    "paper": ("Paper futures desk", "/tools/#trader", "trade", "Tools", "trader trading quote bids asks strategy"),
-    "data": ("Data library", "/data/", "data", "Resources", "datasets CSV JSON downloads API open data"),
-    "updates": ("Update log", "/updates/", "clock", "Resources", "latest run status update schedule freshness daily operations"),
-    "notes": ("News", "/notes/", "file", "News", "news nyheter notater innlegg linkedin kommentar graf kilde norsk strømmarked"),
-    "opensource": ("Open source", "/open-source/", "code", "Resources", "open-source code licence contributing citation quickstart"),
-    "about": ("About the project", "/about/", "book", "Resources", "Mohammad Allahdadi author credits licences creator"),
-    "repository": ("Source repository", repository_url(), "code", "Resources", "Git GitHub community contributions clone open source"),
-    "creator": ("Mohammad Allahdadi on LinkedIn", LINKEDIN, "company", "Resources", "author creator contact profile"),
-    "source": ("Download source code", "https://github.com/moireza/teralab/archive/refs/heads/main.zip", "code", "Downloads", "GitHub source repository python zip Apache"),
-    "excel": ("Download Excel workbook", "/downloads/TeraLab.xlsx", "download", "Downloads", "xlsx spreadsheet"),
+    "overview": ("Oversikt", "/", "overview", "Arbeidsområde", "home briefing dashboard market pulse hjem oversikt dagens marked"),
+    "forecast": ("Prognosesporing", "/forecasts/", "forecast", "Arbeidsområde", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas prisprognose døgnmarkedet treffsikkerhet nøyaktighet Norge alle prisområder"),
+    "modelportfolios": ("Modellnøyaktighet", "/forecasts/model-portfolios/", "layers", "Prognoser", "model portfolios live scores historical accuracy individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway modeller nøyaktighet resultater kombinasjoner modellensemble Norge"),
+    "dated": ("Daterte prognoser", f"/forecasts/norway/{NATIONAL}/" if NATIONAL else "/forecasts/", "file", "Prognoser", "dated daily national forecast record archive NO1 NO2 NO3 NO4 NO5 history daterte daglige prognoser arkiv historikk"),
+    "hourly": ("Timesrekord for NO2", f"/forecasts/no2/{HOURLY}/" if HOURLY else "/forecasts/no2/", "clock", "Prognoser", "dated NO2 hourly study auction record ensemble Kristiansand timer auksjon rekord modellensemble"),
+    "prices": ("Spotpriser", "/market/prices/", "trade", "Markeder", "day ahead wholesale electricity history NOK EUR spotpris strømpris døgnmarkedet grossist historikk kroner euro"),
+    "reservoirs": ("Magasin og tilsig", "/market/", "hydro", "Markeder", "water hydro hydrology NVE magazines storage magasinfylling fyllingsgrad tilsig snømagasin vann vannkraft hydrologi"),
+    "weather": ("Værstasjoner", "/weather/", "weather", "Markeder", "MET temperature wind rain Oslo Kristiansand vær temperatur vind nedbør Meteorologisk institutt"),
+    "system": ("Kraftsystemet", "/market/system/", "grid", "Markeder", "Statnett Elhub generation demand exports Norway Sweden produksjon forbruk eksport kraftutveksling utenlandsforbindelser Norge Sverige"),
+    "balancing": ("Balansemarkedet", "/market/balancing/", "balance", "Markeder", "eSett imbalance settlement risk volumes ubalanse ubalansepris avregning risiko volum"),
+    "weatherproof": ("Værverifisering", "/weather/forward/", "wind", "Forskning", "AIFS temperature wind actual forward scorecard værvarsel temperatur vind resultatkort"),
+    "models": ("Prisbacktester", "/models/", "activity", "Forskning", "LEAR XGBoost LightGBM NBEATS ensemble historical trials backtest historisk test modellensemble"),
+    "catalogue": ("Åpne modeller", "/research/open-models/", "layers", "Forskning", "GitHub open source model catalogue ECMWF MLForecast CatBoost åpen kildekode modellkatalog"),
+    "evidence": ("Prognoseresultater", "/research/", "book", "Forskning", "methodology raw benchmarks model evidence metode referanseprognose resultater dokumentasjon"),
+    "portfolio": ("Studie av fleksibelt forbruk", "/research/flexible-demand/", "portfolio", "Forskning", "portfolio procurement savings schedules fleksibelt forbruk innkjøp besparelse tidsplan"),
+    "literature": ("Forskning på prisprognoser", "/research/literature/", "book", "Forskning", "literature review meta-analysis studies research forskning litteratur studier metaanalyse forskningsoversikt LEAR LASSO naiv prognose NO1 NO2 NO3 NO4 NO5"),
+    "products": ("Produktoversikt", "/products/", "products", "Ressurser", "products applications professional B2B desks produkter bruksområder profesjonelle"),
+    "tools": ("Alle kalkulatorer", "/tools/", "tools", "Verktøy", "market tools calculator verktøy kalkulator regnemaskin"),
+    "charging": ("Ladeplanlegger", "/tools/#household", "bolt", "Verktøy", "EV household home continuous charging window elbil lading husholdning hjemmelading billigste timer"),
+    "hedge": ("Prissikring for bedrift", "/tools/#company", "company", "Verktøy", "buyer procurement industry hedge demand prissikring hedging kraftkjøper innkjøp industri forbruk"),
+    "paper": ("Papirhandel med terminer", "/tools/#trader", "trade", "Verktøy", "trader trading quote bids asks strategy handel terminkontrakt bud kurs strategi"),
+    "data": ("Databibliotek", "/data/", "data", "Ressurser", "datasets CSV JSON downloads API open data datasett nedlasting åpne data last ned"),
+    "updates": ("Oppdateringslogg", "/updates/", "clock", "Ressurser", "latest run status update schedule freshness daily operations siste kjøring status oppdatering tidsplan daglig drift"),
+    "notes": ("Nyheter", "/notes/", "file", "Nyheter", "news nyheter notater innlegg linkedin kommentar graf kilde norsk strømmarked"),
+    "opensource": ("Åpen kildekode", "/open-source/", "code", "Ressurser", "open-source code licence contributing citation quickstart åpen kildekode lisens bidra referanse kom i gang"),
+    "about": ("Om prosjektet", "/about/", "book", "Ressurser", "Mohammad Allahdadi author credits licences creator forfatter opphavsmann lisenser personvern"),
+    "repository": ("Kildekodelager", repository_url(), "code", "Ressurser", "Git GitHub community contributions clone open source kildekode bidrag åpen kildekode"),
+    "creator": ("Mohammad Allahdadi på LinkedIn", LINKEDIN, "company", "Ressurser", "author creator contact profile forfatter kontakt profil"),
+    "source": ("Last ned kildekode", "https://github.com/moireza/teralab/archive/refs/heads/main.zip", "code", "Nedlastinger", "GitHub source repository python zip Apache kildekode last ned"),
+    "excel": ("Last ned Excel-arbeidsbok", "/downloads/TeraLab.xlsx", "download", "Nedlastinger", "xlsx spreadsheet regneark Excel arbeidsbok last ned"),
 }
 
 
@@ -108,9 +110,9 @@ def recent_check():
 
 def oslo_time(stamp):
     if not stamp:
-        return "Awaiting first check"
+        return "Venter på første kontroll"
     value = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Oslo"))
-    return f"{value.day} {value:%b} · {value:%H.%M %Z}"
+    return f"{value.day}. {MONTHS[value.month - 1]} · {value:%H.%M %Z}"
 
 
 def page_key(path):
@@ -134,7 +136,7 @@ def page_key(path):
 
 # Pages with one sub-page per price area list those areas under their menu entry.
 ZONE_PAGES = {"forecast": "forecasts", "reservoirs": "market", "weather": "weather", "balancing": "market/balancing"}
-SHORT = {"forecast": "All price areas"}
+SHORT = {"forecast": "Alle prisområder"}
 
 
 def nav_item(key, current, path=""):
@@ -156,30 +158,30 @@ def group(label, icon, keys, current, path=""):
 
 
 def navigation(current, path=""):
-    return ('<nav class="rail-nav" aria-label="Workspace navigation"><p class="rail-label">Workspace</p>'
+    return ('<nav class="rail-nav" aria-label="Navigasjon for arbeidsområdet"><p class="rail-label">Arbeidsområde</p>'
             + nav_item("overview", current)
-            + group("Forecast tracker", "forecast", ["forecast","modelportfolios","dated","hourly"], current, path)
-            + group("Markets", "markets", ["prices","reservoirs","weather","system","balancing"], current, path)
-            + group("Research", "research", ["weatherproof","models","catalogue","portfolio","evidence"], current)
-            + '<p class="rail-label">Resources</p>' + nav_item("products", current)
-            + group("Market tools", "tools", ["tools","charging","hedge","paper"], current)
+            + group("Prognosesporing", "forecast", ["forecast","modelportfolios","dated","hourly"], current, path)
+            + group("Markeder", "markets", ["prices","reservoirs","weather","system","balancing"], current, path)
+            + group("Forskning", "research", ["weatherproof","models","catalogue","portfolio","literature","evidence"], current)
+            + '<p class="rail-label">Ressurser</p>' + nav_item("products", current)
+            + group("Markedsverktøy", "tools", ["tools","charging","hedge","paper"], current)
             + nav_item("data", current) + nav_item("notes", current) + nav_item("opensource", current) + nav_item("updates", current)
             + nav_item("about", current) + '</nav>')
 
 
 def rail_tail():
     repo = repository_url()
-    label = "GitHub repository" if repo == GITHUB else "Source repository"
+    label = "GitHub-lager" if repo == GITHUB else "Kildekodelager"
     return (f'<div class="rail-tail"><a class="source-mark" href="{repo}">'
             + glyph("code") + f'<span>{label}<small>Apache 2.0</small></span></a>'
-            + f'<a class="creator" href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn"><span class="initials" aria-hidden="true">MA</span>'
-              '<span>Mohammad Allahdadi<small>Creator · LinkedIn ↗</small></span></a></div>')
+            + f'<a class="creator" href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi på LinkedIn"><span class="initials" aria-hidden="true">MA</span>'
+              '<span>Mohammad Allahdadi<small>Utvikler · LinkedIn ↗</small></span></a></div>')
 
 
 def menu_button(compact=False):
     style = 'rail-toggle' if compact else 'mobile-toggle'
-    return (f'<button type="button" class="{style}" data-open-drawer aria-label="Open workspace navigation" '
-            'aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-nav" title="Open workspace navigation">'
+    return (f'<button type="button" class="{style}" data-open-drawer aria-label="Åpne navigasjon" '
+            'aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-nav" title="Åpne navigasjon">'
             + glyph("menu") + '</button>')
 
 
@@ -189,10 +191,10 @@ def slim_rail():
         label, url, icon, _, _ = PAGES[key]
         active = ' aria-current="page"' if key == "overview" else ''
         items.append(f'<a href="{url}" aria-label="{escape(label)}" title="{escape(label)}"{active}>{glyph(icon)}</a>')
-    return ('<aside class="slim-rail" aria-label="Workspace shortcuts">' + menu_button(True)
-            + '<nav aria-label="Popular desks">' + ''.join(items) + '</nav>'
-            + f'<a class="rail-code" href="{repository_url()}" aria-label="Source repository" title="Source repository">'
-            + glyph("code") + f'</a><a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn" title="Mohammad Allahdadi on LinkedIn"><span class="initials" aria-hidden="true">MA</span></a></aside>')
+    return ('<aside class="slim-rail" aria-label="Snarveier">' + menu_button(True)
+            + '<nav aria-label="Mest brukte sider">' + ''.join(items) + '</nav>'
+            + f'<a class="rail-code" href="{repository_url()}" aria-label="Kildekodelager" title="Kildekodelager">'
+            + glyph("code") + f'</a><a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi på LinkedIn" title="Mohammad Allahdadi på LinkedIn"><span class="initials" aria-hidden="true">MA</span></a></aside>')
 
 
 def chrome(path):
@@ -201,23 +203,24 @@ def chrome(path):
     rail = slim_rail() if path == "/" else '<aside class="workspace-rail">' + nav + rail_tail() + '</aside>'
     run = recent_check()
     stamp = run.get("finishedAt","")
-    state = "Complete" if run.get("status") == "complete" else "Partial" if stamp else "Pending"
+    state = "complete" if run.get("status") == "complete" else "partial" if stamp else "pending"
+    state_label = {"complete": "Fullført", "partial": "Delvis", "pending": "Venter"}[state]
     full_stamp = oslo_time(stamp)
-    short_stamp = full_stamp.split(' · ')[0] if stamp else 'Pending'
-    check = ('<a class="top-freshness" href="/updates/" title="View update log" aria-label="Last check '+escape(full_stamp)+' · '+state+' · Open update log" data-top-check="' + escape(stamp) +
-             '" data-run-state="' + state.lower() + '"><i class="health-light" aria-hidden="true"></i>'
-             '<span class="update-word">Last check </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
-    channels = [("Markets", "/market/", "Markets"), ("Forecasts", "/forecasts/", "Forecasts"),
-                ("Research", "/research/", "Research"), ("News", "/notes/", "News"), ("Tools", "/tools/", "Tools")]
-    active = "Forecasts" if key == "forecast" else PAGES[key][3]
+    short_stamp = full_stamp.split(' · ')[0] if stamp else 'Venter'
+    check = ('<a class="top-freshness" href="/updates/" title="Se oppdateringsloggen" aria-label="Siste kontroll '+escape(full_stamp)+' · '+state_label+' · Åpne oppdateringsloggen" data-top-check="' + escape(stamp) +
+             '" data-run-state="' + state + '"><i class="health-light" aria-hidden="true"></i>'
+             '<span class="update-word">Siste kontroll </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
+    channels = [("Markeder", "/market/", "Markeder"), ("Prognoser", "/forecasts/", "Prognoser"),
+                ("Forskning", "/research/", "Forskning"), ("Nyheter", "/notes/", "Nyheter"), ("Verktøy", "/tools/", "Verktøy")]
+    active = "Prognoser" if key == "forecast" else PAGES[key][3]
     primary = ''.join('<a href="' + url + '"' + (' aria-current="location"' if active == group_name else '')
                       + '>' + label + '</a>' for label, url, group_name in channels)
     top = ('<header class="workspace-top"><div class="top-inner">' + brand()
-           + '<nav class="mast-links" aria-label="Main navigation">' + primary + '</nav><div class="top-actions">' + check
-           + '<a href="/data/" class="command-trigger" data-open-command aria-label="Search pages and quick actions" aria-haspopup="dialog" aria-controls="command-palette">'
-           + glyph("search") + '<span>Search</span><kbd class="cmd-key">⌘ K</kbd></a>' + menu_button() + '</div></div></header>')
-    drawer = ('<dialog id="mobile-nav" class="drawer" aria-label="Workspace navigation"><div class="drawer-head">' + brand() +
-              '<button type="button" class="icon-btn" data-close-drawer aria-label="Close navigation">' + glyph("close") +
+           + '<nav class="mast-links" aria-label="Hovednavigasjon">' + primary + '</nav><div class="top-actions">' + check
+           + '<a href="/data/" class="command-trigger" data-open-command aria-label="Søk i sider og hurtigvalg" aria-haspopup="dialog" aria-controls="command-palette">'
+           + glyph("search") + '<span>Søk</span><kbd class="cmd-key">⌘ K</kbd></a>' + menu_button() + '</div></div></header>')
+    drawer = ('<dialog id="mobile-nav" class="drawer" aria-label="Navigasjon for arbeidsområdet"><div class="drawer-head">' + brand() +
+              '<button type="button" class="icon-btn" data-close-drawer aria-label="Lukk navigasjon">' + glyph("close") +
               '</button></div>' + nav + rail_tail() + '</dialog>')
     return rail, top, drawer
 
@@ -225,26 +228,26 @@ def chrome(path):
 def command_palette():
     items = list(PAGES.values())
     for zone, area in AREAS.items():
-        for label, section, icon in [("Price forecast","forecasts","forecast"),("Reservoirs","market","hydro"),("Weather","weather","weather"),("Balancing","market/balancing","balance")]:
-            items.append((f"{zone} {label.lower()}",f"/{section}/{zone.lower()}/",icon,area,area + " bidding zones"))
+        for label, section, icon in [("prisprognose","forecasts","forecast"),("magasin og tilsig","market","hydro"),("vær","weather","weather"),("balansemarked","market/balancing","balance")]:
+            items.append((f"{zone} {label}",f"/{section}/{zone.lower()}/",icon,area,area + " prisområde budområde bidding zone price area"))
     actions = []
     for idx,(label, url, icon, section, keywords) in enumerate(items):
         actions.append(f'<a id="action-{idx}" role="option" aria-selected="false" tabindex="-1" href="{escape(url)}" data-terms="{escape(" ".join([label,section,keywords]).lower())}">'
                        f'{glyph(icon)}<span>{escape(label)}</span><small>{escape(section)}</small></a>')
-    return ('<dialog class="command-palette" id="command-palette" aria-labelledby="command-title"><h2 id="command-title" class="sr-only">Quick actions</h2>'
-            '<div class="command-input">' + glyph("search") + '<input id="command-query" type="search" role="combobox" aria-label="Search pages and quick actions" aria-expanded="true" aria-controls="command-results" aria-autocomplete="list" placeholder="Search markets, tools and data…" autocomplete="off" spellcheck="false" autofocus>'
-            '<button class="icon-btn" data-close-command type="button" aria-label="Close search">' + glyph("close") + '</button></div>'
-            '<div class="command-label">Quick actions <span id="command-count" role="status"></span></div>'
-            '<div id="command-results" role="listbox" aria-label="Matching destinations">' + "".join(actions) + '</div>'
-            '<p id="command-empty" hidden>No matching pages. Try a zone, a model or a source.</p>'
-            '<div class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></dialog>')
+    return ('<dialog class="command-palette" id="command-palette" aria-labelledby="command-title"><h2 id="command-title" class="sr-only">Hurtigvalg</h2>'
+            '<div class="command-input">' + glyph("search") + '<input id="command-query" type="search" role="combobox" aria-label="Søk i sider og hurtigvalg" aria-expanded="true" aria-controls="command-results" aria-autocomplete="list" placeholder="Søk i markeder, verktøy og data …" autocomplete="off" spellcheck="false" autofocus>'
+            '<button class="icon-btn" data-close-command type="button" aria-label="Lukk søk">' + glyph("close") + '</button></div>'
+            '<div class="command-label">Hurtigvalg <span id="command-count" role="status"></span></div>'
+            '<div id="command-results" role="listbox" aria-label="Treff">' + "".join(actions) + '</div>'
+            '<p id="command-empty" hidden>Ingen treff. Prøv et prisområde, en modell eller en kilde.</p>'
+            '<div class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> Naviger</span><span><kbd>Enter</kbd> Åpne</span><span><kbd>Esc</kbd> Lukk</span></div></dialog>')
 
 
 def footer(analytics=False):
-    choice = '<button type="button" class="analytics-choice" data-analytics-settings>Analytics choices</button>' if analytics else ""
-    consent = ('<section class="analytics-consent" role="region" aria-label="Optional analytics" hidden>'
-               '<p><strong>Share usage statistics?</strong> Help TeraLab measure page visits, downloads and tool use with PostHog. '
-               '<a href="/about/#privacy">Privacy details</a></p><div><button type="button" data-analytics-choice="no">Decline</button>'
-               '<button type="button" data-analytics-choice="yes">Allow</button></div></section>') if analytics else ""
-    return (f'<footer class="workspace-footer wrap"><span>TeraLab · <a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi on LinkedIn">Mohammad Allahdadi</a></span>'
-            f'<div><a href="{repository_url()}">Source repository</a><a href="{LINKEDIN_PAGE}" rel="noreferrer">TeraLab on LinkedIn</a><a href="/data/">Open data</a><a href="/about/#credits">Credits</a>{choice}</div></footer>{consent}')
+    choice = '<button type="button" class="analytics-choice" data-analytics-settings>Valg for statistikk</button>' if analytics else ""
+    consent = ('<section class="analytics-consent" role="region" aria-label="Valgfri statistikk" hidden>'
+               '<p><strong>Dele bruksstatistikk?</strong> Hjelp TeraLab med å måle sidevisninger, nedlastinger og bruk av verktøy med PostHog. '
+               '<a href="/about/#privacy">Personvern</a></p><div><button type="button" data-analytics-choice="no">Avslå</button>'
+               '<button type="button" data-analytics-choice="yes">Tillat</button></div></section>') if analytics else ""
+    return (f'<footer class="workspace-footer wrap"><span>TeraLab · <a href="{LINKEDIN}" rel="me noreferrer" aria-label="Mohammad Allahdadi på LinkedIn">Mohammad Allahdadi</a></span>'
+            f'<div><a href="{repository_url()}">Kildekodelager</a><a href="{LINKEDIN_PAGE}" rel="noreferrer">TeraLab på LinkedIn</a><a href="/about/#kontakt">Kontakt oss</a><a href="/data/">Åpne data</a><a href="/about/#credits">Bidragsytere</a>{choice}</div></footer>{consent}')

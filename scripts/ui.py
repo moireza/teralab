@@ -6,7 +6,7 @@ from discovery import integration_tags, search_settings
 import json
 import math
 from brand import TAGLINE
-from site_host import GITHUB, LINKEDIN, LINKEDIN_PAGE, public_origin, repository_url
+from site_host import CONTACT_EMAIL, GITHUB, LINKEDIN, LINKEDIN_PAGE, public_origin, repository_url
 from pathlib import Path
 from workspace import chrome, command_palette, footer
 
@@ -17,17 +17,20 @@ CHART_FILES = set()
 HOST=public_origin()
 BRAND="TeraLab"
 OWNER="Mohammad Allahdadi"
-ZONES={"NO1":"Eastern Norway","NO2":"Southwestern Norway","NO3":"Central Norway","NO4":"Northern Norway","NO5":"Western Norway"}
+ZONES={"NO1":"Sørøst-Norge","NO2":"Sørvest-Norge","NO3":"Midt-Norge","NO4":"Nord-Norge","NO5":"Vest-Norge"}
+MONTHS=("jan.","feb.","mars","apr.","mai","juni","juli","aug.","sep.","okt.","nov.","des.")
 AREA_CITIES={"NO1":"Oslo","NO2":"Kristiansand","NO3":"Trondheim","NO4":"Tromsø","NO5":"Bergen"}
 DARKBLUE="#8da6ff"; GREEN="#83d2bb"; CORAL="#ff8174"; GREY="#b4b4b4"
 def e(v):return escape(str(v),quote=True)
 def snum(v,d=1):
-    if v is None:return "Unavailable"
-    formatted=f"{v:,.{d}f}" if isinstance(v,(int,float)) and math.isfinite(v) else str(v)
+    if v is None:return "Ikke tilgjengelig"
+    # Norwegian style: a no-break space between thousands and a decimal comma.
+    formatted=f"{v:,.{d}f}".replace(",","\u00a0").replace(".",",") if isinstance(v,(int,float)) and math.isfinite(v) else str(v)
     return formatted.replace("-","−")
 def day(s):
-    if not s:return "Unavailable"
-    try:return date.fromisoformat(str(s)[:10]).strftime("%d %b %Y").lstrip("0")
+    if not s:return "Ikke tilgjengelig"
+    try:
+        d=date.fromisoformat(str(s)[:10]);return f"{d.day}. {MONTHS[d.month-1]} {d.year}"
     except ValueError:return str(s)
 def embedded(x):return json.dumps(x,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
 def read(name):
@@ -45,19 +48,19 @@ def zones(section,current="NO2",hero=False):
         attrs=(' aria-current="page"' if z==current else '')
         if hero:attrs+=f' data-hero-zone="{z}"'
         buf.append(f'<a href="{target}" title="{e(name)}"{attrs}>{z}</a>')
-    return '<div class="zones" aria-label="Select a bidding zone">'+''.join(buf)+'</div>'
+    return '<div class="zones" aria-label="Velg prisområde">'+''.join(buf)+'</div>'
 def zone_map(current,section="market",hero=False):
     geo=json.loads((DIST/"assets/bidding-zones.json").read_text())
     paths=[]
     for z,geom in geo["paths"].items():
         attr=f' data-hero-zone="{z}"' if hero else ''
-        paths.append(f'<a href="{zone_url(section,z)}" aria-label="Explore {z}, {ZONES[z]}" aria-current="{str(current==z).lower()}"{attr}><title>{z}, {ZONES[z]}</title><path fill-rule="evenodd" d="{geom}"/></a>')
-    return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Norwegian electricity bidding zones">'+''.join(paths)+'</svg>'
+        paths.append(f'<a href="{zone_url(section,z)}" aria-label="Utforsk {z}, {ZONES[z]}" aria-current="{str(current==z).lower()}"{attr}><title>{z}, {ZONES[z]}</title><path fill-rule="evenodd" d="{geom}"/></a>')
+    return f'<svg viewBox="{geo["viewBox"]}" class="country" role="group" aria-label="Prisområdene for strøm i Norge">'+''.join(paths)+'</svg>'
 def page_schema(path, title, desc, modified, article=None):
     site_id = HOST + "/#website"
     author = {"@type": "Person", "@id": HOST + "/about/#creator", "name": OWNER, "url": HOST + "/about/", "sameAs": [LINKEDIN]}
     page = {"@type": "WebPage", "@id": HOST + path + "#page", "name": title,
-            "url": HOST + path, "description": desc, "inLanguage": "en",
+            "url": HOST + path, "description": desc, "inLanguage": "nb",
             "isPartOf": {"@id": site_id}, "author": {"@id": author["@id"]}}
     if modified:
         page["dateModified"] = modified
@@ -65,14 +68,15 @@ def page_schema(path, title, desc, modified, article=None):
             "contentUrl": HOST + "/assets/teralab-logo-512.png", "width": 512, "height": 512, "caption": BRAND}
     org = {"@type": "Organization", "@id": HOST + "/#organization", "name": BRAND, "url": HOST + "/",
            "description": TAGLINE, "logo": logo, "image": {"@id": logo["@id"]}, "founder": {"@id": author["@id"]},
+           "email": CONTACT_EMAIL, "contactPoint": {"@type": "ContactPoint", "contactType": "Partnere, jobb og samarbeid", "email": CONTACT_EMAIL, "availableLanguage": ["nb", "en"]},
            "sameAs": [url for url in (repository_url(), LINKEDIN_PAGE) if url.startswith("https://")]}
-    graph = [{"@type": "WebSite", "@id": site_id, "url": HOST + "/", "name": BRAND, "inLanguage": "en",
+    graph = [{"@type": "WebSite", "@id": site_id, "url": HOST + "/", "name": BRAND, "inLanguage": "nb",
               "publisher": {"@id": org["@id"]}}, org, author, page]
     if path != "/":
         links = [("TeraLab", "/")]
-        parents = [("/market/", "Power market"), ("/market/balancing/", "Balancing market"),
-                   ("/weather/", "Weather"), ("/research/", "Research"), ("/forecasts/", "Forecast tracker"),
-                   ("/forecasts/no2/", "NO2 price forecasts"), ("/notes/", "News")]
+        parents = [("/market/", "Kraftmarkedet"), ("/market/balancing/", "Balansemarkedet"),
+                   ("/weather/", "Vær"), ("/research/", "Forskning"), ("/forecasts/", "Prognoseoversikt"),
+                   ("/forecasts/no2/", "Prisprognoser for NO2"), ("/notes/", "Nyheter")]
         links.extend((name, url) for url, name in parents if path != url and path.startswith(url))
         links.append((title, path))
         crumbs = {"@type": "BreadcrumbList", "@id": HOST + path + "#breadcrumbs",
@@ -80,27 +84,27 @@ def page_schema(path, title, desc, modified, article=None):
                                       for i, (name, url) in enumerate(links, 1)]}
         graph.append(crumbs)
         page["breadcrumb"] = {"@id": crumbs["@id"]}
-    catalog_ref = {"@type": "DataCatalog", "@id": HOST + "/data/#catalog", "name": "TeraLab Norwegian power market data", "url": HOST + "/data/"}
+    catalog_ref = {"@type": "DataCatalog", "@id": HOST + "/data/#catalog", "name": "TeraLab – data fra det norske kraftmarkedet", "url": HOST + "/data/"}
     cc_by = "https://creativecommons.org/licenses/by/4.0/"
     if path == "/models/":
         dataset = {"@type": "Dataset", "@id": HOST + path + "#daily-ledger",
-                   "name": "NO2 daily electricity price forecasts and auction outcomes",
-                   "description": "Historical test of four price models and two benchmarks for Southwestern Norway. Each CSV row contains the delivery date, model estimates and observed auction mean in EUR per MWh.",
+                   "name": "Daglige prisprognoser og auksjonspriser for NO2",
+                   "description": "Historisk test av fire prismodeller og to referansemodeller for Sørvest-Norge. Hver rad i CSV-filen har leveringsdato, modellanslag og faktisk gjennomsnittspris fra auksjonen i EUR per MWh.",
                    "url": HOST + path, "creator": author, "license": cc_by, "isAccessibleForFree": True,
-                   "includedInDataCatalog": catalog_ref, "inLanguage": "en",
-                   "spatialCoverage": "NO2, Southwestern Norway", "distribution": {
+                   "includedInDataCatalog": catalog_ref, "inLanguage": "nb",
+                   "spatialCoverage": "NO2, Sørvest-Norge", "distribution": {
                        "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": HOST + "/data/price-ledger.csv"}}
         graph.append(dataset)
         page["mainEntity"] = {"@id": dataset["@id"]}
     if path == "/forecasts/":
         issues = read("individual-price-scorecard.json")["records"]
         record = {"@type":"Dataset", "@id":HOST + path + "#regional-register", "url":HOST + path,
-                  "name":"TeraLab Norwegian power price forecast register",
-                  "description":"Individual model forecasts and their observed settlement references in EUR per MWh for the five Norwegian price areas.",
-                  "creator":author, "license":cc_by, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norway"} for zone,area in ZONES.items()],
-                  "inLanguage":"en", "isAccessibleForFree":True, "includedInDataCatalog":catalog_ref,
-                  "measurementTechnique":"Timestamped model estimates of the local delivery-day mean, matched to the first complete eSett settlement reference.",
-                  "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":"EUR/MWh"} for name in ("Model forecast","Settlement reference","Absolute error")],
+                  "name":"TeraLabs register over prisprognoser for norsk strøm",
+                  "description":"Prognoser fra hver modell og tilhørende avregningsreferanse i EUR per MWh for de fem norske prisområdene.",
+                  "creator":author, "license":cc_by, "spatialCoverage":[{"@type":"Place","name":f"{zone}, {area}, Norge"} for zone,area in ZONES.items()],
+                  "inLanguage":"nb", "isAccessibleForFree":True, "includedInDataCatalog":catalog_ref,
+                  "measurementTechnique":"Tidsstemplede modellanslag for gjennomsnittsprisen i leveringsdøgnet, sammenholdt med den første komplette avregningsreferansen fra eSett.",
+                  "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":"EUR/MWh"} for name in ("Modellprognose","Avregningsreferanse","Absolutt feil")],
                   "distribution":[{"@type":"DataDownload","encodingFormat":kind,"contentUrl":HOST + "/data/" + file} for kind,file in
                                   (("text/csv","individual-price-forecasts.csv"),("application/json","individual-price-scorecard.json"))]}
         if issues:
@@ -112,20 +116,20 @@ def page_schema(path, title, desc, modified, article=None):
         provider = next(item for item in market["sources"] if item["id"] == "reservoirs")
         series = market["areas"]["NO1"]["reservoir"]
         record = {"@type":"Dataset", "@id":HOST+path+"#reservoir-data", "url":HOST+path,
-                  "name":"Weekly Norwegian hydropower reservoir levels",
-                  "description":"Weekly filling percentage, stored energy and capacity for Norway and its five bidding zones, published in a downloadable CSV.",
+                  "name":"Ukentlig magasinfylling i norske vannkraftmagasiner",
+                  "description":"Ukentlig fyllingsgrad, lagret energi og magasinkapasitet for Norge og de fem prisområdene, som nedlastbar CSV-fil.",
                   "creator":{"@type":"Organization","name":provider["source"],"url":provider["url"]},
                   "isBasedOn":provider["api"], "license":provider["terms"], "isAccessibleForFree":True,
-                  "includedInDataCatalog":catalog_ref, "spatialCoverage":"Norway",
+                  "includedInDataCatalog":catalog_ref, "spatialCoverage":"Norge",
                   "temporalCoverage":series["historySince"]+"/"+series["date"],
                   "variableMeasured":[{"@type":"PropertyValue","name":name,"unitText":unit} for name,unit in
-                                      (("Reservoir fill","percent"),("Stored energy","TWh"),("Capacity","TWh"))],
+                                      (("Fyllingsgrad","prosent"),("Lagret energi","TWh"),("Magasinkapasitet","TWh"))],
                   "distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":HOST+"/data/reservoirs.csv"}}
         graph.append(record)
         page["about"] = {"@id":record["@id"]}
     if path == "/data/":
-        catalog = {"@type":"DataCatalog","@id":HOST+path+"#catalog","name":"TeraLab Norwegian power market data",
-                   "url":HOST+path,"description":desc,"inLanguage":"en","creator":author}
+        catalog = {"@type":"DataCatalog","@id":HOST+path+"#catalog","name":"TeraLab – data fra det norske kraftmarkedet",
+                   "url":HOST+path,"description":desc,"inLanguage":"nb","creator":author}
         graph.append(catalog)
         page["mainEntity"] = {"@id":catalog["@id"]}
     if path == "/open-source/":
@@ -147,11 +151,11 @@ def share_image(image=None):
         return f'<meta property="og:image" content="{e(image)}"><meta name="twitter:image" content="{e(image)}">'
     card = HOST + "/assets/og-card.png"
     return (f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta property="og:image:alt" content="{BRAND} logo: {e(TAGLINE)}"><meta name="twitter:image" content="{card}">')
+            f'<meta property="og:image:alt" content="{BRAND}-logo: {e(TAGLINE)}"><meta name="twitter:image" content="{card}">')
 
 
 def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,article=None):
-    prefix = "Norwegian power prices and forecasts" if path == "/" else title
+    prefix = "Strømpriser og prognoser for Norge" if path == "/" else title
     rail, top, drawer = chrome(path)
     schema = page_schema(path, prefix, desc, modified, article)
     settings = search_settings() if HOST == "https://teralab.no" else {}
@@ -162,13 +166,13 @@ def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,
     if "data-feed=" in body:
         features += '<script src="/assets/current.js" defer></script>'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image)}
+<meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image)}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 {features}{integrations}</head>
-<body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Skip to content</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Overview</a><a href="/forecasts/">Forecast tracker</a><a href="/products/">Products</a><a href="/data/">Data library</a><a href="/updates/">Update log</a></nav></noscript>
+<body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Hopp til innhold</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Oversikt</a><a href="/forecasts/">Prognoseoversikt</a><a href="/products/">Produkter</a><a href="/data/">Databibliotek</a><a href="/updates/">Oppdateringslogg</a></nav></noscript>
 <main id="main" tabindex="-1">{body}</main>{footer("posthog" in settings)}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
 def full(path,title,desc,body,active="",payload=None,modified=None):
@@ -191,7 +195,7 @@ def table(headers,rows,classes="",safe=False):
     body=''.join('<tr>'+''.join(f'<td>{str(c) if safe else e(c)}</td>' for c in row)+'</tr>' for row in rows)
     return f'<div class="tablewrap {e(classes)}"><table><thead><tr>{thead}</tr></thead><tbody>{body}</tbody></table></div>'
 def stats(rows):
-    return '<section class="stats" aria-label="Key figures">'+''.join(f'<div class="stat"><h2>{e(k)}</h2><strong>{e(v)} <small>{e(unit)}</small></strong><p>{e(d)}</p></div>' for k,v,unit,d in rows)+'</section>'
+    return '<section class="stats" aria-label="Nøkkeltall">'+''.join(f'<div class="stat"><h2>{e(k)}</h2><strong>{e(v)} <small>{e(unit)}</small></strong><p>{e(d)}</p></div>' for k,v,unit,d in rows)+'</section>'
 def disclosure(label, body, anchor=None, opened=False):
     target = f' id="{e(anchor)}"' if anchor else ""
     return (f'<details class="read-more"{target}' + (" open" if opened else "") + f'><summary>{e(label)}</summary><div class="read-body">{body}</div></details>')
@@ -214,9 +218,9 @@ def downsample(points,limit):
     return sorted(chosen)
 def svg_plot(rows,series,unit,aria):
     w,h=690,225;left,right,top,bottom=63,18,17,32
-    if len(rows)<2:return '<p class="hint">Fewer than two observations are available.</p>'
+    if len(rows)<2:return '<p class="hint">Det finnes færre enn to observasjoner.</p>'
     values=[v for r in rows for v in r[1:] if isinstance(v,(int,float)) and math.isfinite(v)]
-    if not values:return '<p class="hint">No observations available for this selection.</p>'
+    if not values:return '<p class="hint">Ingen observasjoner for dette utvalget.</p>'
     low,hi=min(values),max(values);spread=hi-low or max(1,abs(hi)*.2)
     low-=spread*.06;hi+=spread*.06
     xx=lambda i:left+i*(w-right-left)/(len(rows)-1); yy=lambda v:top+(hi-v)*(h-top-bottom)/(hi-low)
@@ -256,5 +260,5 @@ def chart(key,title,description,rows,series,unit,periods=(),start=None,downloads
         # Google crawls, and each rebuild deletes the old file, so Search Console reported it as a 404.
         spec.update(rows=rows[-90:], count=len(rows), archive=archive.stem)
     tabrows=[[r[0]]+[snum(v,2) for v in r[1:]] for r in reversed(data[-12:])]
-    dt='<a href="'+e(downloads)+'" download>Download data</a>' if downloads else ''
-    return f'''<article class="paper-card plot" id="{e(key)}"><div class="plot-head"><div><h2>{e(title)}</h2><p class="hint">{e(description)}</p></div><div class="seg">{controls}</div></div>{legend(series)}<div class="chart-wrap">{svg_plot(data,series,unit,title)}</div><div class="chart-foot"><span>{e(unit)}</span>{dt}</div><details class="chart-table"><summary>Read plotted values</summary><div class="plot-table">{table(["Date / period"]+[v[0] for v in series],tabrows,"scrollbox")}</div></details><script class="plot-data" type="application/json">{embedded(spec)}</script></article>'''
+    dt='<a href="'+e(downloads)+'" download>Last ned data</a>' if downloads else ''
+    return f'''<article class="paper-card plot" id="{e(key)}"><div class="plot-head"><div><h2>{e(title)}</h2><p class="hint">{e(description)}</p></div><div class="seg">{controls}</div></div>{legend(series)}<div class="chart-wrap">{svg_plot(data,series,unit,title)}</div><div class="chart-foot"><span>{e(unit)}</span>{dt}</div><details class="chart-table"><summary>Vis verdiene i figuren</summary><div class="plot-table">{table(["Dato / periode"]+[v[0] for v in series],tabrows,"scrollbox")}</div></details><script class="plot-data" type="application/json">{embedded(spec)}</script></article>'''

@@ -1,9 +1,10 @@
-"""Publish the evidence, data catalogue, provenance and public author page."""
+"""Publish the evidence, data catalogue, provenance and public author page (Norwegian)."""
 from ui import *
 from model_pages import NAMES
 from current import current_panel
 from individual_forecasts import LIVE_RESULTS
-from site_host import GITHUB, LINKEDIN, SOURCE_ZIP, repository_url
+from site_host import CONTACT_EMAIL, GITHUB, LINKEDIN, SOURCE_ZIP, repository_url
+from nb_text import nb
 
 PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
 
@@ -11,42 +12,42 @@ PHOTO='https://commons.wikimedia.org/wiki/File:Bl%C3%A5sj%C3%B8.JPG'
 def prices_page():
     s=read('spot.json'); x=read('esett-reference.json'); dates=x['daily']; end=dates[-1]
     zones=list(ZONES); colours=[DARKBLUE,GREEN,CORAL,'#d3a6d8','#e4ba74']
-    az=chart('area-comparison','Day-ahead reference across Norway',f'{len(dates)} complete local delivery days, calculated from the settlement reference for each available quarter-hour.',[[r['date']]+[r['mean_eur_mwh'][z] for z in zones] for r in dates],list(zip(zones,colours)),'EUR/MWh',downloads='/data/esett-reference.csv')
-    hist=s['daily']['NO2'];long=chart('spot-history','NO2 spot price archive','Duration-weighted daily mean of published hourly and quarter-hourly auctions. Negative wholesale prices are retained.',[[r[0],r[1]] for r in hist],[('NO2 daily price',GREEN)],'EUR/MWh',[('30 days',30),('1 year',365),('5 years',1826),('All',len(hist))],365,'/data/spot-daily.csv')
-    rec=card('Latest common delivery day',table(['Zone','EUR/MWh'],[[z,snum(end['mean_eur_mwh'][z],2)] for z in zones])+cite(f'Download {x["source_rows"]:,} area intervals','/data/esett-reference.csv'),'Completed delivery on '+day(end['date']))
-    scope=card('How the two archives work',pairs([('Published NO2 auctions',str(s['counts']['completeDays'])+' complete local days'),('Daily archive',day(s['start'])+' to '+day(s['end'])),('Original intervals',snum(s['counts']['nativeIntervals'],0)),('Latest all-zone reference',day(x['delivery_end'])),('Settlement cross-check',snum(x['validation']['compared_quarters'],0)+' NO2 quarters')])+linkrow([('SMARD data use',s['sourceUrl']),('eSett open data',x['source_url']),('Energinet cross-check',x['validation']['source'])]))
-    body=head('Price history by bidding zone.','Compare prices across all five Norwegian bidding zones. Explore more than a decade of native NO2 auction history.')+'<div class="start-grid">'+az+rec+'</div><div class="space">'+long+'</div><div class="cols space">'+scope+card('Auction and settlement timing','<p>For NO2 the native series uses the public SMARD auction data via Energy-Charts. The most recent available delivery day in this release is '+day(s['end'])+'. Other areas are reconstructed from eSett after delivery by subtracting the published imbalance price difference from the sales imbalance price. Those retrospective rows cannot be used as advance information in a forecast.</p><p class="footnote rule">The maximum difference against the independent Energinet series was '+snum(x['validation']['max_absolute_difference_eur_mwh'],6)+' EUR/MWh across '+snum(x['validation']['compared_quarters'],0)+' matched quarters.</p>'+linkrow([('Native interval CSV, compressed','/data/spot-intervals.csv.gz'),('Try a charging window','/tools/#household'),('Price forecast evaluation','/models/')]))+'</div>'
-    body+='<div class="space">'+card('Current NO2 auctions','<p>The dated charts above use the verified release. Open the publisher’s current NO2 price feed to see the most recent auction.</p>'+cite('Open current published NO2 price data','https://api.energy-charts.info/v2/price?bzn=NO2'))+'</div>'
-    full('/market/prices/','Electricity prices by bidding zone','Daily Norwegian spot histories and a verified quarter-hour price comparison across five zones.','<div class="wrap content">'+body+'</div>','Market')
+    az=chart('area-comparison','Døgnmarkedsreferanse for hele Norge',f'{len(dates)} komplette lokale leveringsdøgn, beregnet fra avregningsreferansen for hvert tilgjengelige kvarter.',[[r['date']]+[r['mean_eur_mwh'][z] for z in zones] for r in dates],list(zip(zones,colours)),'EUR/MWh',downloads='/data/esett-reference.csv')
+    hist=s['daily']['NO2'];long=chart('spot-history','Arkiv over spotpris i NO2','Tidsvektet døgngjennomsnitt av publiserte auksjoner per time og per kvarter. Negative engrospriser er tatt med.',[[r[0],r[1]] for r in hist],[('Døgnpris NO2',GREEN)],'EUR/MWh',[('30 d',30),('1 år',365),('5 år',1826),('Alle',len(hist))],365,'/data/spot-daily.csv')
+    rec=card('Siste felles leveringsdøgn',table(['Prisområde','EUR/MWh'],[[z,snum(end['mean_eur_mwh'][z],2)] for z in zones])+cite(f'Last ned {snum(x["source_rows"],0)} områdeintervaller','/data/esett-reference.csv'),'Levering fullført '+day(end['date']))
+    scope=card('Slik fungerer de to arkivene',pairs([('Publiserte NO2-auksjoner',str(s['counts']['completeDays'])+' komplette lokale døgn'),('Døgnarkiv',day(s['start'])+' til '+day(s['end'])),('Opprinnelige intervaller',snum(s['counts']['nativeIntervals'],0)),('Siste referanse for alle prisområder',day(x['delivery_end'])),('Kontroll mot avregning',snum(x['validation']['compared_quarters'],0)+' NO2-kvarter')])+linkrow([('Bruk av SMARD-data',s['sourceUrl']),('Åpne data fra eSett',x['source_url']),('Kontroll mot Energinet',x['validation']['source'])]))
+    body=head('Prishistorikk per prisområde.','Sammenlign priser i alle fem norske prisområder. Utforsk over ti år med opprinnelig auksjonshistorikk for NO2.')+'<div class="start-grid">'+az+rec+'</div><div class="space">'+long+'</div><div class="cols space">'+scope+card('Tidspunkt for auksjon og avregning','<p>For NO2 bruker den opprinnelige serien offentlige SMARD-data fra auksjonen via Energy-Charts. Siste tilgjengelige leveringsdøgn i denne utgivelsen er '+day(s['end'])+'. De andre prisområdene rekonstrueres fra eSett etter levering, ved å trekke den publiserte forskjellen i ubalansepris fra salgsubalanseprisen. Disse radene er laget i ettertid og kan ikke brukes som forhåndsinformasjon i en prognose.</p><p class="footnote rule">Største avvik mot den uavhengige Energinet-serien var '+snum(x['validation']['max_absolute_difference_eur_mwh'],6)+' EUR/MWh over '+snum(x['validation']['compared_quarters'],0)+' sammenlignede kvarter.</p>'+linkrow([('CSV med opprinnelige intervaller, komprimert','/data/spot-intervals.csv.gz'),('Prøv et ladevindu','/tools/#household'),('Evaluering av prisprognoser','/models/')]))+'</div>'
+    body+='<div class="space">'+card('Gjeldende NO2-auksjoner','<p>De daterte figurene over bruker den verifiserte utgivelsen. Åpne utgiverens løpende prisstrøm for NO2 for å se den siste auksjonen.</p>'+cite('Åpne gjeldende publiserte NO2-prisdata','https://api.energy-charts.info/v2/price?bzn=NO2'))+'</div>'
+    full('/market/prices/','Strømpriser per prisområde','Daglig norsk spotprishistorikk og en verifisert sammenligning av kvarterspriser i fem prisområder.','<div class="wrap content">'+body+'</div>','Marked')
 
 
 def dated_forecast(release):
     delivery = release["date"]
-    title = "NO2 price forecast for " + day(delivery)
+    title = "Prisprognose for NO2 " + day(delivery)
     observed = release["actual"]
     value = release["models"]["ensemble"]
     stamp = release["issuedAt"].replace("T", " ")[:16] + " UTC"
-    summary = f"The separate NO2 hourly study estimated a daily mean of {snum(value, 2)} EUR/MWh."
-    summary += (" The auction result is pending." if observed is None else
-                f" The auction cleared at {snum(observed, 2)} EUR/MWh.")
+    summary = f"Den separate timesstudien for NO2 anslo et døgngjennomsnitt på {snum(value, 2)} EUR/MWh."
+    summary += (" Auksjonsresultatet er ikke klart." if observed is None else
+                f" Auksjonen klarerte til {snum(observed, 2)} EUR/MWh.")
     source = read("forward/" + delivery + ".forecast.json")
     last_cleared = source.get("lastPublishedDeliveryDate") or source["priceSource"]["lastDeliveryDate"]
-    metrics = [("Issued", stamp), ("Previous cleared day", day(last_cleared)),
-               ("Previous-day price", snum(release["models"]["persistence"], 2) + " EUR/MWh")]
+    metrics = [("Utgitt", stamp), ("Forrige klarerte døgn", day(last_cleared)),
+               ("Pris forrige døgn", snum(release["models"]["persistence"], 2) + " EUR/MWh")]
     if observed is not None:
-        metrics.append(("Absolute error", snum(abs(observed - value), 2) + " EUR/MWh"))
+        metrics.append(("Absoluttfeil", snum(abs(observed - value), 2) + " EUR/MWh"))
     band = release["estimatedRange"]
     if band:
-        metrics.append(("Empirical 90% range", snum(band["lower"], 2) + " to " + snum(band["upper"], 2) + " EUR/MWh"))
-    links = [("Original forecast", release["forecastPath"])]
+        metrics.append(("Empirisk 90 %-intervall", snum(band["lower"], 2) + " til " + snum(band["upper"], 2) + " EUR/MWh"))
+    links = [("Opprinnelig prognose", release["forecastPath"])]
     if release["scorePath"]:
-        links.append(("Verified auction", release["scorePath"]))
-    proof = disclosure("Original data and integrity check",
+        links.append(("Verifisert auksjon", release["scorePath"]))
+    proof = disclosure("Opprinnelige data og integritetskontroll",
                        linkrow(links) + '<p class="hash">SHA-256 · ' + e(release["sha256"]) + '</p>')
     rows = [(NAMES[k], snum(release["models"][k], 2)) for k in NAMES]
-    body = (head(title, summary) + '<div class="cols">' + card("Auction record", pairs(metrics)) +
-            card("Model estimates", table(["Model or benchmark", "EUR/MWh"], rows)) + '</div>' +
-            proof + href("All forecast results", "/forecasts/"))
+    body = (head(title, summary) + '<div class="cols">' + card("Auksjonsregister", pairs(metrics)) +
+            card("Modellanslag", table(["Modell eller referanse", "EUR/MWh"], rows)) + '</div>' +
+            proof + href("Alle prognoseresultater", "/forecasts/"))
     full("/forecasts/no2/" + delivery + "/", title, summary, '<div class="wrap content">' + body + '</div>',
          modified=release["scoredAt"] or release["issuedAt"])
 
@@ -61,35 +62,36 @@ def evidence(p, live, regional):
     release = next((r for r in reversed(live["releases"]) if r["actual"] is not None), live["latest"])
     record = ""
     if release:
-        result = "Awaiting auction" if release["actual"] is None else snum(release["actual"], 2) + " EUR/MWh"
-        name = "Hourly NO2 · latest verified auction" if release["actual"] is not None else "Hourly NO2 · latest published forecast"
-        record = card(name, pairs([("NO2 delivery", day(release["date"])),
-                                  ("Hourly NO2 model mean", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
-                                  ("Auction", result)]) +
-                      href("Dated forecast", "/forecasts/no2/" + release["date"] + "/"))
-    tracker = card("Hourly NO2 live record", pairs([("Issued delivery days", str(live["issued"])),
-                                         ("Verified outcomes", str(live["scored"])),
-                                         ("Awaiting outcome", str(live["pending"]))]) +
-                   href("Compare the hourly NO2 models", "/forecasts/no2/#hourly-study"))
-    backtest = ('<section class="research-result">' + major("Selected NO2 backtest results",
-                f"The hourly NO2 study beat the previous-day price on {ensemble['winsPersistence']} of {ensemble['days']} historical days.") +
-                table(["NO2 delivery", "Previous day", "Forecast", "Auction", "Error"], rows) +
-                '<p class="hint">EUR/MWh. The two closest forecasts among ' + str(len(moved)) +
-                ' days when the price moved by at least 20 EUR/MWh.</p>' +
-                href("All backtest days and model errors", "/models/") + '</section>')
-    more = disclosure("Weather, water and trading studies",
-                      linkrow([("Station forecasts and outcomes", "/weather/forward/"),
-                               ("Weekly inflow verification", "/data/inflow-nowcasts.csv"),
-                               ("Flexible demand backtest", "/research/flexible-demand/"),
-                               ("Paper futures desk", "/tools/#trader")]))
+        result = "Venter på auksjon" if release["actual"] is None else snum(release["actual"], 2) + " EUR/MWh"
+        name = "Timesstudie NO2 · siste verifiserte auksjon" if release["actual"] is not None else "Timesstudie NO2 · siste publiserte prognose"
+        record = card(name, pairs([("NO2-levering", day(release["date"])),
+                                  ("Modellgjennomsnitt for NO2 per time", snum(release["models"]["ensemble"], 2) + " EUR/MWh"),
+                                  ("Auksjon", result)]) +
+                      href("Datert prognose", "/forecasts/no2/" + release["date"] + "/"))
+    tracker = card("Live register for NO2 per time", pairs([("Utgitte leveringsdøgn", str(live["issued"])),
+                                         ("Verifiserte utfall", str(live["scored"])),
+                                         ("Venter på utfall", str(live["pending"]))]) +
+                   href("Sammenlign modellene for NO2 per time", "/forecasts/no2/#hourly-study"))
+    backtest = ('<section class="research-result">' + major("Utvalgte backtest-resultater for NO2",
+                f"Timesstudien for NO2 slo gårsdagens pris på {ensemble['winsPersistence']} av {ensemble['days']} historiske døgn.") +
+                table(["NO2-levering", "Forrige døgn", "Prognose", "Auksjon", "Feil"], rows) +
+                '<p class="hint">EUR/MWh. De to prognosene som traff best blant ' + str(len(moved)) +
+                ' døgn der prisen endret seg med minst 20 EUR/MWh.</p>' +
+                href("Alle backtest-døgn og modellfeil", "/models/") + '</section>')
+    more = disclosure("Studier av vær, vann og handel",
+                      linkrow([("Stasjonsprognoser og utfall", "/weather/forward/"),
+                               ("Ukentlig kontroll av tilsig", "/data/inflow-nowcasts.csv"),
+                               ("Backtest av fleksibelt forbruk", "/research/flexible-demand/"),
+                               ("Forskning på prisprognoser", "/research/literature/"),
+                               ("Papirhandel med terminer", "/tools/#trader")]))
     latest = regional["records"][-1]
-    nationwide = card("Norwegian area forecasts", pairs([("Coverage", "NO1 to NO5"),
-                  ("Latest delivery", day(latest["target"])), ("Matched delivery days", str(regional["individualTracker"]["settledDays"]))]) +
-                  linkrow([("Live model accuracy", LIVE_RESULTS), ("Dated forecasts", record_url(latest["target"]))]))
-    body = (head("Forecast results.", "Track dated Norwegian power forecasts and compare the models with observed prices.") +
+    nationwide = card("Norske prognoser per prisområde", pairs([("Dekning", "NO1 til NO5"),
+                  ("Siste levering", day(latest["target"])), ("Sammenlignede leveringsdøgn", str(regional["individualTracker"]["settledDays"]))]) +
+                  linkrow([("Live treffsikkerhet for modellene", LIVE_RESULTS), ("Daterte prognoser", record_url(latest["target"]))]))
+    body = (head("Prognoseresultater.", "Følg daterte norske kraftprognoser og sammenlign modellene med observerte priser.") +
             '<div class="cols">' + nationwide + record + '</div>' + historical_accuracy() + backtest +
-            disclosure("Hourly NO2 forecast register", tracker) + more)
-    full("/research/", "Norwegian power forecast results", "Dated NO2 forecasts, verified outcomes and selected historical price predictions. See every model against its benchmark.",
+            disclosure("Prognoseregister for NO2 per time", tracker) + more)
+    full("/research/", "Resultater for norske kraftprognoser", "Daterte NO2-prognoser, verifiserte utfall og utvalgte historiske prisprognoser. Se hver modell mot sin referanse.",
          '<div class="wrap content research-results">' + body + '</div>')
 
 
@@ -99,65 +101,66 @@ def catalogue(m,w):
     all_zone=read('esett-reference.json')
     flows=read('system-skagerrak.json')
     operation=read('system-statnett-day.json')
-    resources=[('Market and hydrology',[(r['label'],r['file'],snum(r['rows'],0)+' rows') for r in m['downloads']]+[('NVE official inflow nowcasts and subsequent estimates','inflow-nowcasts.csv',f'{len(inflow["rows"])} verified weeks'+(' and one open outlook' if inflow['pending'] else '')),('Complete regional market snapshot','market.json','JSON'),('Market source hashes and timestamps','market-provenance.json','JSON')]),('Wholesale prices and trading',[('NO2 daily means and trading range','spot-daily.csv',snum(spot['completeDays'],0)+' local delivery days'),('NO2 original auction intervals','spot-intervals.csv.gz',snum(spot['nativeIntervals'],0)+' rows · compressed CSV'),('All five settlement-derived area curves','esett-reference.csv',snum(all_zone['source_rows'],0)+' area-quarters'),('Every scored price forecast','price-ledger.csv','365 delivery days'),('All hourly forecasts and observed prices','price-hourly-ledger.csv.gz','8,760 hours · compressed CSV'),('First NO2 price forecast','price-forecast-2026-12-07.json','Frozen record · 7 Dec 2026'),('Flexible electricity demand portfolio','flex-daily.csv','365 simulated delivery days'),('LEAR reservoir-feature test','reservoir-ablation-daily.csv','365 matched predictions with and without reservoir inputs')]),('Weather and the power system',[('All weather predictions, including missing reference slots','weather-ledger.csv','4,800 scheduled variable and station slots'),('Weather model inputs and observed reference fields','weather-inputs.csv','CSV'),('Calibrations by station and month','weather-parameters.json','JSON'),('Dated official Norwegian weather outlook','met-forecast-snapshot.json','JSON'),('Output, load and exchange for Norway','system.csv','13 months'),('Swedish cross-border monthly statistics','system-sweden.csv','CSV'),('Annual cross-border figures','system-corridors.csv','CSV'),('Quarterly Norwegian retail prices','system-retail.csv','CSV'),('Norway to Denmark physical flow','system-skagerrak.csv',snum(flows['rows'],0)+' five-minute records'),('Statnett operational balance','system-statnett-day.json','Three attributed facts · '+day(operation['period']))])]
-    resources.insert(0, ("Norwegian price forecasts", [
-        ("Individual model forecasts by area", "individual-price-forecasts.csv", "Dated model values and verified outcomes"),
-        ("Model combination study", "model-combinations.json", "127 candidates and a later test"),
-        ("Historic component groups", "regional-forecasts.csv", "Original four-model mean"),
-        ("Individual live scorecard", "individual-price-scorecard.json", "Issue times, baselines and outcomes"),
-        ("All historical model forecasts", "model-lab-backtest.csv.gz", snum(read("model-combinations.json")["all"]["areaDays"],0)+" area-days"),
-        ("Model specifications and test results", "regional-study.json", "Original regional study"),
-        ("Latest area price history", "regional-daily-latest.csv", "Updated daily · eSett · EUR/MWh"),
-        ("Historical research inputs", "regional-daily.csv", "Frozen test data · daily EUR/MWh"),
-        ("Native settlement reference", "regional-native.csv.gz", "eSett · hourly and quarter-hourly intervals"),
-        ("Independent cross-checks", "regional-validation.json", "Matched dates, tolerances and source credits")]))
+    resources=[('Marked og hydrologi',[(nb(r['label']),r['file'],snum(r['rows'],0)+' rader') for r in m['downloads']]+[('Offisielle tilsigsanslag fra NVE og senere estimater','inflow-nowcasts.csv',f'{len(inflow["rows"])} verifiserte uker'+(' og ett åpent anslag' if inflow['pending'] else '')),('Fullstendig markedsbilde per prisområde','market.json','JSON'),('Kildehasher og tidsstempler for markedsdata','market-provenance.json','JSON')]),('Engrospriser og handel',[('Døgngjennomsnitt og handelsintervall for NO2','spot-daily.csv',snum(spot['completeDays'],0)+' lokale leveringsdøgn'),('Opprinnelige auksjonsintervaller for NO2','spot-intervals.csv.gz',snum(spot['nativeIntervals'],0)+' rader · komprimert CSV'),('Alle fem områdekurver utledet fra avregning','esett-reference.csv',snum(all_zone['source_rows'],0)+' områdekvarter'),('Alle prognoser med resultat','price-ledger.csv','365 leveringsdøgn'),('Alle prognoser og observerte priser per time','price-hourly-ledger.csv.gz','8\u00a0760 timer · komprimert CSV'),('Første prisprognose for NO2','price-forecast-2026-12-07.json','Frosset registrering · 7. desember 2026'),('Portefølje for fleksibelt strømforbruk','flex-daily.csv','365 simulerte leveringsdøgn'),('Test av magasinvariabler i LEAR','reservoir-ablation-daily.csv','365 samsvarende prognoser med og uten magasindata')]),('Vær og kraftsystemet',[('Alle værprognoser, inkludert manglende referanseplasser','weather-ledger.csv','4\u00a0800 planlagte plasser for variabel og stasjon'),('Inputdata til værmodellene og observerte referansefelt','weather-inputs.csv','CSV'),('Kalibreringer per stasjon og måned','weather-parameters.json','JSON'),('Datert offisielt norsk værvarsel','met-forecast-snapshot.json','JSON'),('Produksjon, forbruk og utveksling for Norge','system.csv','13 måneder'),('Månedlig statistikk for kraftutveksling med Sverige','system-sweden.csv','CSV'),('Årlige tall for utveksling med utlandet','system-corridors.csv','CSV'),('Kvartalsvise norske sluttbrukerpriser','system-retail.csv','CSV'),('Fysisk kraftflyt fra Norge til Danmark','system-skagerrak.csv',snum(flows['rows'],0)+' femminuttersregistreringer'),('Driftsbalansen til Statnett','system-statnett-day.json','Tre kildefestede fakta · '+day(operation['period']))])]
+    resources.insert(0, ("Norske prisprognoser", [
+        ("Prognoser per modell og prisområde", "individual-price-forecasts.csv", "Daterte modellverdier og verifiserte utfall"),
+        ("Studie av modellkombinasjoner", "model-combinations.json", "127 kandidater og en senere test"),
+        ("Historiske komponentgrupper", "regional-forecasts.csv", "Opprinnelig gjennomsnitt av fire modeller"),
+        ("Live resultatkort per modell", "individual-price-scorecard.json", "Utgivelsestidspunkt, referanser og utfall"),
+        ("Alle historiske modellprognoser", "model-lab-backtest.csv.gz", snum(read("model-combinations.json")["all"]["areaDays"],0)+" områdedøgn"),
+        ("Modellspesifikasjoner og testresultater", "regional-study.json", "Opprinnelig studie per prisområde"),
+        ("Siste prishistorikk per prisområde", "regional-daily-latest.csv", "Oppdateres daglig · eSett · EUR/MWh"),
+        ("Historiske inputdata til forskningen", "regional-daily.csv", "Frosne testdata · døgnpris i EUR/MWh"),
+        ("Opprinnelig avregningsreferanse", "regional-native.csv.gz", "eSett · intervaller per time og kvarter"),
+        ("Uavhengige kontroller", "regional-validation.json", "Samsvarende datoer, toleranser og kildehenvisninger")]))
     groups=''
     for title,items in resources:
         groups+=disclosure(title,'<div class="catalog">'+''.join('<div class="downloadrow"><div>'+href(label,'/data/'+file,'textlink')+'</div><span>'+e(desc)+'</span></div>' for label,file,desc in items)+'</div>')
-    src=[(a['name'],a['coverage'],a['license'],a['url']) for a in m['sources'] if a['status']=='Downloaded']
-    src+=[('TeraLab','Price forecasts, model scores and procurement results','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/')]
-    src+=[('Bundesnetzagentur via Fraunhofer ISE','NO2 original auctions and delivery-day aggregates','CC BY 4.0','https://www.smard.de/en/datennutzung'),('eSett','All-area price history and settlement references derived from imbalance fields','CC0','https://opendata.esett.com/'),('Energinet','Five-minute Skagerrak power flows','CC BY 4.0','https://www.energidataservice.dk/terms-and-conditions'),('Statistics Norway / Statistics Sweden','Monthly power balance and flows, quarterly retail statistics','CC BY 4.0','https://www.ssb.no/en/omssb/bruk-av-statistikk'),('Statnett','Operational balance, primary dashboards and dated published facts','Attributed figures and official links','https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/')]
-    src+=[(x['name'],x['data'],'CC BY 4.0',x['url']) for x in w['provenance']]+[('DWD ICON-EU via Open-Meteo','72-hour fixed-lead weather inputs for the NO2 price models','CC BY 4.0','https://open-meteo.com/en/docs/previous-runs-api')]
-    refs=table(['Provider or product','Use in this release','Reuse basis'],[[href(a,url,'textlink',True),e(b),e(c)] for a,b,c,url in src],safe=True)
-    official=[(x['name'],x['url']) for x in m['sources'] if x['id'] in ('capacity','svk','fingrid','entsoe')]
-    api=disclosure('Browse machine-readable snapshots',linkrow([('All individual price forecasts', '/data/individual-price-forecasts.csv'), ('National model scorecard','/data/individual-price-scorecard.json'),('Release and freshness','/updates/'),('NVE latest week','/data/nve-current.json'),('Elhub latest complete day','/data/elhub-current.json'),('Market','/data/market.json'),('Weather','/data/weather.json'),('Price models','/data/price.json'),('Settlement references','/data/esett-reference.json'),('Power system','/data/system.json'),('Dataset manifest','/data/manifest.json'),('Forward model scorecard','/data/live-scorecard.json'),('Weather verification register','/data/weather-forward.json'),('Balancing market','/data/balancing.json'),('Standalone forecast replay','/downloads/price-research.zip'),('Flexible demand replay','/downloads/flex-research.zip')]))
-    body=head('Data and downloads.','Download price forecasts for NO1 to NO5, power prices, reservoir levels and station weather.')+'<div class="actions">'+button('Download complete source release',SOURCE_ZIP,'solid')+button('Download Excel','/downloads/TeraLab.xlsx','outline')+'</div><div class="space">'+api+'</div>'+major('Browse by subject')+groups+disclosure('Provider attribution and reuse terms',refs)+disclosure('Further official dashboards',linkrow(official))
-    full('/data/','Open Norwegian power market data catalogue','Download reservoir archives, electricity prices, hydrology, weather, price-model outputs and documentation.','<div class="wrap content">'+body+'</div>','Data')
+    src=[(nb(a['name']),nb(a['coverage']),nb(a['license']),a['url']) for a in m['sources'] if a['status']=='Downloaded']
+    src+=[('TeraLab','Prisprognoser, modellresultater og innkjøpsresultater','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/')]
+    src+=[('Bundesnetzagentur via Fraunhofer ISE','Opprinnelige NO2-auksjoner og aggregater per leveringsdøgn','CC BY 4.0','https://www.smard.de/en/datennutzung'),('eSett','Prishistorikk for alle prisområder og avregningsreferanser utledet fra ubalansefelt','CC0','https://opendata.esett.com/'),('Energinet','Femminutters kraftflyt på Skagerrak','CC BY 4.0','https://www.energidataservice.dk/terms-and-conditions'),('SSB / Statistics Sweden','Månedlig kraftbalanse og kraftflyt, kvartalsvis sluttbrukerstatistikk','CC BY 4.0','https://www.ssb.no/en/omssb/bruk-av-statistikk'),('Statnett','Driftsbalanse, hoveddashbord og daterte publiserte fakta','Kildefestede tall og offisielle lenker','https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/')]
+    src+=[(nb(x['name']),nb(x['data']),'CC BY 4.0',x['url']) for x in w['provenance']]+[('DWD ICON-EU via Open-Meteo','Værdata med faste varslingstider på 72 timer til prismodellene for NO2','CC BY 4.0','https://open-meteo.com/en/docs/previous-runs-api')]
+    refs=table(['Leverandør eller produkt','Bruk i denne utgivelsen','Grunnlag for gjenbruk'],[[href(a,url,'textlink',True),e(b),e(c)] for a,b,c,url in src],safe=True)
+    official=[(nb(x['name']),x['url']) for x in m['sources'] if x['id'] in ('capacity','svk','fingrid','entsoe')]
+    api=disclosure('Bla i maskinlesbare uttrekk',linkrow([('Alle prisprognoser per modell', '/data/individual-price-forecasts.csv'), ('Nasjonalt resultatkort for modellene','/data/individual-price-scorecard.json'),('Utgivelse og ferskhet','/updates/'),('NVE siste uke','/data/nve-current.json'),('Elhub siste komplette døgn','/data/elhub-current.json'),('Marked','/data/market.json'),('Vær','/data/weather.json'),('Prismodeller','/data/price.json'),('Avregningsreferanser','/data/esett-reference.json'),('Kraftsystemet','/data/system.json'),('Oversikt over datasett','/data/manifest.json'),('Live resultatkort for modellene','/data/live-scorecard.json'),('Register for kontroll av værvarsler','/data/weather-forward.json'),('Balansemarkedet','/data/balancing.json'),('Frittstående gjenkjøring av prognosene','/downloads/price-research.zip'),('Gjenkjøring for fleksibelt forbruk','/downloads/flex-research.zip')]))
+    body=head('Data og nedlastinger.','Last ned prisprognoser for NO1 til NO5, kraftpriser, magasinfylling og stasjonsvær.')+'<div class="actions">'+button('Last ned hele kildeutgivelsen',SOURCE_ZIP,'solid')+button('Last ned Excel','/downloads/TeraLab.xlsx','outline')+'</div><div class="space">'+api+'</div>'+major('Bla etter tema')+groups+disclosure('Kildehenvisning og vilkår for gjenbruk',refs)+disclosure('Flere offisielle dashbord',linkrow(official))
+    full('/data/','Åpen datakatalog for det norske kraftmarkedet','Last ned magasinarkiver, strømpriser, hydrologi, vær, resultater fra prismodeller og dokumentasjon.','<div class="wrap content">'+body+'</div>','Data')
 
 
 def open_source():
     route = "/open-source/"
     # Link the files where they live. Plain-text copies on the site cannot carry a canonical tag, and
     # Search Console reported LICENSE.txt as "Duplicate without user-selected canonical".
-    paths = [("Quickstart", "README.md"), ("Contributing", "CONTRIBUTING.md"),
-             ("Citation", "CITATION.cff"), ("Code licence", "LICENSE"), ("Data licences", "NOTICE.md")]
+    paths = [("Kom i gang", "README.md"), ("Bidra", "CONTRIBUTING.md"),
+             ("Siteringsfil", "CITATION.cff"), ("Kodelisens", "LICENSE"), ("Datalisenser", "NOTICE.md")]
     references = [(label, GITHUB + "/blob/main/" + path) for label, path in paths]
     clone = GITHUB + ".git"
-    actions = button("View on GitHub", GITHUB, "solid") + button("Download source", SOURCE_ZIP, "outline")
-    body = (head("TeraLab source code.", "Run the forecast dashboard locally or use its daily prices in your own analysis.")
-            + '<div class="actions">' + actions + button("Get the forecast CSV", "/data/individual-price-forecasts.csv", "outline") + '</div>'
-            + '<div class="cols space">' + card("Clone and run", '<pre class="source-command"><code>git clone ' + e(clone)
-            + ' teralab\ncd teralab\npython3 -m http.server 8000 --directory dist</code></pre><p class="hint">Open localhost on port 8000. The dashboard ships ready to run.</p>')
-            + card("Work with the forecasts", linkrow([("Individual forecasts", "/forecasts/model-portfolios/"), ("Excel workbook", "/downloads/TeraLab.xlsx"), ("Release history", "/updates/")]))
-            + '</div>' + disclosure("Project files and reuse terms", linkrow(references)))
-    full(route, "Open-source Norwegian power forecasting", "Clone the open TeraLab forecast models, download dated Norwegian electricity prices and reproduce the results.", '<div class="wrap content">' + body + '</div>')
+    actions = button("Se på GitHub", GITHUB, "solid") + button("Last ned kildekoden", SOURCE_ZIP, "outline")
+    body = (head("Kildekoden til TeraLab.", "Kjør prognosedashbordet lokalt, eller bruk døgnprisene i din egen analyse.")
+            + '<div class="actions">' + actions + button("Hent prognose-CSV", "/data/individual-price-forecasts.csv", "outline") + '</div>'
+            + '<div class="cols space">' + card("Klon og kjør", '<pre class="source-command"><code>git clone ' + e(clone)
+            + ' teralab\ncd teralab\npython3 -m http.server 8000 --directory dist</code></pre><p class="hint">Åpne localhost på port 8000. Dashbordet er klart til bruk.</p>')
+            + card("Arbeid med prognosene", linkrow([("Prognoser per modell", "/forecasts/model-portfolios/"), ("Excel-arbeidsbok", "/downloads/TeraLab.xlsx"), ("Utgivelseshistorikk", "/updates/")]))
+            + '</div>' + disclosure("Prosjektfiler og vilkår for gjenbruk", linkrow(references)))
+    full(route, "Åpen kildekode for norske kraftprognoser", "Klon de åpne prognosemodellene i TeraLab, last ned daterte norske strømpriser og gjenskap resultatene.", '<div class="wrap content">' + body + '</div>')
 
 
 def about():
-    author='<div id="creator">'+card(OWNER,'<p class="team-note">Mohammad Allahdadi, PhD in Finance, built TeraLab to track Norwegian electricity forecasts against published prices.</p>'+linkrow([('LinkedIn',LINKEDIN),('Source repository',repository_url()),('Forecast results','/research/')]),'Project creator')+'</div>'
-    key=card('What is measured',pairs([('Price research','Five regional daily wholesale prices in EUR/MWh, plus a separate hourly NO2 study'),('Weather research','Temperature, wind and hourly precipitation at five sites'),('Reservoirs','Five bidding zones plus the official national series'),('Hedging and paper trading','Local scenarios with user-supplied inputs')]))
-    modules=[('Price models','Freeze training at 30 November 2025. Recreate hourly profiles using lagged auctions, calendar data and archived 72-hour ICON-EU weather. Score on future delivery days in order.','/downloads/price-research.zip'),('Point weather','Fit station and calendar-month corrections in 2025, freeze the coefficients, and score 2026 observations. The official MET Norway outlook is shown alongside our own release.','/data/weather.json'),('Reservoirs and power balance','NVE measures reservoir filling and estimates stored TWh from filling and current capacity. We preserve its national series and each area separately. Elhub meters, Statnett operations and SSB official monthly accounting are dated individually.','/market/system/'),('Trading evidence','Use like-for-like market area, currency, load shape and delivery hours. Freeze a signal before the permitted fill. Price comparisons use the quoted executable side and depth. Historical simulation, prospective paper orders and broker executions require separate records.','/tools/#trader')]
-    method='<div class="resource-grid">'+''.join(card(t,'<p>'+e(d)+'</p>'+cite('Inspect details',u)) for t,d,u in modules)+'</div>'
-    visual=card('Visual and data credits','<p>Ringedalsvatnet is photographed by Robin Stumm. The image is resized and cropped for display. The bidding-zone outline uses NVE’s area geometry. Geist, Barlow, Barlow Condensed and IBM Plex Mono are distributed with their SIL Open Font Licences. The second photograph shows Blåsjø in Rogaland and was released into the public domain by Reinhardheydt.</p>'+linkrow([('Ringedalsvatnet by Robin Stumm','https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg'),('Ringedalsvatnet licence · CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),('Blåsjø photograph',PHOTO),('NVE reservoir methodology','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Dataset licences','/data/')]))
-    body=head('About TeraLab.','Open research on Norwegian electricity prices, weather and water.')+'<div class="cols">'+author+key+'</div>'+disclosure('How to reproduce the work',method)+disclosure('Visual credits and licences',visual+linkrow([('Layout reference · Inngest','https://github.com/inngest/website')]),'credits')
+    contact='<div id="kontakt">'+card('Kontakt oss','<p>Skriv til oss om partnerskap, jobb eller annet samarbeid.</p><p><a class="textlink" href="mailto:'+CONTACT_EMAIL+'">'+CONTACT_EMAIL+'</a></p>','Partnere, jobb og samarbeid')+'</div>'
+    author='<div id="creator">'+card(OWNER,'<p class="team-note">Mohammad Allahdadi, ph.d. i finans, har bygget TeraLab for å følge norske strømprognoser mot publiserte priser.</p>'+linkrow([('LinkedIn',LINKEDIN),('Kildekode',repository_url()),('Prognoseresultater','/research/')]),'Prosjektskaper')+'</div>'
+    key=card('Hva som måles',pairs([('Prisforskning','Daglige engrospriser i EUR/MWh for fem prisområder, pluss en egen timesstudie for NO2'),('Værforskning','Temperatur, vind og nedbør per time på fem steder'),('Magasiner','Fem prisområder pluss den offisielle nasjonale serien'),('Prissikring og papirhandel','Lokale scenarioer med data fra brukeren')]))
+    modules=[('Prismodeller','Frys treningen per 30. november 2025. Gjenskap timesprofilene med forsinkede auksjoner, kalenderdata og arkivert ICON-EU-vær for 72 timer. Mål mot fremtidige leveringsdøgn i rekkefølge.','/downloads/price-research.zip'),('Punktvær','Tilpass korreksjoner per stasjon og kalendermåned i 2025, frys koeffisientene og mål mot observasjonene i 2026. Det offisielle værvarselet fra Meteorologisk institutt vises ved siden av vår egen utgivelse.','/data/weather.json'),('Magasiner og kraftbalanse','NVE måler magasinfyllingen og anslår lagret energi i TWh ut fra fyllingsgrad og dagens kapasitet. Vi tar vare på den nasjonale serien og hvert prisområde hver for seg. Målerdata fra Elhub, driftsdata fra Statnett og SSBs offisielle månedsregnskap er datert hver for seg.','/market/system/'),('Handelsdokumentasjon','Bruk samme prisområde, valuta, lastprofil og leveringstimer. Frys et signal før den tillatte gjennomføringen. Prissammenligninger bruker den oppgitte siden som kan handles, og dybden i ordreboken. Historisk simulering, papirordrer fremover og meglerutførelser trenger egne registreringer.','/tools/#trader')]
+    method='<div class="resource-grid">'+''.join(card(t,'<p>'+e(d)+'</p>'+cite('Se detaljer',u)) for t,d,u in modules)+'</div>'
+    visual=card('Bilde- og datakreditering','<p>Ringedalsvatnet er fotografert av Robin Stumm. Bildet er skalert og beskåret for visning. Omrisset av prisområdene bruker NVEs områdegeometri. Geist, Barlow, Barlow Condensed og IBM Plex Mono distribueres med sine SIL Open Font-lisenser. Det andre fotografiet viser Blåsjø i Rogaland og er frigitt som fritt verk (public domain) av Reinhardheydt.</p>'+linkrow([('Ringedalsvatnet av Robin Stumm','https://commons.wikimedia.org/wiki/File:Ringedalsvatnet_(165533481).jpeg'),('Lisens for Ringedalsvatnet · CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'),('Fotografi av Blåsjø',PHOTO),('NVEs metode for magasinstatistikk','https://www.nve.no/energi/analyser-og-statistikk/om-magasinstatistikken/'),('Datalisenser','/data/')]))
+    body=head('Om TeraLab.','Åpen forskning på norske strømpriser, vær og vann.')+'<div class="cols">'+author+key+'</div>'+contact+disclosure('Slik gjenskaper du arbeidet',method)+disclosure('Bildekreditering og lisenser',visual+linkrow([('Referanse for layout · Inngest','https://github.com/inngest/website')]),'credits')
     settings = search_settings() if HOST == "https://teralab.no" else {}
     if "posthog" in settings:
-        region = "European Union" if settings.get("region","eu") == "eu" else "United States"
-        privacy = ("If you choose Allow, TeraLab sends PostHog the page, broad referral source, download type and calculator used. "
-                   "PostHog receives the request in the "+region+". Form values, URL queries and visitor profiles are excluded. "
-                   "Your choice stays in this browser. A random identifier lasts for the tab session. "
-                   "Choose Analytics choices in the footer to withdraw. Global Privacy Control and Do Not Track disable measurement.")
+        region = "EU" if settings.get("region","eu") == "eu" else "USA"
+        privacy = ("Hvis du velger Tillat, sender TeraLab til PostHog siden du er på, en grov henvisningskilde, type nedlasting og hvilken kalkulator du brukte. "
+                   "PostHog mottar forespørselen i "+region+". Skjemaverdier, URL-spørringer og besøksprofiler tas ikke med. "
+                   "Valget ditt lagres i denne nettleseren. En tilfeldig identifikator varer så lenge fanen er åpen. "
+                   "Velg Analysevalg i bunnteksten for å trekke samtykket tilbake. Global Privacy Control og Do Not Track slår av målingen.")
     else:
-        privacy = "Visitor analytics are off. TeraLab’s calculators process your inputs in your browser."
-    body += disclosure("Visitor privacy","<p>"+e(privacy)+"</p>","privacy")
-    full('/about/','Methods and creator Mohammad Allahdadi','Methods, attribution and open-source licences for TeraLab, created by Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')
+        privacy = "Besøksstatistikk er slått av. Kalkulatorene i TeraLab behandler dataene dine i nettleseren."
+    body += disclosure("Personvern for besøkende","<p>"+e(privacy)+"</p>","privacy")
+    full('/about/','Metoder og skaper Mohammad Allahdadi','Metoder, kildehenvisning og lisenser for åpen kildekode i TeraLab, laget av Mohammad Allahdadi.','<div class="wrap content">'+body+'</div>')

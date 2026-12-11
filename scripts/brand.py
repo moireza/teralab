@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 ASSETS = DIST / "assets"
 NAME = "TeraLab"
-TAGLINE = "Open forecasts for Norwegian power prices"
+TAGLINE = "Grafer og prognoser for norsk kraft"
 # The site's dark workspace palette (workspace.css).
 SALMON, NIGHT, PANEL, LINE, INK, DIM = "#f65c4f", "#1c1c1c", "#242424", "#3b3b3b", "#ffffff", "#b3b3b3"
 

@@ -1,4 +1,4 @@
-"""Render the News section (/notes/), English pages around Norwegian posts, from content/notes/<YYYY-MM-DD>-<slug>/note.json and its chart.
+"""Render the News section (/notes/), Norwegian pages around Norwegian posts, from content/notes/<YYYY-MM-DD>-<slug>/note.json and its chart.
 
 The schema is documented in content/notes/README.md. An invalid note stops the build with the folder name in the error.
 """
@@ -119,12 +119,12 @@ def note_card(note, heading=None):
     if note["tags"]:
         text += '<p class="note-tags">' + " ".join("#" + e(t) for t in note["tags"]) + "</p>"
     sources = ", ".join(f'<a href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>' for s in note["sources"])
-    links = [f"<span>Source: {sources}</span>"]
+    links = [f"<span>Kilde: {sources}</span>"]
     linkedin = note["linkedin_url"] or LINKEDIN_PAGE
     if linkedin:
         target = "post" if note["linkedin_url"] else "company"
         links.append(f'<a class="note-card-link" href="{e(linkedin)}" target="_blank" rel="noopener" data-linkedin-click '
-                     f'data-slug="{note["slug"]}" data-target="{target}">See on LinkedIn</a>')
+                     f'data-slug="{note["slug"]}" data-target="{target}">Se på LinkedIn</a>')
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
             f'<div><strong>TeraLab</strong><span class="note-date"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></span></div></header>'
             + (f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}>' if heading else "")
@@ -135,17 +135,17 @@ def note_card(note, heading=None):
 
 def note_body(note):
     sources = "".join(f'<li><a class="textlink" href="{e(s["url"])}" target="_blank" rel="noreferrer">{e(s["name"])}</a>'
-                      f' <span class="muted">(retrieved {day(s["retrieved"])})</span></li>' for s in note["sources"])
-    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">News</a></p><h1 class="note-title" lang="nb">{e(note["title"])}</h1></div>'
+                      f' <span class="muted">(hentet {day(s["retrieved"])})</span></li>' for s in note["sources"])
+    return (f'<div class="pagehead"><p class="crumb"><a href="/notes/">Nyheter</a></p><h1 class="note-title" lang="nb">{e(note["title"])}</h1></div>'
             f'<div class="note-feed">{note_card(note)}'
-            f'<h2 class="note-sources-title">Sources</h2><ul class="note-sources">{sources}</ul>'
-            '<p class="footlinks rule"><a class="textlink" href="/notes/">All news</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
+            f'<h2 class="note-sources-title">Kilder</h2><ul class="note-sources">{sources}</ul>'
+            '<p class="footlinks rule"><a class="textlink" href="/notes/">Alle nyheter</a><a class="textlink" href="/notes/feed.xml">RSS</a></p></div>')
 
 
 def index_body(notes):
-    feed_items = "".join(note_card(n, "h2") for n in notes) if notes else '<p class="hint">No news yet.</p>'
-    return ('<div class="pagehead"><h1>News.</h1></div>'
-            f'<div class="note-feed">{feed_items}<p class="footlinks rule"><a class="textlink" href="/notes/feed.xml">RSS feed</a></p></div>')
+    feed_items = "".join(note_card(n, "h2") for n in notes) if notes else '<p class="hint">Ingen nyheter ennå.</p>'
+    return ('<div class="pagehead"><h1>Nyheter.</h1></div>'
+            f'<div class="note-feed">{feed_items}<p class="footlinks rule"><a class="textlink" href="/notes/feed.xml">RSS-strøm</a></p></div>')
 
 
 def article(note):
@@ -164,8 +164,8 @@ def article(note):
 def feed(notes):
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
-    for tag, text in (("title", "TeraLab News"), ("link", HOST + "/notes/"), ("language", "nb"),
-                      ("description", "Short posts on the Norwegian power market from TeraLab, written in Norwegian, each with one chart and its source.")):
+    for tag, text in (("title", "TeraLab Nyheter"), ("link", HOST + "/notes/"), ("language", "nb"),
+                      ("description", "Korte innlegg om det norske kraftmarkedet fra TeraLab, hver med ett diagram og kilden.")):
         ET.SubElement(channel, tag).text = text
     for n in notes:
         item = ET.SubElement(channel, "item")
@@ -187,7 +187,7 @@ def build_notes(content=CONTENT, out=DIST / "notes", today=None):
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     write = lambda path, html: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(html, encoding="utf-8"))
-    write(out / "index.html", layout("/notes/", "News", "Short posts on the Norwegian power market from TeraLab, written in Norwegian, each with one chart and its source.",
+    write(out / "index.html", layout("/notes/", "Nyheter", "Korte innlegg om det norske kraftmarkedet fra TeraLab, hver med ett diagram og kilden.",
                                      '<div class="wrap content">' + index_body(notes) + "</div>"))
     for n in notes:
         folder = out / n["slug"]

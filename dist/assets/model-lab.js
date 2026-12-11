@@ -8,7 +8,7 @@
     if (!model) return;
     rows.forEach((row, month) => {
       model.mae[month].forEach((value, area) => {
-        row.cells[area + 2].textContent = value == null ? "Unavailable" : Number(value).toFixed(2);
+        row.cells[area + 2].textContent = value == null ? "Ikke tilgjengelig" : Number(value).toFixed(2).replace('.', ',');
       });
     });
   }

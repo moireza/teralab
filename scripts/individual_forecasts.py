@@ -18,11 +18,11 @@ def live_standing(tracker):
     days = tracker["settledDays"]
     if not tracker["leaders"]:
         minimum = tracker["minimumDaysForLeader"]
-        return "Live model accuracy", f"{days} of {minimum} matched delivery days needed to name a leader."
+        return "Løpende modellnøyaktighet", f"{days} av {minimum} sammenlignede leveringsdøgn som trengs for å utpeke en leder."
     labels = ", ".join(LABELS[m] for m in tracker["leaders"])
     lowest = tracker["accuracy"][tracker["leaders"][0]]["mae"]
-    title = "Lowest live error" if len(tracker["leaders"]) == 1 else "Joint lowest live error"
-    return f"{title} · {labels}", f"{snum(lowest,2)} EUR/MWh mean absolute error over {days} matched delivery days."
+    title = "Lavest løpende feil" if len(tracker["leaders"]) == 1 else "Delt lavest løpende feil"
+    return f"{title} · {labels}", f"{snum(lowest,2)} EUR/MWh gjennomsnittlig absoluttfeil over {days} sammenlignede leveringsdøgn."
 
 def save(name,value):
     (DATA/name).write_text(json.dumps(value,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n")
@@ -98,22 +98,22 @@ def point_table(release):
     rows=[]
     for model in MODELS:
         rows.append([LABELS[model],*[snum(release["individuals"][z][model],2) if model in release["individuals"][z]
-                                     else "Awaiting issue" for z in ZONES]])
-    return table(["Model",*ZONES],rows)
+                                     else "Venter på utstedelse" for z in ZONES]])
+    return table(["Modell",*ZONES],rows)
 
 def times(release):
     extra=release["additional"]
-    first="LASSO, XGBoost, LightGBM and NBEATSx · "+oslo_time(release["issuedAt"])
-    second="Quantile forest, Chronos-Bolt and Nordic MLP · "+(oslo_time(extra["origin"]) if extra else "Awaiting issue")
+    first="LASSO, XGBoost, LightGBM og NBEATSx · "+oslo_time(release["issuedAt"])
+    second="Quantile forest, Chronos-Bolt og Nordic MLP · "+(oslo_time(extra["origin"]) if extra else "Venter på utstedelse")
     return "<p>"+e(first)+"<br>"+e(second)+"</p>"
 
 def skill_text(model_mae, reference_mae):
     if model_mae is None or reference_mae is None:
-        return "Pending"
+        return "Venter"
     if reference_mae == 0:
-        return "Undefined"
+        return "Udefinert"
     skill = round(100 * (1 - model_mae / reference_mae), 2)
-    return ("+" if skill > 0 else "") + snum(skill or 0, 2) + "%"
+    return ("+" if skill > 0 else "") + snum(skill or 0, 2) + " %"
 
 def single_history(study):
     full=study["all"]["models"]
@@ -122,5 +122,5 @@ def single_history(study):
     rows = [[LABELS[m], skill_text(late[m]["mae"], late["availableBaseline"]["mae"]),
              skill_text(late[m]["mae"], late["previousDayMarket"]["mae"]),
              snum(late[m]["mae"], 2), snum(full[m]["mae"], 2)] for m in order]
-    return table(["Individual model", "Skill vs issue time", "Skill vs previous day",
-                  f'MAE · {study["test"]["days"]} days', f'MAE · {study["all"]["days"]} days'], rows)
+    return table(["Enkeltmodell", "Treffsikkerhet mot referanse ved utstedelse", "Treffsikkerhet mot forrige døgn",
+                  f'MAE · {study["test"]["days"]} dager', f'MAE · {study["all"]["days"]} dager'], rows)

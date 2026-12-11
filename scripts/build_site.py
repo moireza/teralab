@@ -9,6 +9,7 @@ from library_pages import about, catalogue, dated_forecast, evidence, open_sourc
 from market_pages import market_page, system_page
 from model_pages import models_page, weather_page
 from portfolio import flexible
+from literature_page import literature
 from live_scorecard import build_live
 from live_pages import live_page
 from market_live import balance_pages, weather_forward_page
@@ -44,6 +45,7 @@ def build():
         dated_forecast(release)
     evidence(prices,live,regional)
     flexible()
+    literature()
     live_page(live, regional)
     update_page(live, regional)
     balance_pages()
@@ -70,6 +72,6 @@ def build():
             output.append({'path':'/'+path.relative_to(DIST).as_posix(),'bytes':path.stat().st_size,'sha256':sha256(path.read_bytes()).hexdigest()})
     (DATA/'manifest.json').write_text(json.dumps({'publishedThrough':release,'files':output},indent=2)+'\n')
     write_discovery(DIST, HOST)
-    print(f'{len(list(DIST.rglob("index.html")))} English pages and {len(output)} downloadable datasets')
+    print(f'{len(list(DIST.rglob("index.html")))} Norwegian pages and {len(output)} downloadable datasets')
 
 if __name__=='__main__':build()

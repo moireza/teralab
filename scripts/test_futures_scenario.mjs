@@ -38,7 +38,7 @@ test("missing capital or size leaves cash intact and pending settlement adds no 
   }
   const noFill = trade({...example, depth: 0});
   assert.equal(noFill.net, 0);
-  assert.throws(() => returnScenario(noFill, 10000), /No fill/);
+  assert.throws(() => returnScenario(noFill, 10000), /Ingen fyll/);
   const pending = returnScenario(trade({...example, final: ""}), 10000);
   assert.equal(pending.current, null);
   assert.doesNotMatch(returnPlot(pending), /<circle|NaN|Infinity/);

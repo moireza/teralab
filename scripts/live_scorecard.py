@@ -9,13 +9,13 @@ from zoneinfo import ZoneInfo
 from ui import DATA, embedded, read
 
 MODELS = {
-    "ensemble": "Equal-weight ensemble",
+    "ensemble": "Modellensemble med lik vekt",
     "lear": "LEAR",
     "xgboost": "XGBoost",
     "lightgbm": "LightGBM",
     "nbeatsx": "NBEATSx",
-    "persistence": "Previous delivery day",
-    "baseline": "Same weekday last week",
+    "persistence": "Forrige leveringsdøgn",
+    "baseline": "Samme ukedag forrige uke",
 }
 OSLO = ZoneInfo("Europe/Oslo")
 MIN_SCORED = 30
@@ -87,9 +87,9 @@ def build_live():
                "rangeCoverage": {"covered": covered_intervals, "scored": scored_intervals},
                "latest": releases[-1] if releases else None, "lastCompletedRun": runs[-1] if runs else None,
                "recentRuns": runs[-14:][::-1], "leader": top, "metrics": scoreboard, "releases": releases,
-               "benchmark": "The already-cleared preceding local delivery day's mean, frozen at each issue.",
-               "ranking": "Lowest mean absolute error over shared forward outcomes in the last 90 dates. At least 30 verified dates are required to feature a leader.",
-               "coverageRule": "Every date from the first public issue through the latest scheduled target counts, including missing issues. Pending outcomes stay visible."}
+               "benchmark": "Gjennomsnittet for forrige leveringsdøgn i norsk tid, som allerede er klarert, fryst ved hver utstedelse.",
+               "ranking": "Lavest gjennomsnittlig absoluttfeil over felles fremoverutfall de siste 90 datoene. Det kreves minst 30 kontrollerte datoer for å utpeke en leder.",
+               "coverageRule": "Hver dato fra første offentlige utstedelse til siste planlagte måldato teller, også utstedelser som mangler. Utfall som ikke er klare, forblir synlige."}
     (DATA / "live-scorecard.json").write_text(embedded(payload) + "\n")
     with (DATA / "forward-evaluation.csv").open("w", newline="") as stream:
         cols = ["date", "issuedAt", "actual", "scoredAt", "sha256", *MODELS]

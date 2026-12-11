@@ -38,7 +38,7 @@ def hourly_chart(rows, target):
     values = [[row.get(key) for key, _ in MODELS] for row in rows]
     if len(rows) < 2 or any(not isinstance(v, (float,int)) or not isfinite(v)
                             for row, members in zip(rows,values) for v in [row.get("ensemble"), *members]):
-        return '<p class="instrument-empty">The hourly breakdown is unavailable for this issue.</p>'
+        return '<p class="instrument-empty">Timesoppdelingen er ikke tilgjengelig for denne utgaven.</p>'
     lows, highs = [min(row) for row in values], [max(row) for row in values]
     means = [row["ensemble"] for row in rows]
     lo, hi, spacing = scale(lows + highs + means)
@@ -65,13 +65,13 @@ def hourly_chart(rows, target):
     samples = ''.join(f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="1.65"/>'
                       for i,value in enumerate(means))
     return (f'<svg class="instrument-plot" role="img" viewBox="0 0 516 170" aria-labelledby="profile-title profile-desc">'
-            f'<title id="profile-title">Hourly NO2 price forecast for {e(day(target))}</title>'
-            f'<desc id="profile-desc">The ensemble ranges from {snum(min(means),2)} to {snum(max(means),2)} euros per megawatt-hour. '
-            'The band spans the lowest and highest of the four hourly model estimates. Hours are in Oslo time.</desc>'
+            f'<title id="profile-title">Prisprognose per time for NO2, {e(day(target))}</title>'
+            f'<desc id="profile-desc">Ensemblet varierer fra {snum(min(means),2)} til {snum(max(means),2)} euro per megawattime. '
+            'Båndet går fra det laveste til det høyeste av de fire modellenes timesestimater. Timene er i norsk tid.</desc>'
             + ''.join(ticks) + f'<path class="model-envelope" d="{envelope}"/><path class="envelope-edge" d="M{" L".join(points(highs))}"/>'
             f'<path class="ensemble-trace" d="{line}"/><g class="ensemble-samples">{samples}</g></svg>'
-            '<div class="figure-key"><span><i class="key-trace"></i>Ensemble</span><span><i class="key-range"></i>Four-model range</span>'
-            '<span class="figure-zone">Hour in Oslo</span></div>')
+            '<div class="figure-key"><span><i class="key-trace"></i>Ensemble</span><span><i class="key-range"></i>Spenn for fire modeller</span>'
+            '<span class="figure-zone">Time, norsk tid</span></div>')
 
 
 def model_comparison(release):
@@ -83,9 +83,9 @@ def model_comparison(release):
         pct = 100*(value-lo)/(hi-lo)
         rows.append(f'<tr><th scope="row">{label}</th><td class="model-scale" aria-hidden="true">'
                     f'<i style="--point:{pct:.2f}%"></i></td><td>{snum(value,2)}</td></tr>')
-    return ('<table class="model-dots"><caption class="sr-only">Four daily NO2 price estimates in EUR/MWh</caption>'
-            '<tbody>'+''.join(rows)+'</tbody></table><div class="figure-key"><span>Daily mean · EUR/MWh</span>'
-            f'<span class="figure-zone">Scale {snum(lo,0)} to {snum(hi,0)}</span></div>')
+    return ('<table class="model-dots"><caption class="sr-only">Fire daglige prisestimater for NO2 i EUR/MWh</caption>'
+            '<tbody>'+''.join(rows)+'</tbody></table><div class="figure-key"><span>Døgnmiddel · EUR/MWh</span>'
+            f'<span class="figure-zone">Skala {snum(lo,0)} til {snum(hi,0)}</span></div>')
 
 
 def instrument(release, country):
@@ -98,24 +98,24 @@ def instrument(release, country):
         low,high = min(points[zone].values()),max(points[zone].values())
         left=100*(low-minimum)/spread if spread else 50
         right=100*(high-minimum)/spread if spread else 50
-        area_rows.append(f'<tr><th scope="row">{href(zone,"/forecasts/"+zone.lower()+"/")} <span>{e(area.replace(" Norway",""))}</span></th>'
+        area_rows.append(f'<tr><th scope="row">{href(zone,"/forecasts/"+zone.lower()+"/")} <span>{e(area)}</span></th>'
                          f'<td class="model-scale area-range" aria-hidden="true"><i style="--start:{left:.2f}%;--end:{right:.2f}%"></i></td>'
-                         f'<td>{snum(low,1)} to {snum(high,1)}</td></tr>')
-    areas=('<table class="model-dots area-dots"><caption class="sr-only">Lowest and highest individual estimates per area in EUR/MWh</caption><tbody>'
-           +''.join(area_rows)+'</tbody></table><div class="figure-key"><span>Model range by area</span>'
-           +href("See individual forecasts","/forecasts/")+'</div>')
-    tabs=[("areas","Price areas",areas,country["target"],"Norwegian price forecasts",
-           snum(minimum,1)+" to "+snum(maximum,1),"Lowest to highest individual estimate",
-           "Awaiting remaining models" if len(points["NO1"])<7 else ("Settlement verified" if country["scorePath"] else "Outcome pending"),"/data/individual-price-forecasts.csv")]
+                         f'<td>{snum(low,1)} til {snum(high,1)}</td></tr>')
+    areas=('<table class="model-dots area-dots"><caption class="sr-only">Laveste og høyeste enkeltestimat per prisområde i EUR/MWh</caption><tbody>'
+           +''.join(area_rows)+'</tbody></table><div class="figure-key"><span>Modellspenn per prisområde</span>'
+           +href("Se enkeltprognosene","/forecasts/")+'</div>')
+    tabs=[("areas","Prisområder",areas,country["target"],"Prisprognoser for Norge",
+           snum(minimum,1)+" til "+snum(maximum,1),"Laveste til høyeste enkeltestimat",
+           "Venter på de andre modellene" if len(points["NO1"])<7 else ("Avregning verifisert" if country["scorePath"] else "Utfall venter"),"/data/individual-price-forecasts.csv")]
     if release:
         rows, replay = hourly_profile(release)
         source = release["forecastPath"]
         profile_file = "/data/forward/" + release["date"] + ".hourly-replay.json" if replay else source
-        fixed = (release["date"], "NO2 price forecast", snum(release["models"]["ensemble"],2), "Hourly study · Four-model daily mean",
-                 "Auction verified" if release["actual"] is not None else "Outcome pending")
+        fixed = (release["date"], "Prisprognose for NO2", snum(release["models"]["ensemble"],2), "Timesstudie · Døgnmiddel for fire modeller",
+                 "Auksjon verifisert" if release["actual"] is not None else "Utfall venter")
         if rows:
-            tabs.append(("hours", "NO2 replay" if replay else "NO2 hourly", hourly_chart(rows,release["date"]), *fixed, profile_file))
-        tabs.append(("models","Hourly models",model_comparison(release), *fixed, source))
+            tabs.append(("hours", "NO2 gjenspilling" if replay else "NO2 per time", hourly_chart(rows,release["date"]), *fixed, profile_file))
+        tabs.append(("models","Timesmodeller",model_comparison(release), *fixed, source))
     controls, panels = [], []
     for i, (key, label, content, target, heading, value, unit, state, source) in enumerate(tabs):
         active = i == 0
@@ -132,6 +132,6 @@ def instrument(release, country):
             '<div class="instrument-readout"><div><p class="instrument-number"><span id="instrument-value">' + e(first_value) +
             '</span><small>€/MWh</small></p><p class="instrument-unit" id="instrument-unit">' + e(first_unit) + '</p></div>' +
             '<span class="outcome"><i></i><span id="instrument-state">' + e(first_state) + '</span></span></div>' +
-            '<div class="instrument-foot"><div class="figure-tabs" role="tablist" aria-label="Forecast view">' + ''.join(controls) +
-            '</div><a class="figure-source" href="' + e(first_source) + '" aria-label="Download data for this view">Data ' +
+            '<div class="instrument-foot"><div class="figure-tabs" role="tablist" aria-label="Prognosevisning">' + ''.join(controls) +
+            '</div><a class="figure-source" href="' + e(first_source) + '" aria-label="Last ned data for denne visningen">Data ' +
             glyph("download") + '</a></div>' + ''.join(panels) + '</article>')

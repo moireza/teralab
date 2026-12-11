@@ -2,7 +2,7 @@
 (() => {
   const query = (selector, root = document) => root.querySelector(selector);
   const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
-  const number = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString('en-GB', {minimumFractionDigits: digits, maximumFractionDigits: digits}) : 'Unavailable';
+  const number = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString('nb-NO', {minimumFractionDigits: digits, maximumFractionDigits: digits}) : 'Ikke tilgjengelig';
   const el = (name, value) => { const node = document.createElement(name); if (value !== undefined) node.textContent = value; return node; };
   const svgNode = (name, attrs, value) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -22,10 +22,10 @@
         if (item.closest('svg')) item.setAttribute('aria-current', String(selected));
         else if (selected) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current');
       });
-      set('hero-zone', `${code} / ${area.name}`); set('hero-fill', number(area.fill,1)); set('hero-stock',`${number(area.stored)} of ${number(area.capacity)} TWh`);
+      set('hero-zone', `${code} / ${area.name}`); set('hero-fill', number(area.fill,1)); set('hero-stock',`${number(area.stored)} av ${number(area.capacity)} TWh`);
       const target = query('#hero-link');
       target.href = '/market/' + code.toLowerCase() + '/';
-      target.textContent = 'Explore ' + code;
+      target.textContent = 'Utforsk ' + code;
     }));
   }
   const figures = document.querySelector('.figure-tabs');
@@ -75,14 +75,14 @@
   function draw(spec, rows) {
     const svg=svgNode('svg',{class:'chart',viewBox:'0 0 690 225',role:'img','aria-label':spec.title+', '+spec.unit});
     const left=63,right=672,top=17,bottom=193;
-    if (rows.length < 2) return el('p','Fewer than two observations are available.');
+    if (rows.length < 2) return el('p','Færre enn to observasjoner er tilgjengelige.');
     const values=rows.flatMap(r => r.slice(1).filter(Number.isFinite));
-    if (!values.length) return el('p','No observations are available for this selection.');
+    if (!values.length) return el('p','Ingen observasjoner er tilgjengelige for dette utvalget.');
     let low=Math.min(...values),hi=Math.max(...values);const span=hi-low || Math.max(1,Math.abs(hi)*0.2);low-=0.06*span;hi+=0.06*span;
     const xx=i=>left+i/(rows.length-1)*(right-left), yy=v=>top+(hi-v)/(hi-low)*(bottom-top);
     for(let t=0;t<5;t++){
       const v=low+(hi-low)*t/4, y=yy(v);
-      svg.append(svgNode('line',{class:'grid',x1:left,x2:right,y1:y,y2:y}),svgNode('text',{x:left-7,y:y+4,'text-anchor':'end'},v.toFixed(hi-low<8?1:0)));
+      svg.append(svgNode('line',{class:'grid',x1:left,x2:right,y1:y,y2:y}),svgNode('text',{x:left-7,y:y+4,'text-anchor':'end'},number(v,hi-low<8?1:0)));
     }
     const dates=[...new Set([0,Math.round((rows.length-1)/3),Math.round(2*(rows.length-1)/3),rows.length-1])];
     for(const i of dates) svg.append(svgNode('text',{x:xx(i),y:220,'text-anchor':i===0?'start':i===rows.length-1?'end':'middle'},rows[i][0]));
@@ -119,12 +119,12 @@
     const showTable = () => {
       if (!details.open) return;
       const rows = spec.rows.slice(-current).reverse().map(row => [row[0], ...row.slice(1).map(v => number(v))]);
-      query('.plot-table',plot).replaceChildren(makeTable(['Date / period', ...spec.series.map(s => s[0])], rows));
+      query('.plot-table',plot).replaceChildren(makeTable(['Dato / periode', ...spec.series.map(s => s[0])], rows));
     };
     async function display(count, redraw) {
       const request = ++revision;
       if (spec.archive && count > spec.rows.length) {
-        report.textContent = 'Loading history…';
+        report.textContent = 'Laster historikk …';
         try {
           loading ??= fetch('/assets/chart-data/' + spec.archive + '.json').then(async response => {
             if (!response.ok) throw Error();
@@ -135,7 +135,7 @@
           spec.rows = await loading;
         } catch {
           loading = undefined;
-          if (request === revision) report.textContent = 'History unavailable. Try again or download the data.';
+          if (request === revision) report.textContent = 'Historikk er ikke tilgjengelig. Prøv igjen eller last ned dataene.';
           return;
         }
       }
@@ -157,9 +157,9 @@
       const m=model.value, name=model.selectedOptions[0].textContent;
       const rows=page.ledger.slice(-Number(count.value)).reverse().map(r=>{
         const error=Math.abs(r[m]-r.actual),benchmark=Math.abs(r.persistence-r.actual),result=Math.abs(error-benchmark)<1e-8?'tie':error<benchmark?'win':'loss';
-        return {row:[r.date,number(r.actual),number(r[m]),number(r.persistence),number(error),{win:'Closer',loss:'Further',tie:'Tie'}[result]],result};
+        return {row:[r.date,number(r.actual),number(r[m]),number(r.persistence),number(error),{win:'Nærmere',loss:'Lenger unna',tie:'Likt'}[result]],result};
       }).filter(r=>outcome.value==='all' || r.result===outcome.value);
-      const n=el('p',`${rows.length} matching delivery ${rows.length===1?'day':'days'} · EUR/MWh`);n.className='hint';holder.replaceChildren(n,makeTable(['Delivery','Cleared',name,'Previous day','Absolute error','Outcome'],rows.map(r=>r.row)));
+      const n=el('p',`${rows.length} ${rows.length===1?'treffende leveringsdøgn':'treffende leveringsdøgn'} · EUR/MWh`);n.className='hint';holder.replaceChildren(n,makeTable(['Leveringsdøgn','Klarert',name,'Forrige dag','Absoluttfeil','Utfall'],rows.map(r=>r.row)));
     }
     for (const el of [model,outcome,count]) el.addEventListener('change',renderLedger); renderLedger();
   }
@@ -171,6 +171,6 @@
   if (!Number.isFinite(checked) || Date.now() - checked < 30 * 3600000) return;
   const note = document.createElement('p');
   note.className = 'notice';
-  note.textContent = 'The most recent published check is over 30 hours old. Review the run receipts for the last reported status.';
+  note.textContent = 'Den siste publiserte kontrollen er over 30 timer gammel. Se kjørekvitteringene for siste rapporterte status.';
   mark.after(note);
 })();
