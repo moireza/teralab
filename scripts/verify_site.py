@@ -102,6 +102,25 @@ def verify_model_portfolios():
         assert saved == expected
 
 
+def verify_reference():
+    """The OLS reference: the scorecard matches its replay file and every dated issue preceded its auction."""
+    from datetime import datetime
+    card = json.loads((DATA / "reference-scorecard.json").read_bytes())
+    with (DATA / "reference-backtest.csv").open(newline="") as source:
+        rows = [r for r in csv.DictReader(source) if card["later"]["from"] <= r["delivery"] <= card["later"]["through"]]
+    assert len(rows) == card["later"]["areaDays"] == 5 * card["later"]["days"]
+    # The matched table scores against the frozen settlement, so allow for later eSett revisions.
+    for model in ("ols", "olsFresh"):
+        assert abs(mean(abs(float(r[model]) - float(r["actual"])) for r in rows) - card["later"]["models"][model]["mae"]) < 0.05, model
+    live = card["prospective"]
+    assert live["issuedDays"] == len(live["records"]) == len(list((DATA / "reference").glob("*.reference.forecast.json")))
+    for record in live["records"]:
+        issue = json.loads((DIST / record["forecastPath"].lstrip("/")).read_bytes())
+        assert issue["type"] == "reference_forecast" and issue["retrospective"] is False and issue["target"] == record["target"]
+        assert datetime.fromisoformat(issue["origin"]) < datetime.fromisoformat(issue["auctionCutoff"])
+        assert {z: v["forecast"] for z, v in issue["zones"].items()} == record["zones"]
+
+
 def verify():
     pages={p.resolve():Page(p) for p in DIST.rglob('index.html')};links=0
     for path,doc in pages.items():
@@ -198,6 +217,7 @@ def verify():
         assert wb.testzip() is None and b'Norway prices' in wb.read("xl/workbook.xml")
     with ZipFile(DIST/'downloads/Power-Observatory.xlsx') as wb:assert wb.testzip() is None
     verify_model_portfolios()
+    verify_reference()
     verify_individuals_and_combinations()
     print(f'Verified {len(pages)} Norwegian pages, {links} internal references, {len(manifest["files"])} data hashes, individual forecasts, combination trials and the Excel register.')
 

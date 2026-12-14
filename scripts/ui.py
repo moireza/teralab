@@ -160,7 +160,7 @@ def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,
     schema = page_schema(path, prefix, desc, modified, article)
     settings = search_settings() if HOST == "https://teralab.no" else {}
     integrations = integration_tags(settings, path == "/")
-    features = '<script src="/assets/workspace.js" defer></script>'
+    features = '<script src="/assets/workspace.js" defer></script><script src="/assets/motion.js" defer></script>'
     if (payload and ("areas" in payload or "ledger" in payload)) or any(tag in body for tag in ('class="plot-data"', 'class="figure-tabs"', 'data-desk-checked')):
         features += '<script src="/assets/site.js" defer></script>'
     if "data-feed=" in body:
@@ -169,7 +169,7 @@ def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
 <meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image)}
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css"><link rel="stylesheet" href="/assets/motion.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
 {features}{integrations}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Hopp til innhold</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Oversikt</a><a href="/forecasts/">Prognoseoversikt</a><a href="/products/">Produkter</a><a href="/data/">Databibliotek</a><a href="/updates/">Oppdateringslogg</a></nav></noscript>

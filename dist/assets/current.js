@@ -25,10 +25,10 @@
     const btn=card.querySelector('button'),output=card.querySelector('.live-result');let cachedUntil=0;
     btn.addEventListener('click',async()=>{
       if(Date.now()<cachedUntil)return;
-      btn.disabled=true;output.textContent='Kontakter leverandøren …';
+      btn.disabled=true;output.textContent='Kontakter leverandøren …';output.classList.add('tl-loading');
       try { const kind=card.dataset.feed;const report=await (kind==='reservoir'?reservoirs(card.dataset.zone):weather(card.dataset.lat,card.dataset.lon));const text=document.createElement('p');text.textContent=report.note;text.className='hint';output.replaceChildren(text,report.tab);cachedUntil=Date.now()+60000;btn.textContent='Siste utgivelse er lastet'; }
       catch{output.textContent='Leverandøren kunne ikke levere en komplett utgivelse. De daterte tallene og nedlastingene på denne siden er tilgjengelige. Du kan prøve igjen eller åpne leverandøren direkte.';btn.textContent='Prøv igjen';}
-      finally{btn.disabled=false;}
+      finally{btn.disabled=false;output.classList.remove('tl-loading');}
     });
   }
 })();

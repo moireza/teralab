@@ -40,6 +40,14 @@ An additional persistence benchmark uses the previous delivery day's price in th
 
 The live table includes only dated pre-auction records followed by a complete regional settlement. All models are compared on the same dates. A descriptive leader requires 30 settled delivery days, and missed issues are listed separately. A delayed or missing result never becomes a win.
 
+## OLS reference
+
+A plain regression is the fixed reference for the seven models. It is re-estimated at every issue on the last 365 delivery days with a known outcome. The regressors are the local eSett price three, four and seven days before delivery, the cleared NO2 auction price one and two days before delivery and six weekday indicators. Every input is public under an open licence when the forecast is issued: eSett (CC0) has published the area price for D minus three, and SMARD through Energy-Charts (CC BY 4.0) has published the NO2 auction for D minus one. Each dated receipt under `/data/reference/` stores the forecast, the coefficients, the regressor values and a hash of the training rows.
+
+Two further references need the area auction price of the day before delivery: the previous-day local price and an OLS on lags one, two and seven. Energy-Charts restricts the NO1, NO3, NO4 and NO5 auction prices to private and internal use, so TeraLab recovers them from eSett after delivery and reports them as retrospective references. On the 188 later test days the issue-time OLS had 17.41 EUR/MWh MAE, the previous-day price 17.05, the fresh-price OLS 15.29 and LASSO 24.66. The specification was written down before it was scored, but the test period was already public, so the dated forward record is the independent test. The replay in `reference-backtest.csv` uses the current eSett archive and only appends new days. [Replay](https://teralab.no/data/reference-backtest.csv) · [Scorecard](https://teralab.no/data/reference-scorecard.json) · [Model code](https://github.com/moireza/teralab/blob/main/research/regional/reference_model.py)
+
+The same scorecard reports interval calibration. A rolling conformal step widens P10 to P90 by the 80th percentile of the misses over the last 90 days that were known three days before delivery. In the replay it lifts quantile forest coverage from 59.9% to 77.9% and Chronos-Bolt from 73.1% to 79.9%, at the cost of wider intervals.
+
 ## Procurement case
 
 Before each auction, a price-taking operator assigns one flat 1 MWh job to either an existing NO1 or NO2 facility. Every model sees the same job and the same decision time. The alternative is 0.5 MWh at each site. Identical predicted prices retain that split. The simulator publishes the allocation, the realized bill, gross and net savings, the fixed NO1 and fixed NO2 alternatives, and the proportion of days with positive net savings.

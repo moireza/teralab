@@ -125,6 +125,9 @@ def note_card(note, heading=None):
         target = "post" if note["linkedin_url"] else "company"
         links.append(f'<a class="note-card-link" href="{e(linkedin)}" target="_blank" rel="noopener" data-linkedin-click '
                      f'data-slug="{note["slug"]}" data-target="{target}">Se på LinkedIn</a>')
+    # The like is kept in the reader's own browser (motion.js); the button sits above the stretched card link.
+    links.append(f'<button type="button" class="like" data-like="{note["slug"]}" aria-pressed="false" aria-label="Lik innlegget">'
+                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><span>Lik</span></button>')
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
             f'<div><strong>TeraLab</strong><span class="note-date"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></span></div></header>'
             + (f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}>' if heading else "")

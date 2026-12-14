@@ -1,5 +1,6 @@
 """Publish a physical-demand simulation and the dated forward ledger."""
 from ui import *
+from reference_page import flex_rule
 
 
 def flexible():
@@ -11,12 +12,18 @@ def flexible():
                                 ('Break-even mot forrige dag',snum(c['breakEvenPerDeliveredMwhEur'],2)+'\u00a0EUR/MWh')])
              +'<p class="hint">Én MWh per døgn i NO2. En driftskostnad over break-even tar hele fordelen mot planen fra forrige dag.</p>')
     labels={'ensemble':'Prognosebasert plan','flat':'Jevnt fordelt','previousDay':'Plan fra forrige dag','oracle':'Minimum i etterpåklokskap'}
-    short={'ensemble':'Prognose','flat':'Jevnt','previousDay':'Forrige dag','oracle':'Fasit'}
-    colours={'ensemble':CORAL,'flat':GREY,'previousDay':GREY,'oracle':GREEN}
+    short={'ensemble':'Prognose','flat':'Jevnt','previousDay':'Forrige dag','oracle':'Fasit','profile':'28-dagers profil'}
+    colours={'ensemble':CORAL,'flat':GREY,'previousDay':GREY,'oracle':GREEN,'profile':GREY}
     ranked=sorted(books.items(),key=lambda kv:kv[1]['meanCostEurPerMwh'])
-    cost=figure('Kostnad per strategi',bars([(short[k],[(v['meanCostEurPerMwh'],colours[k])]) for k,v in ranked],'EUR/MWh',decimals=2)
+    rule28=flex_rule()
+    drawn=sorted([(k,v['meanCostEurPerMwh']) for k,v in books.items()]+[('profile',rule28['meanCostEurPerMwh'])],key=lambda kv:kv[1])
+    low,high=rule28['ci95EurPerMwh']
+    cost=figure('Kostnad per strategi',bars([(short[k],[(v,colours[k])]) for k,v in drawn],'EUR/MWh',decimals=2)
                 +table(['Strategi','Totalt EUR','Døgn med negativ kostnad'],[[labels[k],snum(v['totalCostEur'],0),v['negativeCostDays']] for k,v in ranked]),
-                'Gjennomsnittlig kostnad i EUR/MWh. Fasit er minimum i etterpåklokskap med de faktiske prisene.')
+                'Gjennomsnittlig kostnad i EUR/MWh. Fasit er minimum i etterpåklokskap med de faktiske prisene. '
+                f'28-dagers profil velger de fire timene som var billigst i snitt de siste {rule28["lookbackDays"]} døgnene. '
+                f'Mot den sparer modellen {snum(rule28["modelSavingEurPerMwh"],2)} EUR/MWh (95 % {snum(low,2)} til {snum(high,2)}), '
+                +('som ikke er statistisk sikkert.' if low<=0<=high else 'som er statistisk sikkert.'))
     scores=card('Seire og tap per døgn',table(['Mot','Billigere','Dyrere','Likt','EUR/MWh','95 %-intervall'],[[t,q['cheaperDays'],q['costlierDays'],q['tieDays'],snum(q['meanSavingsEurPerMwh'],2),snum(q['ci95EurPerMwh'][0],2)+'–'+snum(q['ci95EurPerMwh'][1],2)] for t,q in [('Flatt forbruk',fl),('Forrige dag',c)]])
                 +'<p class="hint">Besparelse per levert MWh. Intervallene trekker blokker på sju sammenhengende dager.</p>')
     rule=card('Slik planlegges forbruket',pairs([('Signal','Kl. 10.00 dagen før levering'),('Timer','De fire billigste ifølge ensemblet'),('Forbruk','4 × 250 kW = 1 MWh per døgn'),('Kostnad','MWh × faktisk EUR/MWh'),('Begrensning','Ingen markedspåvirkning')]))

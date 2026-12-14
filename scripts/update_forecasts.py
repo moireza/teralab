@@ -96,6 +96,20 @@ def regional_jobs(python, local):
     return results
 
 
+def reference_jobs(python, local):
+    """The OLS reference re-estimates on the eSett archive, so it runs after the archive check."""
+    cli = RESEARCH / "regional/reference_ledger.py"
+    target = (local.date() + timedelta(days=2 if local.hour >= 13 else 1)).isoformat()
+    label = "Issue OLS reference " + target
+    if (DATA / "reference" / (target + ".reference.forecast.json")).exists():
+        results = [{"step": label, "status": "already-issued"}]
+    elif local.hour == 12:
+        results = [{"step": label, "status": "cutoff-passed"}]
+    else:
+        results = [run_task(label, [python, str(cli), "issue", target])]
+    return results + [run_task("Extend OLS reference replay", [sys.executable, str(cli), "backfill"])]
+
+
 def issue_and_score(python, options):
     now = clock()
     local = now.astimezone(OSLO)
@@ -138,6 +152,7 @@ def issue_and_score(python, options):
                 results.append(run_task("Score shadow CatBoost " + day,
                                         [python,str(challenger),"score",day,"--archive",str(ARCHIVE),"--outcome",str(outcome)]))
     results.append(run_task("Check five-area price history", [sys.executable, str(ROOT / "scripts/refresh_regional_daily.py"), "--out", str(DATA)]))
+    results.extend(reference_jobs(python, local))
     weather = RESEARCH / "weather-live/live_weather.py"
     if weather.is_file():
         results.append(run_task("Update five weather stations", [sys.executable, str(weather), "run",

@@ -10,6 +10,7 @@ from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head
 from workspace import oslo_time
 from individual_forecasts import attach_individuals, live_standing, point_table, single_history, skill_text, times
 from procurement_view import procurement_view
+from reference_page import interval_table, reference_card, reference_study
 from research.regional.combination_rules import ARCHITECTURES, CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, paper_day, summarize
@@ -292,6 +293,8 @@ def model_lab_page(regional):
                   ("Metode for relativ MAE","https://doi.org/10.1016/j.apenergy.2021.116983")]),
         f'{day(later["from"])} to {day(later["through"])} · {later["days"]} samsvarende dager · Fem prisområder',
         anchor="historical-accuracy"))
+    reference = reference_study(individual, later)
+    parts.append(reference_card(reference))
     details=table(["Enkeltmodell",*ZONES],[[LABELS[m],*[num(study["test"]["models"][m]["zones"][z]) for z in ZONES]]
                                                for m in INDIVIDUALS])
     wins=study["test"]["models"]
@@ -305,10 +308,14 @@ def model_lab_page(regional):
         risk+="<h3>Siste intervaller · EUR/MWh</h3>"+table(["Prisområde","Kvantilskog","Forankret Chronos-Bolt"],
               [[z,*[num(q["p10"])+" til "+num(q["p90"]) for m in ("quantile_forest","chronos_bolt")
                       for q in [current["additional"]["zones"][z][m]]]] for z in ZONES])
-    parts.append(disclosure("Hvor pålitelige er prisintervallene?",risk+"<h3>Historisk</h3>"+bands(legacy,LABELS)+"<h3>Løpende</h3>"+bands(lab,LABELS)))
+    parts.append(disclosure("Hvor pålitelige er prisintervallene?",risk+"<h3>Historisk</h3>"+bands(legacy,LABELS)+interval_table(reference)+"<h3>Løpende</h3>"+bands(lab,LABELS)))
     money=("<p>Hver modell sender et døgnforbruk på 1 MWh til det prisområdet med lavest prognose, NO1 eller NO2. "
            "Besparelsen måles mot en 50/50-fordeling, etter EUR 1 per flyttet MWh. "
            "Beregningen dekker energi i engrosmarkedet og kostnaden ved å flytte forbruket.</p>")
+    fixed = study["paper"]["fixedNO1"]["netEUR"]
+    ahead = [LABELS[m] for m in INDIVIDUALS if study["paper"][m]["netEUR"] > fixed]
+    money += ("<p>" + (", ".join(ahead) + " ga høyere netto besparelse enn" if ahead else "Ingen av modellene ga høyere netto besparelse enn")
+              + f' å alltid velge NO1 i den historiske testen over {study["all"]["days"]} dager. Besparelsen kommer derfor mest av at NO1 var billigst.</p>')
     shares=individual["records"][-1]["paperShareNO1"]
     allocations = disclosure("Siste fordeling av forbruket på 1 MWh",table(["Enkeltmodell","Andel NO1","Andel NO2"],
                              [[LABELS[m],rate(v),rate(1-v)] for m,v in shares.items()]))

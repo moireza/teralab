@@ -460,7 +460,7 @@
       };
       form.addEventListener("submit", event => {
         event.preventDefault();
-        if (render()) document.dispatchEvent(new CustomEvent("teralab:calculated", {detail: slug}));
+        document.dispatchEvent(new CustomEvent(render() ? "teralab:calculated" : "teralab:invalid", {detail: slug}));
       });
       form.addEventListener("input", event => {
         if (event.target.tagName === "INPUT" && event.target.type !== "date") render();

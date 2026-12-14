@@ -1,0 +1,105 @@
+/* Discreet interaction effects. States work without motion; everything that moves sits behind no-preference. */
+:root {--ease:cubic-bezier(.2,.7,.2,1)}
+
+/* Gooey plus: two bars that melt into a minus. The state itself needs no motion. */
+.read-more>summary::after {content:"";background:linear-gradient(#bbb,#bbb) center/100% 2px no-repeat,linear-gradient(#bbb,#bbb) center/2px 100% no-repeat}
+.read-more[open]>summary::after {content:"";background-size:100% 2px,2px 0}
+
+/* Like button: an outline heart that fills. */
+.like {position:relative;z-index:2;display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.like svg {width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.like[aria-pressed=true] {color:var(--salmon)}
+.like[aria-pressed=true] svg {fill:currentColor}
+.like:focus-visible {outline:2px solid var(--salmon);outline-offset:3px}
+
+/* Toast */
+.tl-toasts {position:fixed;z-index:40;left:50%;bottom:1.2rem;translate:-50% 0;display:grid;gap:.4rem;pointer-events:none}
+.tl-toast {display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;border:1px solid #535353;border-radius:.22rem;background:#252525f3;color:#f1f1f1;font-size:.9rem;box-shadow:0 14px 40px #0006}
+
+/* Success check, drawn inside the button that finished. */
+.tl-check {width:1em;height:1em;margin-left:.4em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Skeleton while a provider answers. The text stays for screen readers. */
+.live-result.tl-loading::after {content:"";display:block;height:4.2rem;margin-top:.6rem;border-radius:.18rem;
+  background:linear-gradient(#ffffff14,#ffffff14) 0 0/72% .8rem no-repeat,linear-gradient(#ffffff14,#ffffff14) 0 1.7rem/100% .8rem no-repeat,linear-gradient(#ffffff14,#ffffff14) 0 3.4rem/88% .8rem no-repeat}
+
+@media (hover:hover) and (pointer:fine) {
+  /* Learn more: the arrow waits beside a standalone link and steps forward on hover. */
+  .card>a.textlink::after,.research-result>a.textlink::after,.primary-product>a::after {content:"→";display:inline-block;margin-left:.35em;opacity:0;transform:translateX(-.35em)}
+  .card>a.textlink:hover::after,.research-result>a.textlink:hover::after,.primary-product>a:hover::after {opacity:1;transform:none}
+  /* Card stack: two more cards show under the one you point at. */
+  .product-card:hover,.note-card:hover {box-shadow:0 7px 0 -3px #2b2b2b,0 14px 0 -7px #242424,0 22px 40px #0005}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root {interpolate-size:allow-keywords}
+
+  /* Text reveal on page titles */
+  .pagehead h1,.pagehead .lede,.hero-copy h1 {animation:tl-rise .55s var(--ease) backwards}
+  .pagehead .lede {animation-delay:.07s}
+  @keyframes tl-rise {from {opacity:0;transform:translateY(.45rem);clip-path:inset(0 0 100% 0)} to {clip-path:inset(-10% -5% -25% -5%)}}
+
+  /* Number pop-in, set by motion.js when the figure scrolls into view */
+  .tl-pop {animation:tl-pop .5s var(--ease) both}
+  @keyframes tl-pop {from {opacity:0;transform:translateY(.25em) scale(.94);filter:blur(4px)}}
+
+  /* Text state swap on buttons and status words whose label changes */
+  .tl-swap {animation:tl-swap .3s var(--ease)}
+  @keyframes tl-swap {from {opacity:0;transform:translateY(.45em);filter:blur(2px)}}
+
+  /* Gooey plus and reveal */
+  .read-more>summary::after {transition:background-size .3s var(--ease),transform .3s var(--ease)}
+  .read-more[open]>summary::after {transform:rotate(180deg)}
+  .tl-goo .read-more>summary::after {filter:url(#tl-goo)}
+  .read-more::details-content {block-size:0;overflow:clip;transition:block-size .32s var(--ease),content-visibility .32s allow-discrete}
+  .read-more[open]::details-content {block-size:auto}
+  .read-more[open]>.read-body,.live-result:not(.tl-loading)>* {animation:tl-reveal .34s var(--ease)}
+  @keyframes tl-reveal {from {opacity:0;transform:translateY(-.3rem);filter:blur(3px)}}
+
+  /* Learn more and card stack */
+  .card>a.textlink::after,.research-result>a.textlink::after,.primary-product>a::after {transition:opacity .2s,transform .25s var(--ease)}
+  .product-card,.note-card {transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .2s}
+  @media (hover:hover) and (pointer:fine) {
+    .product-card:hover,.note-card:hover {transform:translateY(-3px)}
+    /* 3D tilt: motion.js sets the two angles from the pointer */
+    .forecast-instrument {transform:perspective(60rem) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .25s var(--ease)}
+  }
+
+  /* Dropdown morph: the search grows out of its trigger, the menu slides from its edge */
+  .command-palette,.drawer {transition:opacity .18s,transform .24s var(--ease),overlay .24s allow-discrete,display .24s allow-discrete}
+  .command-palette {transform-origin:85% 0;opacity:0;transform:translateY(-.6rem) scale(.95)}
+  .drawer {opacity:0;transform:translateX(-1.5rem)}
+  .command-palette[open],.drawer[open] {opacity:1;transform:none}
+  @starting-style {
+    .command-palette[open] {opacity:0;transform:translateY(-.6rem) scale(.95)}
+    .drawer[open] {opacity:0;transform:translateX(-1.5rem)}
+  }
+
+  /* Input clear with dissolve: the old query drifts off as a ghost */
+  .tl-ghost {position:absolute;pointer-events:none;white-space:pre;animation:tl-dissolve .42s var(--ease) forwards}
+  @keyframes tl-dissolve {to {opacity:0;filter:blur(6px);letter-spacing:.12em;transform:translateY(-.2rem)}}
+
+  /* Shimmer text and organic shimmer while loading */
+  .live-result.tl-loading {color:transparent;background:linear-gradient(100deg,#8a8a8a 35%,#f4f4f4 50%,#8a8a8a 65%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:tl-shimmer 1.5s linear infinite}
+  @keyframes tl-shimmer {to {background-position:-220% 0}}
+  .live-result.tl-loading::after {-webkit-mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);animation:tl-organic 2.6s ease-in-out infinite alternate}
+  @property --glow {syntax:"<percentage>";inherits:false;initial-value:20%}
+  @keyframes tl-organic {40% {--glow:95%} 70% {--glow:45%} to {--glow:80%}}
+
+  /* Error shake */
+  .tl-shake {animation:tl-shake .36s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes tl-shake {20% {transform:translateX(-5px)} 40% {transform:translateX(4px)} 60% {transform:translateX(-3px)} 80% {transform:translateX(2px)}}
+
+  /* Success check, like and toast */
+  .tl-check path {stroke-dasharray:24;stroke-dashoffset:24;animation:tl-draw .4s var(--ease) .05s forwards}
+  @keyframes tl-draw {to {stroke-dashoffset:0}}
+  .like svg {transition:transform .2s var(--ease)}
+  .like:active svg {transform:scale(.82)}
+  .like.tl-liked svg {animation:tl-like .45s var(--ease)}
+  @keyframes tl-like {35% {transform:scale(1.35)} 60% {transform:scale(.92)}}
+  .tl-toast {animation:tl-toast-in .3s var(--ease)}
+  .tl-toast.tl-out {animation:tl-toast-out .25s ease-in forwards}
+  @keyframes tl-toast-in {from {opacity:0;transform:translateY(.8rem) scale(.94);filter:blur(4px)}}
+  @keyframes tl-toast-out {to {opacity:0;transform:translateY(.5rem) scale(.96);filter:blur(3px)}}
+  .tl-bit {position:fixed;z-index:41;width:6px;height:6px;border-radius:1px;pointer-events:none}
+}

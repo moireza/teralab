@@ -104,6 +104,7 @@
     if (file && (url.pathname.startsWith("/downloads/") || url.pathname.startsWith("/data/")))
       capture("data_download_clicked", {file_type: file[1]});
   });
+  document.addEventListener("teralab:liked", event => capture("note_liked", {slug: String(event.detail).slice(0, 80)}));
   document.addEventListener("teralab:calculated", event => {
     if (["household","company","trader"].includes(event.detail)) capture("calculator_used", {tool: event.detail});
   });

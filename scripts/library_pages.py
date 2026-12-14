@@ -54,6 +54,7 @@ def dated_forecast(release):
 
 def evidence(p, live, regional):
     from regional_pages import historical_accuracy, record_url
+    from reference_page import STUDY, overview
     ensemble = next(model for model in p["models"] if model["id"] == "ensemble")
     moved = [row for row in p["history"] if abs(row["actual"] - row["persistence"]) >= 20]
     examples = sorted(moved, key=lambda row: (abs(row["actual"] - row["ensemble"]), row["date"]))[:2]
@@ -89,7 +90,7 @@ def evidence(p, live, regional):
                   ("Siste levering", day(latest["target"])), ("Sammenlignede leveringsdøgn", str(regional["individualTracker"]["settledDays"]))]) +
                   linkrow([("Live treffsikkerhet for modellene", LIVE_RESULTS), ("Daterte prognoser", record_url(latest["target"]))]))
     body = (head("Prognoseresultater.", "Følg daterte norske kraftprognoser og sammenlign modellene med observerte priser.") +
-            '<div class="cols">' + nationwide + record + '</div>' + historical_accuracy() + backtest +
+            '<div class="cols">' + nationwide + record + '</div>' + overview(STUDY) + historical_accuracy() + backtest +
             disclosure("Prognoseregister for NO2 per time", tracker) + more)
     full("/research/", "Resultater for norske kraftprognoser", "Daterte NO2-prognoser, verifiserte utfall og utvalgte historiske prisprognoser. Se hver modell mot sin referanse.",
          '<div class="wrap content research-results">' + body + '</div>')
@@ -163,7 +164,7 @@ def about():
     settings = search_settings() if HOST == "https://teralab.no" else {}
     if "posthog" in settings:
         region = "EU" if settings.get("region","eu") == "eu" else "USA"
-        privacy = ("Hvis du velger Tillat, sender TeraLab til PostHog siden du er på, en grov henvisningskilde, type nedlasting og hvilken kalkulator du brukte. "
+        privacy = ("Hvis du velger Tillat, sender TeraLab til PostHog siden du er på, en grov henvisningskilde, type nedlasting, hvilken kalkulator du brukte og hvilket nyhetsinnlegg du likte eller åpnet på LinkedIn. "
                    "PostHog mottar forespørselen i "+region+". Skjemaverdier, URL-spørringer og besøksprofiler tas ikke med. "
                    "Valget ditt lagres i denne nettleseren. En tilfeldig identifikator varer så lenge fanen er åpen. "
                    "Velg Analysevalg i bunnteksten for å trekke samtykket tilbake. Global Privacy Control og Do Not Track slår av målingen.")
