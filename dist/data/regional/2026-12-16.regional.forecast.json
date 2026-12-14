@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "type": "regional_forecast",
+  "modelVersion": "regional-v1.0",
+  "origin": "2026-12-14T21:02:23.732050+00:00",
+  "target": "2026-12-16",
+  "retrospective": false,
+  "auctionCutoff": "2026-12-15T12:00:00+01:00",
+  "unit": "EUR/MWh",
+  "timeZone": "Europe/Oslo",
+  "zoneOrder": [
+    "NO1",
+    "NO2",
+    "NO3",
+    "NO4",
+    "NO5"
+  ],
+  "zones": {
+    "NO1": {
+      "forecast": 186.7344,
+      "availableBaseline": 192.2642,
+      "lastEligible": 227.8187,
+      "models": {
+        "lasso": 190.937,
+        "xgboost": 172.6557,
+        "lightgbm": 157.6637,
+        "nbeatsx": 225.681,
+        "ensemble": 186.7344
+      },
+      "actual": null
+    },
+    "NO2": {
+      "forecast": 192.805,
+      "availableBaseline": 201.1147,
+      "lastEligible": 234.0964,
+      "models": {
+        "lasso": 183.4409,
+        "xgboost": 185.8753,
+        "lightgbm": 181.17,
+        "nbeatsx": 220.7338,
+        "ensemble": 192.805
+      },
+      "actual": null
+    },
+    "NO3": {
+      "forecast": 120.9515,
+      "availableBaseline": 118.1966,
+      "lastEligible": 171.5118,
+      "models": {
+        "lasso": 127.0232,
+        "xgboost": 93.405,
+        "lightgbm": 102.1568,
+        "nbeatsx": 161.2212,
+        "ensemble": 120.9515
+      },
+      "actual": null
+    },
+    "NO4": {
+      "forecast": 52.9258,
+      "availableBaseline": 50.9685,
+      "lastEligible": 60.5381,
+      "models": {
+        "lasso": 56.9361,
+        "xgboost": 45.6089,
+        "lightgbm": 51.5219,
+        "nbeatsx": 57.6362,
+        "ensemble": 52.9258
+      },
+      "actual": null
+    },
+    "NO5": {
+      "forecast": 191.0999,
+      "availableBaseline": 195.5307,
+      "lastEligible": 230.0825,
+      "models": {
+        "lasso": 194.3129,
+        "xgboost": 176.9346,
+        "lightgbm": 165.2649,
+        "nbeatsx": 227.8872,
+        "ensemble": 191.0999
+      },
+      "actual": null
+    }
+  },
+  "actual": null,
+  "ensemble": "Arithmetic mean of four regional model outputs",
+  "training": {
+    "start": "2022-03-01",
+    "end": "2025-11-10",
+    "days": 1351,
+    "sourceSha256": {
+      "regional": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+      "anchor": "d77540f8c274144298929f8fa3fb1073c90bdc6e062608bed05e0c78fd41ce2e"
+    }
+  },
+  "sourceTimestamps": {
+    "eSett": {
+      "from": "2026-10-29",
+      "through": "2026-11-25",
+      "retrievedAt": "2026-12-14T21:02:15Z",
+      "physicalHours": 672,
+      "nativeIntervalsPerZone": 2688,
+      "sourceRequests": [
+        {
+          "from": "2026-10-29",
+          "stopExclusive": "2026-11-01",
+          "observedAt": "2026-12-14T21:02:13Z",
+          "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-10-28T23%3A00%3A00.000Z&end=2026-10-31T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+          "sourceSha256": "a7f273a38a9821a5d5cece4953bc4396e6e9445e94c1263e61286db33df9d0cc",
+          "sourceAreaRows": 1440,
+          "usableAreaRows": 1440,
+          "invalid": {},
+          "derivedSha256": "508d5ede5c9a5df37d81af39b8aa980f2c48282c6ab5869e85ccab6e04ef0765"
+        },
+        {
+          "from": "2026-11-01",
+          "stopExclusive": "2026-11-26",
+          "observedAt": "2026-12-14T21:02:15Z",
+          "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-10-31T23%3A00%3A00.000Z&end=2026-11-25T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+          "sourceSha256": "22f49f030f63b910fe32d4e2b12f676b3ded2713023d1edbbfecbf241e854d48",
+          "sourceAreaRows": 12000,
+          "usableAreaRows": 12000,
+          "invalid": {},
+          "derivedSha256": "a6863b34a2cb54dfec14a2a7b53c3c413b2e4a298d6fbfe00ace6d3551beaacb"
+        }
+      ],
+      "licence": "CC0 1.0",
+      "derivedSha256": "690ed33cefedbcbcfd77dd6ee0c17852fc3ee7f074678b1e45f985aad3eae8df"
+    },
+    "no2Anchor": {
+      "from": "2026-12-07",
+      "through": "2026-12-14",
+      "reportedAuctionDate": "2026-12-13",
+      "retrievedAt": "2026-12-14T21:02:12.508115+00:00",
+      "sourceGeneratedAt": "2026-12-14T22:02:12+01:00",
+      "source": "https://api.energy-charts.info/v2/price?bzn=NO2&start=2026-12-07&end=2026-12-14",
+      "rawSha256": "ca9eb31dac8025d3f747e9eb3d88530d2d02c03e874e823ff75914f758d35a24",
+      "nativeIntervals": 768,
+      "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de"
+    }
+  },
+  "latestEligibleSettlement": "2026-11-25",
+  "latestEligibleNo2Anchor": "2026-12-14",
+  "inputSha256": "03910e6474ab446ee8164fc85f442c3b0af236590bcdf581625a494cef970956",
+  "inputs": {
+    "regional": [
+      {
+        "date": "2026-10-29",
+        "deliveryHours": 24,
+        "NO1": 155.492292,
+        "NO2": 182.505729,
+        "NO3": 109.948542,
+        "NO4": 23.272917,
+        "NO5": 144.871667
+      },
+      {
+        "date": "2026-10-30",
+        "deliveryHours": 24,
+        "NO1": 169.766979,
+        "NO2": 186.940833,
+        "NO3": 99.500312,
+        "NO4": 23.931458,
+        "NO5": 157.558646
+      },
+      {
+        "date": "2026-10-31",
+        "deliveryHours": 24,
+        "NO1": 170.972917,
+        "NO2": 187.356562,
+        "NO3": 106.218438,
+        "NO4": 19.465417,
+        "NO5": 163.396979
+      },
+      {
+        "date": "2026-11-01",
+        "deliveryHours": 24,
+        "NO1": 183.451042,
+        "NO2": 197.457188,
+        "NO3": 104.082292,
+        "NO4": 19.736354,
+        "NO5": 174.386667
+      },
+      {
+        "date": "2026-11-02",
+        "deliveryHours": 24,
+        "NO1": 182.408021,
+        "NO2": 208.016146,
+        "NO3": 110.331042,
+        "NO4": 32.463958,
+        "NO5": 177.941458
+      },
+      {
+        "date": "2026-11-03",
+        "deliveryHours": 24,
+        "NO1": 182.290625,
+        "NO2": 216.656354,
+        "NO3": 97.568438,
+        "NO4": 17.792917,
+        "NO5": 183.238542
+      },
+      {
+        "date": "2026-11-04",
+        "deliveryHours": 24,
+        "NO1": 180.111979,
+        "NO2": 209.782708,
+        "NO3": 88.651562,
+        "NO4": 13.209062,
+        "NO5": 180.773229
+      },
+      {
+        "date": "2026-11-05",
+        "deliveryHours": 24,
+        "NO1": 191.556042,
+        "NO2": 212.488542,
+        "NO3": 103.307396,
+        "NO4": 16.16375,
+        "NO5": 192.830938
+      },
+      {
+        "date": "2026-11-06",
+        "deliveryHours": 24,
+        "NO1": 182.29,
+        "NO2": 212.324167,
+        "NO3": 100.012188,
+        "NO4": 17.108229,
+        "NO5": 183.080312
+      },
+      {
+        "date": "2026-11-07",
+        "deliveryHours": 24,
+        "NO1": 172.953229,
+        "NO2": 198.225938,
+        "NO3": 92.624896,
+        "NO4": 15.901979,
+        "NO5": 174.476562
+      },
+      {
+        "date": "2026-11-08",
+        "deliveryHours": 24,
+        "NO1": 175.77375,
+        "NO2": 197.892188,
+        "NO3": 87.715625,
+        "NO4": 12.46875,
+        "NO5": 178.517917
+      },
+      {
+        "date": "2026-11-09",
+        "deliveryHours": 24,
+        "NO1": 232.087917,
+        "NO2": 247.542188,
+        "NO3": 127.223958,
+        "NO4": 8.948021,
+        "NO5": 233.454375
+      },
+      {
+        "date": "2026-11-10",
+        "deliveryHours": 24,
+        "NO1": 255.906354,
+        "NO2": 266.344062,
+        "NO3": 162.051875,
+        "NO4": 18.051667,
+        "NO5": 260.505938
+      },
+      {
+        "date": "2026-11-11",
+        "deliveryHours": 24,
+        "NO1": 262.328333,
+        "NO2": 267.102812,
+        "NO3": 222.072708,
+        "NO4": 18.308125,
+        "NO5": 264.178021
+      },
+      {
+        "date": "2026-11-12",
+        "deliveryHours": 24,
+        "NO1": 173.168542,
+        "NO2": 180.660938,
+        "NO3": 110.146979,
+        "NO4": 18.074792,
+        "NO5": 177.074375
+      },
+      {
+        "date": "2026-11-13",
+        "deliveryHours": 24,
+        "NO1": 161.711667,
+        "NO2": 160.4,
+        "NO3": 103.747083,
+        "NO4": 18.727396,
+        "NO5": 163.913021
+      },
+      {
+        "date": "2026-11-14",
+        "deliveryHours": 24,
+        "NO1": 165.640833,
+        "NO2": 173.297083,
+        "NO3": 105.153438,
+        "NO4": 18.092083,
+        "NO5": 169.211042
+      },
+      {
+        "date": "2026-11-15",
+        "deliveryHours": 24,
+        "NO1": 152.520625,
+        "NO2": 156.296146,
+        "NO3": 92.573333,
+        "NO4": 16.175,
+        "NO5": 155.494167
+      },
+      {
+        "date": "2026-11-16",
+        "deliveryHours": 24,
+        "NO1": 182.768125,
+        "NO2": 191.214583,
+        "NO3": 124.3775,
+        "NO4": 19.279896,
+        "NO5": 185.924271
+      },
+      {
+        "date": "2026-11-17",
+        "deliveryHours": 24,
+        "NO1": 194.313229,
+        "NO2": 201.763229,
+        "NO3": 128.904896,
+        "NO4": 33.371771,
+        "NO5": 197.190208
+      },
+      {
+        "date": "2026-11-18",
+        "deliveryHours": 24,
+        "NO1": 181.648333,
+        "NO2": 183.196146,
+        "NO3": 132.019271,
+        "NO4": 37.451458,
+        "NO5": 183.845
+      },
+      {
+        "date": "2026-11-19",
+        "deliveryHours": 24,
+        "NO1": 213.139167,
+        "NO2": 218.35125,
+        "NO3": 175.359375,
+        "NO4": 139.926354,
+        "NO5": 215.366146
+      },
+      {
+        "date": "2026-11-20",
+        "deliveryHours": 24,
+        "NO1": 199.584583,
+        "NO2": 210.952083,
+        "NO3": 117.715,
+        "NO4": 47.707708,
+        "NO5": 204.489688
+      },
+      {
+        "date": "2026-11-21",
+        "deliveryHours": 24,
+        "NO1": 179.197604,
+        "NO2": 189.778542,
+        "NO3": 92.378229,
+        "NO4": 28.891562,
+        "NO5": 183.123333
+      },
+      {
+        "date": "2026-11-22",
+        "deliveryHours": 24,
+        "NO1": 184.342604,
+        "NO2": 196.335833,
+        "NO3": 95.615729,
+        "NO4": 24.984688,
+        "NO5": 189.280938
+      },
+      {
+        "date": "2026-11-23",
+        "deliveryHours": 24,
+        "NO1": 220.771458,
+        "NO2": 233.426979,
+        "NO3": 122.730729,
+        "NO4": 31.090104,
+        "NO5": 225.623021
+      },
+      {
+        "date": "2026-11-24",
+        "deliveryHours": 24,
+        "NO1": 232.865312,
+        "NO2": 244.595417,
+        "NO3": 139.077604,
+        "NO4": 38.441979,
+        "NO5": 237.343125
+      },
+      {
+        "date": "2026-11-25",
+        "deliveryHours": 24,
+        "NO1": 227.81875,
+        "NO2": 234.096354,
+        "NO3": 171.511771,
+        "NO4": 60.538125,
+        "NO5": 230.0825
+      }
+    ],
+    "anchor": [
+      {
+        "date": "2026-12-07",
+        "NO2": 229.66281
+      },
+      {
+        "date": "2026-12-08",
+        "NO2": 229.96792
+      },
+      {
+        "date": "2026-12-09",
+        "NO2": 195.92052
+      },
+      {
+        "date": "2026-12-10",
+        "NO2": 185.98073
+      },
+      {
+        "date": "2026-12-11",
+        "NO2": 186.43135
+      },
+      {
+        "date": "2026-12-12",
+        "NO2": 193.1325
+      },
+      {
+        "date": "2026-12-13",
+        "NO2": 179.56375
+      },
+      {
+        "date": "2026-12-14",
+        "NO2": 201.11469
+      }
+    ]
+  },
+  "modelNames": {
+    "lasso": "Daily LASSO",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "nbeatsx": "NBEATSx",
+    "ensemble": "Equal-weight regional ensemble"
+  },
+  "codeSha256": {
+    "regional_model.py": "6d6dd4ab06ad7fdef9cbc4083c30c82369ba8bcc99f6d6f7c541920fefa19330",
+    "regional_ledger.py": "f28337ecdfe8822e7d4321ee6c0375d48843fd5f80db183281bb56abc255ba2a",
+    "build_regional_inputs.py": "3535791a3e9feb61a7a7ff8baa85b2d890ba8426c7eb7fa2a59d179ddb99c172"
+  }
+}
