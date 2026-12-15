@@ -40,7 +40,9 @@ def write_discovery(dist, origin):
         ET.SubElement(url, f"{{{SITEMAP_NS}}}lastmod").text = changed
     ET.ElementTree(root).write(dist / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     manifest.write_text(json.dumps({"origin": origin, "pages": pages}, indent=2) + "\n")
-    (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
+    # Chart archives are content-hashed and replaced on every build. A crawler that keeps an old address
+    # reports it as "Not found (404)", so no crawler is sent there. Pages load them only when a reader asks.
+    (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /assets/chart-data/\nSitemap: {origin}/sitemap.xml\n")
     key = (ROOT / "scripts/indexnow-key.txt").read_text().strip()
     if not re.fullmatch(r"[a-f0-9]{32}", key):
         raise ValueError("Invalid public IndexNow key")

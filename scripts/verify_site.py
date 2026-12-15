@@ -162,6 +162,10 @@ def verify():
                 archive = DIST / "assets/chart-data" / (spec["archive"] + ".json")
                 assert archive.is_file() and len(json.loads(archive.read_bytes())) == spec["count"]
     assert urls == expected_urls
+    # Search Console reported replaced chart archives and removed files as "Not found (404)".
+    assert "Disallow: /assets/chart-data/" in (DIST / "robots.txt").read_text().splitlines()
+    assert not [p for p in DIST.rglob("*.html") if "/assets/chart-data/" in p.read_text()]
+    assert '<meta name="robots" content="noindex">' in (DIST / "404.html").read_text()
     from discovery import MANIFEST, signature
     search_pages = json.loads((DIST / MANIFEST).read_text())
     assert search_pages["origin"] == HOST

@@ -20,7 +20,7 @@ from market_workbook import build_workbook
 from model_lab_page import model_lab_page
 from notes import build_notes
 from update_page import update_page
-from ui import CHART_FILES, DATA, DIST, HOST, ZONES, read
+from ui import CHART_FILES, DATA, DIST, HOST, ZONES, head, layout, linkrow, read
 
 
 def build():
@@ -56,6 +56,9 @@ def build():
     about()
     open_source()
     build_notes()
+    # GitHub Pages serves this file, with status 404, for every address that does not exist.
+    missing=layout('/404.html','Fant ikke siden','Siden finnes ikke eller er flyttet.',head('Fant ikke siden','Adressen finnes ikke eller er flyttet.')+linkrow([('Oversikt','/'),('Prognoser','/forecasts/'),('Databibliotek','/data/'),('Nyheter','/notes/')]))
+    (DIST/'404.html').write_text(missing.replace('<meta name="description"','<meta name="robots" content="noindex"><meta name="description"',1))
     for obsolete in (DIST / 'assets/chart-data').glob('*.json'):
         if obsolete not in CHART_FILES:
             obsolete.unlink()

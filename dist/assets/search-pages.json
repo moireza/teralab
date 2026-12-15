@@ -3,7 +3,7 @@
   "pages": {
     "/about/": {
       "sha256": "042a7502e27b73b0837bb6c417028a3ba670a5637f8a06791b391a50e83d40f0",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/data/": {
       "sha256": "51e04a719b9600f22c91a8fb92e1ad7e96de455d7c96255e3dff96137290d9af",
@@ -15,7 +15,7 @@
     },
     "/forecasts/model-portfolios/": {
       "sha256": "02ee741383e5ca2151de13d18a7efaae63b4106155a71cf6aed86c53310ac18b",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "faef95684ce4f951e5a14693a4a869ada8dbc9f601b463d9f9c2f42c74a5440b",
@@ -115,7 +115,7 @@
     },
     "/": {
       "sha256": "c290f4012d5c3eb60895bf15c2cfb3811fb48315ad4ba9b04ed8b4e46f311156",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/market/balancing/": {
       "sha256": "e299a4cc2ba56f794920c487dce2ed898e7b364477c77700c6ca06131493141c",
@@ -179,27 +179,27 @@
     },
     "/notes/fredagsgrafen-eksport/": {
       "sha256": "a33b8f6ad811e85ad950b1b70bc5a733a28e74302b86da2c12b85ade7135bead",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/notes/": {
       "sha256": "e8d4d31f118529762c18ad73b2aee68af95bb0f6b01c303f5c769ef60a12eda1",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "ca65cf90bcd8802d562e7f74902f3615faa968964281cae7cf886adbe5f704d3",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/notes/rekordforbruk-tredje-kvartal/": {
       "sha256": "294ba8dc4146eb977d8406867ff44b9b0bac1146a2d191129eeb685fcde4d9fb",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/notes/samme-land-fredag/": {
       "sha256": "383fa40c8f50bb34b016d32149b3ced548a71177e461bfcd568bd6b5481b8ed7",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/notes/sju-modeller-en-torsdag/": {
       "sha256": "890cec42d32acb8bea99a877522151a9dfd1654c015210fcf21e43d6a589b976",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/open-source/": {
       "sha256": "2bdc78a45da8bedfa5b8fe79c8f04d72f08d2b8041e40478fee143bbfaa37438",
@@ -211,11 +211,11 @@
     },
     "/research/flexible-demand/": {
       "sha256": "d325beb9eba41beaf98b0174b322588c5a9ec136ffc2c938e4b5edf943d11676",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/research/": {
       "sha256": "3cb41e37bf105b71cfda7bf776106a0dd36165a29e112a2282862409692b1c77",
-      "modified": "2026-12-15T08:00:38+00:00"
+      "modified": "2026-12-15T11:41:56+00:00"
     },
     "/research/literature/": {
       "sha256": "edc8760e505e6adfabcbde04b5bf27e94898448ce8fcbc900b6816d0110f889a",
