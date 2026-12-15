@@ -27,7 +27,7 @@ def metric(label, icon, value, unit, period, url, values, tone):
 def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norsk<br>kraft i<br><span>grafer.</span></h1>'
-            '<p class="hero-deck">Vi deler grafene som forklarer kraftmarkedet, med gode kilder og litt tørr humor. Vi lager prisprognoser for alle de fem prisområdene og følger hver modell når prisene er klare. Uten pressemeldingsspråk.</p>'
+            '<p class="hero-deck">Vi lager prognoser for kraftmarkedet og viser hvor godt de treffer.</p>'
             '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Sammenlign prognosene">'
             '<span class="flight-label"><span>Sammenlign prognosene</span><span aria-hidden="true">Finn din prognose</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
