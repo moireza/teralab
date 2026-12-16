@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-16",
+ "slug": "no2-dyrere-enn-tyskland-uke51",
+ "title": "Sørvest-Norge dyrere enn Tyskland hver dag siden 9. desember",
+ "text": "Sørvest-Norge har hatt høyere strømpris enn Tyskland hver dag siden 9. desember\nOgså i dag\nVannkraftlandet, altså\n(Kilde: SMARD, Bundesnetzagentur)",
+ "image": "chart.png",
+ "alt": "Utklipp fra SMARD (Bundesnetzagentur): døgnpris i day-ahead-markedet for Tyskland/Luxemburg (brun linje) og Norge 2 (blå linje) i euro per MWh, 30. november til 17. desember 2026. Tyskland topper på rundt 560 euro 3. desember, og fra 9. desember ligger Norge 2 litt over Tyskland hver dag.",
+ "sources": [
+  {
+   "name": "SMARD, Bundesnetzagentur: day-ahead-priser Tyskland/Luxemburg og Norge 2 (data fra ENTSO-E), CC BY 4.0",
+   "url": "https://www.smard.de/en/marktdaten?marketDataAttributes=%7B%22resolution%22:%22day%22,%22from%22:1796079600000,%22to%22:1797548399999,%22subcategoryIds%22:%5B8%5D,%22moduleIds%22:%5B8004169,8004997%5D,%22activeChart%22:true,%22style%22:%22color%22,%22categoriesModuleOrder%22:%7B%7D,%22region%22:%22DE%22,%22selectedCategory%22:8%7D",
+   "retrieved": "2026-12-16"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "kraftpris",
+  "tyskland",
+  "no2"
+ ]
+}
