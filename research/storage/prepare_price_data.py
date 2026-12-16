@@ -20,16 +20,17 @@ ZONE = "Europe/Oslo"
 
 
 def get_json(url):
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             with urlopen(
                 Request(url, headers={"User-Agent": "Kraftobservatoriet-OpenResearch/1.0"}), timeout=65
             ) as response:
                 return json.load(response)
-        except Exception:
-            if attempt == 2:
+        except Exception as error:
+            if attempt == 3:
                 raise
-            time.sleep(2 * (attempt + 1))
+            # A shared cloud address meets the provider's per-minute limit, so HTTP 429 waits the minute out.
+            time.sleep(60 if getattr(error, "code", None) == 429 else 2 * (attempt + 1))
 
 
 def weather(args):
