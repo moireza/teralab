@@ -26,20 +26,28 @@ class ResearchPage(unittest.TestCase):
         old = {"actuals": {z: 10.0 for z in zones}, "zones": {z: {"lear": 12.0, "qra_p10": None, "qra_p90": None} for z in zones}}
         new = {"actuals": {z: 10.0 for z in zones}, "zones": {z: {"lear": 11.0, "gam": 14.0, "qra_p10": 9.0, "qra_p90": 12.0} for z in zones}}
         pending = {"actuals": {}, "zones": {z: {"lear": 1.0, "gam": 1.0, "qra_p10": 0.0, "qra_p90": 2.0} for z in zones}}
+        old["target"] = new["target"] = pending["target"] = "2026-01-01"
         scores = live_scores([old, new, pending], ("lear", "gam"))
         self.assertEqual(scores["settledDays"], 2)
-        self.assertEqual(scores["mae"], {"lear": {"areaDays": 10, "mae": 1.5}, "gam": {"areaDays": 5, "mae": 4.0}})
+        self.assertEqual({m: (s["areaDays"], s["mae"], s["rmae"]) for m, s in scores["mae"].items()}, {"lear": (10, 1.5, None), "gam": (5, 4.0, None)})
         self.assertEqual(scores["interval"], {"areaDays": 5, "coverage80": 1.0})
         self.assertEqual(live_scores([pending], ("lear",)), {"settledDays": 0, "mae": {}, "interval": None})
+        days = {"2026-01-01": {z: {"previousDay": 13.0, "naive": None if z == "NO5" else 12.0} for z in zones}}
+        references = live_scores([old, new, pending], ("lear",), days)["mae"]
+        self.assertEqual((references["previousDay"]["mae"], references["naive"]["areaDays"], references["naive"]["mae"]), (3.0, 8, 2.0))
+        # lear misses by 2 and 1 on the eight area-days that have the naive reference, which misses by 2.
+        self.assertEqual((references["lear"]["naiveAreaDays"], references["lear"]["rmae"]), (8, 0.75))
 
     def test_a_hole_in_a_model_column_leaves_the_day_out_for_every_model(self):
         zones = ("NO1", "NO2", "NO3", "NO4", "NO5")
         replay = {(d, z): {"actual": "10", "lear": "11", "gam": "12"} for d in ("2026-01-01", "2026-01-02") for z in zones}
         replay["2026-01-02", "NO3"]["gam"] = ""
         reference = {key: {"previousDay": "9", "ols": "10.5"} for key in replay}
-        days = replayed_days(replay, reference, ("lear", "gam"))
+        naive = {key: 8.0 for key in replay if key != ("2026-01-01", "NO2")}
+        days = replayed_days(replay, reference, naive, ("lear", "gam"))
         self.assertEqual(list(days), ["2026-01-01"])
-        self.assertEqual(days["2026-01-01"]["NO1"], {"actual": 10.0, "previousDay": 9.0, "ols": 10.5, "lear": 11.0, "gam": 12.0})
+        self.assertIsNone(days["2026-01-01"]["NO2"]["naive"])
+        self.assertEqual(days["2026-01-01"]["NO1"], {"actual": 10.0, "previousDay": 9.0, "ols": 10.5, "naive": 8.0, "lear": 11.0, "gam": 12.0})
 
 
 @unittest.skipUnless(find_spec("numpy") and find_spec("sklearn"), "needs the model environment")

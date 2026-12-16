@@ -4,7 +4,7 @@ import json
 from statistics import fmean
 
 from ui import DATA, card, day, disclosure, e, full, head, href, linkrow, snum, table
-from reference_page import NAMES as KNOWN_NAMES, matched_rows, paired, results_table, span, summary
+from reference_page import NAMES as KNOWN_NAMES, PLAIN, P_NOTE, gain_sentence, matched_rows, naive_note, naive_reference, pct, paired, results_table, span, summary
 from research.regional.combination_rules import MODELS
 
 PATH = "/forecasts/research-models/"
@@ -42,7 +42,7 @@ def intervals(rows):
             "pinball": round(fmean(pinball(y, v, q) for y, *band in cells for v, q in zip(band, (0.1, 0.5, 0.9))), 4)}
 
 
-def prospective(replay, point):
+def prospective(replay, point, days):
     """Dated receipts, scored against the eSett archive once the delivery day is in the replay."""
     records = []
     for path in sorted((DATA / "research").glob("????-??-??.research.forecast.json")):
@@ -51,26 +51,33 @@ def prospective(replay, point):
         actual = {z: float(replay[tag, z]["actual"]) for z in ZONES} if (tag, "NO1") in replay else {}
         records.append({"target": tag, "origin": issue["origin"], "forecastPath": "/data/research/" + path.name,
                         "zones": issue["zones"], "actuals": actual})
-    return {"issuedDays": len(records), "records": records, **live_scores(records, point)}
+    return {"issuedDays": len(records), "records": records, **live_scores(records, point, days)}
 
 
-def live_scores(records, point):
+def live_scores(records, point, days=None):
     """Accuracy of the dated forecasts. A model is scored on the receipts that hold it, so a model added later
-    does not need a value in earlier receipts."""
+    does not need a value in earlier receipts. The references are scored on the same settled days."""
     settled = [r for r in records if r["actuals"]]
-    cells = [(r["zones"][z], r["actuals"][z]) for r in settled for z in ZONES]
     scores = {"settledDays": len(settled), "mae": {}, "interval": None}
+    cells = [(r["zones"][z], r["actuals"][z], (days or {}).get(r["target"], {}).get(z, {})) for r in settled for z in ZONES]
     for m in point:
-        errors = [abs(f[m] - y) for f, y in cells if f.get(m) is not None]
+        errors = [abs(f[m] - y) for f, y, _ in cells if f.get(m) is not None]
+        # Relative MAE on the area-days where both this model and the naive reference exist.
+        shared = [(abs(f[m] - y), abs(ref["naive"] - y)) for f, y, ref in cells if f.get(m) is not None and ref.get("naive") is not None]
         if errors:
-            scores["mae"][m] = {"areaDays": len(errors), "mae": round(fmean(errors), 4)}
-    band = [f["qra_p10"] <= y <= f["qra_p90"] for f, y in cells if f.get("qra_p10") is not None]
+            scores["mae"][m] = {"areaDays": len(errors), "mae": round(fmean(errors), 4), "naiveAreaDays": len(shared),
+                                "rmae": round(fmean(a for a, _ in shared) / fmean(b for _, b in shared), 4) if shared and any(b for _, b in shared) else None}
+    for name in ("previousDay", "naive"):
+        errors = [abs(ref[name] - y) for _, y, ref in cells if ref.get(name) is not None]
+        if errors:
+            scores["mae"][name] = {"areaDays": len(errors), "mae": round(fmean(errors), 4), "naiveAreaDays": len(errors), "rmae": None}
+    band = [f["qra_p10"] <= y <= f["qra_p90"] for f, y, _ in cells if f.get("qra_p10") is not None]
     if band:
         scores["interval"] = {"areaDays": len(band), "coverage80": round(fmean(band), 4)}
     return scores
 
 
-def replayed_days(replay, reference, point):
+def replayed_days(replay, reference, naive, point):
     """{day: {zone: row}} for the days where every area has the outcome, both references and every point model.
     A day with a hole is left out for all models, so every comparison uses the same days."""
     out = {}
@@ -80,7 +87,7 @@ def replayed_days(replay, reference, point):
             r, q = replay.get((delivery, z)), reference.get((delivery, z))
             if not r or not q or not all(r.get(m) for m in point):
                 break
-            cells[z] = {"actual": float(r["actual"]), "previousDay": float(q["previousDay"]), "ols": float(q["ols"]),
+            cells[z] = {"actual": float(r["actual"]), "previousDay": float(q["previousDay"]), "ols": float(q["ols"]), "naive": naive.get((delivery, z)),
                         **{m: float(r[m]) for m in point}}
         else:
             out[delivery] = cells
@@ -96,33 +103,30 @@ def research_study(individual):
     replay = {(r["delivery"], r["zone"]): r for r in rows}
     with (DATA / "reference-backtest.csv").open(newline="") as source:
         reference = {(r["delivery"], r["zone"]): r for r in csv.DictReader(source)}
-    days = replayed_days(replay, reference, point)
+    days = replayed_days(replay, reference, naive_reference(), point)
     # The seven models are compared on their historical test days only. Their later days are dated forecasts.
     matched, _ = matched_rows(individual)
     dated = {r["target"] for r in individual["records"] if r["actuals"]}
     historical = {d: {z: {**row, **{m: days[d][z][m] for m in point}} for z, row in zones.items()}
                   for d, zones in matched.items() if d in days and d not in dated}
-    own, everyone = (*point, "ols", "previousDay"), (*point, "ols", "previousDay", *MODELS)
+    own, everyone = (*point, "ols", "previousDay", "naive"), (*point, "ols", "previousDay", "naive", *MODELS)
     ordered = list(days)
     leader = min(point, key=lambda m: summary(days, own)["models"][m]["mae"])
     best = min(MODELS, key=lambda m: summary(historical, everyone)["models"][m]["mae"])
+    def tested(pair):
+        """The leader is the best of the point models on these same days, so its p-value gets a Bonferroni adjustment."""
+        return pair if pair["dmP"] is None else {**pair, "dmP": round(min(1.0, pair["dmP"] * len(point)), 4), "dmAdjustedFor": len(point)}
+
     study = {"type": "research_model_comparison", "unit": "EUR/MWh", "pointModels": list(point),
              "note": "Retrospective replay on the current eSett and NO2 auction archives. Each forecast is cut off at the delivery days "
                      "that were public at issue, but values revised later are used as they stand today. "
                      "The dated receipts under prospective are the test against issue time.",
              "all": summary(days, own), "rolling": {str(n): summary({d: days[d] for d in ordered[-n:]}, own) for n in (30, 90)},
-             "paired": [paired(days, leader, "previousDay"), paired(days, leader, "ols")],
-             "historical": summary(historical, everyone), "pairedHistorical": paired(historical, leader, best),
-             "interval": intervals(rows), "prospective": prospective(replay, point)}
+             "paired": [tested(paired(days, leader, r)) for r in ("previousDay", "ols", "naive")],
+             "historical": summary(historical, everyone), "pairedHistorical": tested(paired(historical, leader, best)),
+             "interval": intervals(rows), "prospective": prospective(replay, point, days)}
     (DATA / "research-scorecard.json").write_text(json.dumps(study, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
     return study
-
-
-def sentence(p):
-    low, high = p["interval95"]
-    sure = "" if low > 0 or high < 0 else ", ikke statistisk sikkert"
-    return (f'{snum(abs(p["gain"]), 2)} EUR/MWh {"lavere" if p["gain"] > 0 else "høyere"} feil enn {"forrige døgn" if p["reference"] == "previousDay" else NAMES[p["reference"]]} '
-            f'(95 % {snum(low, 2)} til {snum(high, 2)} i gevinst{sure})')
 
 
 def research_models_page(individual):
@@ -132,14 +136,14 @@ def research_models_page(individual):
     order = sorted(period["models"], key=lambda m: period["models"][m]["mae"])
     results = (results_table(period, NAMES)
                + '<p class="hint">Tilbakeregnet på dagens prisarkiv, så senere revisjoner av eSett-prisene kan ha påvirket tallene. '
-               'Positiv prosent betyr lavere feil enn lokal pris fra forrige døgn. Systematisk feil er prognose minus faktisk pris. '
-               'Forrige døgn krever områdeprisen fra auksjonen dagen før, som ikke er åpent tilgjengelig for alle områdene ved utstedelse. '
-               + e(NAMES[leader]) + ' har ' + e(", ".join(sentence(p) for p in study["paired"])) + '.</p>'
+               'Positiv prosent betyr lavere feil enn referansen. Systematisk feil er prognose minus faktisk pris. '
+               'Forrige døgn og naiv referanse krever områdeprisen fra auksjonen dagen før, som ikke er åpent tilgjengelig for alle områdene ved utstedelse. '
+               + e(NAMES[leader]) + ' har ' + e(", ".join(gain_sentence(p, NAMES) for p in study["paired"])) + '. ' + e(naive_note(period) + ' ' + P_NOTE + f' Den er justert for at den beste av {len(point)} modeller er valgt.') + '</p>'
                + disclosure("Siste 30 og 90 døgn", table(["MAE · EUR/MWh", *[f'Siste {n} døgn' for n in rolling]],
                             [[NAMES[m], *[snum(rolling[n]["models"][m]["mae"], 2) for n in rolling]] for m in order]))
                + disclosure("Mot de sju modellene", results_table(study["historical"], NAMES)
                             + '<p class="hint">' + e(span(study["historical"])) + '. Den historiske testperioden til de sju modellene. '
-                            + e(NAMES[leader]) + ' har ' + e(sentence(study["pairedHistorical"])) + '.</p>'))
+                            + e(NAMES[leader]) + ' har ' + e(gain_sentence(study["pairedHistorical"], NAMES)) + '.</p>'))
     parts = [head("Forskningsmodeller.", "Fire statistiske prismodeller og et prisintervall for NO1 til NO5, estimert på nytt hver dag."),
              card("Resultater", results, span(period) + " · Fem prisområder · Tilbakeregnet", anchor="results")]
     if band:
@@ -155,8 +159,10 @@ def research_models_page(individual):
                      + '<p class="hint">Utstedt før auksjonen.</p>' + linkrow([("Datert prognose", latest["forecastPath"])]),
                      "Døgnmiddel · EUR/MWh", anchor="latest"))
         if live["settledDays"]:
-            scored = table(["Modell", "MAE · EUR/MWh", "Områdedøgn"], [[NAMES[m], snum(s["mae"], 2), snum(s["areaDays"], 0)]
-                                                                         for m, s in sorted(live["mae"].items(), key=lambda kv: kv[1]["mae"])])
+            scored = table(["Modell", "MAE · EUR/MWh", "Mot naiv referanse", "Områdedøgn"],
+                           [[NAMES[m], snum(s["mae"], 2), "Referanse" if m in PLAIN else "" if s["rmae"] is None else pct(100 * (1 - s["rmae"])),
+                             snum(s["areaDays"], 0)] for m, s in sorted(live["mae"].items(), key=lambda kv: kv[1]["mae"])])
+            scored += '<p class="hint">Kolonnen mot naiv referanse bruker områdedøgnene der både modellen og referansen finnes. Referansene er hentet i ettertid.</p>'
             if live["interval"]:
                 scored += (f'<p class="hint">Prisintervallet inneholdt prisen i {snum(100 * live["interval"]["coverage80"], 1)} % '
                            f'av {snum(live["interval"]["areaDays"], 0)} områdedøgn.</p>')

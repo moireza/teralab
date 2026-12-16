@@ -14,8 +14,8 @@
       "modified": "2026-12-16T06:18:43+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "fd48294d25bc5550512b0185fb5f247d7900c700e4f547192a249f2c48d1b14b",
-      "modified": "2026-12-16T11:04:29+00:00"
+      "sha256": "3fee4aae5cc9b39133584821105fe6b9277fce8294e9ac5c901d2bd426a29463",
+      "modified": "2026-12-16T12:22:13+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "f56b09ee6173517a210b61fcfd86499597ad055d361715cca713b7c6bc58c0c2",
@@ -122,8 +122,8 @@
       "modified": "2026-12-15T18:20:53+00:00"
     },
     "/forecasts/research-models/": {
-      "sha256": "85797e7997a06d9b2b962ead4484c0c29008f2fea105599d5c3b4b5b4f148f6d",
-      "modified": "2026-12-16T11:04:29+00:00"
+      "sha256": "2f6731e0d6d2d40da2f7b1144baea6668e08622016b25c87f88dc8b70420c5d8",
+      "modified": "2026-12-16T12:22:13+00:00"
     },
     "/": {
       "sha256": "5032f503a84b47e18aa0b152486929bb78aba39636e00daa2aca1115537a7d74",
@@ -226,8 +226,8 @@
       "modified": "2026-12-15T18:20:53+00:00"
     },
     "/research/": {
-      "sha256": "a6fc12b1b5bb934d9e712118641385c705b7093fb99ed8a1c372ac7aa69461af",
-      "modified": "2026-12-16T06:18:43+00:00"
+      "sha256": "c16787df05fc1c672bbeb684a18efa9e6eb70d59101d6f3b0e54afe438a102b6",
+      "modified": "2026-12-16T12:22:13+00:00"
     },
     "/research/literature/": {
       "sha256": "edc8760e505e6adfabcbde04b5bf27e94898448ce8fcbc900b6816d0110f889a",

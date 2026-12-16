@@ -10,7 +10,7 @@ from ui import DATA, ROOT, ZONES, card, day, disclosure, e, embedded, full, head
 from workspace import oslo_time
 from individual_forecasts import attach_individuals, live_standing, point_table, single_history, skill_text, times
 from procurement_view import procurement_view
-from reference_page import interval_table, reference_card, reference_study
+from reference_page import interval_table, naive_reference, reference_card, reference_study
 from research_page import research_models_page
 from research.regional.combination_rules import ARCHITECTURES, CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
@@ -227,17 +227,23 @@ def live_results(individual, lab):
     if individual["settledDays"]:
         scores = individual["accuracy"]
         order = sorted(INDIVIDUALS, key=lambda m: scores[m]["mae"]) if individual["leaders"] else INDIVIDUALS
+        # The standard naive forecast on the settled area-days where its input price exists, recovered after delivery.
+        naive = naive_reference()
+        shared = [(r, z, naive[r["target"], z]) for r in individual["records"] if r["actuals"] for z in ZONES if (r["target"], z) in naive]
+        naive_mae = fmean(abs(v - r["actuals"][z]) for r, z, v in shared) if shared else None
         rows = []
         for model in order:
             reference = individual["againstPreviousDay"][model]
             wins = f'{rate(reference["winRate"])} ({reference["wins"]}/{reference["areaDays"]})' if reference["areaDays"] else "Venter"
             rows.append([LABELS[model], skill_text(scores[model]["mae"], lab["overall"]["availableBaseline"]["mae"]),
                          skill_text(reference["mae"], lab["againstPreviousDay"]["previousDayMarket"]["mae"]),
+                         skill_text(fmean(abs(r["zones"][z][model] - r["actuals"][z]) for r, z, _ in shared), naive_mae) if naive_mae else "Venter",
                          num(scores[model]["mae"]), wins])
-        body += table(["Enkeltmodell", "Forbedring mot utstedelsestidspunkt", "Forbedring mot forrige dag", "MAE · EUR/MWh",
-                       "Nærmere enn forrige dag"], rows)
+        body += table(["Enkeltmodell", "Forbedring mot utstedelsestidspunkt", "Forbedring mot forrige dag", "Forbedring mot naiv referanse",
+                       "MAE · EUR/MWh", "Nærmere enn forrige dag"], rows)
         body += (f'<p class="hint">Lik vekt over {individual["areaDays"]} områdedøgn. '
-                 f'Referansen for forrige dag dekker {lab["againstPreviousDay"]["previousDayMarket"]["areaDays"]} av dem.</p>')
+                 f'Referansen for forrige dag dekker {lab["againstPreviousDay"]["previousDayMarket"]["areaDays"]} av dem, og naiv referanse {len(shared)}. '
+                 'Naiv referanse er lokal pris i går for tirsdag til fredag og samme dag uken før ellers, hentet fra eSett i ettertid.</p>')
         body += disclosure("Feil per prisområde", table(["MAE · EUR/MWh", *ZONES],
             [[LABELS[m], *[num(individual["byArea"][z][m]) for z in ZONES]] for m in order]))
         settled = [r for r in individual["records"] if r["actuals"]]

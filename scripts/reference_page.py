@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 import gzip
 import json
+from math import erf, sqrt
 from random import Random
 from statistics import fmean
 import sys
@@ -15,8 +16,9 @@ from research.regional.combination_rules import LABELS, MODELS
 from research.regional.reference_model import conformal_margin
 
 ZONES = ("NO1", "NO2", "NO3", "NO4", "NO5")
-REFERENCES = {"ols": "OLS-referanse", "olsFresh": "OLS med ferske områdepriser", "previousDay": "Forrige døgn"}
+REFERENCES = {"ols": "OLS-referanse", "olsFresh": "OLS med ferske områdepriser", "previousDay": "Forrige døgn", "naive": "Naiv referanse"}
 NAMES = {**LABELS, **REFERENCES}
+PLAIN = {"previousDay": "forrige døgn", "naive": "naiv referanse"}
 OSLO = ZoneInfo("Europe/Oslo")
 STUDY = {}
 
@@ -30,13 +32,49 @@ def rating(skill):
 
 
 def block_interval(daily, seed=171, draws=2500, block=7):
-    """Mean and 95 % interval from resampling blocks of consecutive days."""
-    if len(daily) < block:
+    """Mean and 95 % interval from resampling blocks of consecutive days. None marks a calendar day without a value,
+    so a block never joins the days on either side of a gap."""
+    count = sum(v is not None for v in daily)
+    if count < block:
         return None
-    rng, starts, need = Random(seed), len(daily) - block + 1, -(-len(daily) // block)
-    means = sorted(fmean([v for s in (rng.randrange(starts) for _ in range(need)) for v in daily[s:s + block]][:len(daily)])
-                   for _ in range(draws))
+    rng, starts, means = Random(seed), len(daily) - block + 1, []
+    for _ in range(draws):
+        sample = []
+        while len(sample) < count:
+            start = rng.randrange(starts)
+            sample += [v for v in daily[start:start + block] if v is not None]
+        means.append(fmean(sample[:count]))
+    means.sort()
     return [round(means[int(draws * 0.025)], 4), round(means[int(draws * 0.975) - 1], 4)]
+
+
+def naive_reference():
+    """The standard naive forecast: yesterday's local price for Tuesday to Friday, the price a week earlier otherwise."""
+    with (DATA / "regional-daily-latest.csv").open(newline="") as source:
+        prices = {r["date"]: r for r in csv.DictReader(source)}
+    out = {}
+    for tag in prices:
+        day_ = date.fromisoformat(tag)
+        earlier = prices.get(str(day_ - timedelta(days=1 if day_.weekday() in (1, 2, 3, 4) else 7)))
+        try:
+            out.update({(tag, z): float(earlier[z]) for z in ZONES})
+        except (TypeError, ValueError):
+            continue  # a missing or empty day leaves the reference out for that delivery, nothing else
+    return out
+
+
+def dm_p(daily, lag=7):
+    """Two-sided Diebold-Mariano p-value for a zero mean loss difference, with a Newey-West variance.
+    None marks a calendar day without a value, so the lags follow the calendar across a gap."""
+    values = [v for v in daily if v is not None]
+    n = len(values)
+    if n <= lag:
+        return None
+    mean = fmean(values)
+    gap = [None if v is None else v - mean for v in daily]
+    gamma = [sum(a * b for a, b in zip(gap[k:], gap) if a is not None and b is not None) / n for k in range(lag + 1)]
+    variance = (gamma[0] + 2 * sum((1 - k / (lag + 1)) * gamma[k] for k in range(1, lag + 1))) / n
+    return round(1 - erf(abs(mean) / sqrt(2 * variance)), 4) if variance > 0 else None
 
 
 def matched_rows(individual):
@@ -52,12 +90,12 @@ def matched_rows(individual):
         if r["actuals"]:
             for z in ZONES:
                 rows[r["target"], z] = {"actual": r["actuals"][z], **{m: r["zones"][z][m] for m in MODELS}}
-    out = defaultdict(dict)
+    out, naive = defaultdict(dict), naive_reference()
     for (delivery, zone), row in rows.items():
         ref = replay.get((delivery, zone))
         if ref:
             row.setdefault("previousDay", float(ref["previousDay"]))
-            out[delivery][zone] = {**row, "ols": float(ref["ols"]), "olsFresh": float(ref["olsFresh"])}
+            out[delivery][zone] = {**row, "ols": float(ref["ols"]), "olsFresh": float(ref["olsFresh"]), "naive": naive.get((delivery, zone))}
     return {d: z for d, z in sorted(out.items()) if len(z) == len(ZONES)}, replay
 
 
@@ -65,19 +103,34 @@ def summary(days, models=(*REFERENCES, *MODELS)):
     """MAE, bias, skill and win share against the previous day for every model over the given days."""
     cells = [row for zones in days.values() for row in zones.values()]
     base = fmean(abs(r["previousDay"] - r["actual"]) for r in cells)
+    # The naive reference is scored where its input price exists. The other columns always use every area-day.
+    known = [r for r in cells if r.get("naive") is not None]
+    naive = fmean(abs(r["naive"] - r["actual"]) for r in known) if known else None
     out = {}
     for m in models:
-        errors = [r[m] - r["actual"] for r in cells]
+        scored = known if m == "naive" else cells
+        if not scored:
+            continue
+        errors = [r[m] - r["actual"] for r in scored]
         mae = fmean(abs(x) for x in errors)
-        wins = sum(abs(x) < abs(r["previousDay"] - r["actual"]) - 1e-8 for x, r in zip(errors, cells))
+        wins = sum(abs(x) < abs(r["previousDay"] - r["actual"]) - 1e-8 for x, r in zip(errors, scored))
         out[m] = {"mae": round(mae, 4), "bias": round(fmean(errors), 4), "skillVsPreviousDay": round(100 * (1 - mae / base), 2),
-                  "winShareVsPreviousDay": None if m == "previousDay" else round(wins / len(cells), 4)}
-    return {"days": len(days), "areaDays": len(cells), "from": min(days), "through": max(days), "models": out}
+                  "rmae": round(fmean(abs(r[m] - r["actual"]) for r in known) / naive, 4) if naive else None,
+                  "winShareVsPreviousDay": None if m == "previousDay" else round(wins / len(scored), 4)}
+    return {"days": len(days), "areaDays": len(cells), "naiveAreaDays": len(known), "from": min(days), "through": max(days), "models": out}
 
 
 def paired(days, model, reference):
-    daily = [fmean(abs(r[reference] - r["actual"]) - abs(r[model] - r["actual"]) for r in zones.values()) for zones in days.values()]
-    return {"model": model, "reference": reference, "gain": round(fmean(daily), 4), "interval95": block_interval(daily)}
+    # One value per calendar day from the first to the last, None where the day or the reference is missing.
+    daily, at, last = [], date.fromisoformat(min(days)), date.fromisoformat(max(days))
+    while at <= last:
+        zones = days.get(str(at), {})
+        known = zones and all(r.get(reference) is not None for r in zones.values())
+        daily.append(fmean(abs(r[reference] - r["actual"]) - abs(r[model] - r["actual"]) for r in zones.values()) if known else None)
+        at += timedelta(days=1)
+    values = [v for v in daily if v is not None]
+    return {"model": model, "reference": reference, "days": len(values), "gain": round(fmean(values), 4) if values else None,
+            "interval95": block_interval(daily), "dmP": dm_p(daily)}
 
 
 def calibrated_intervals(known=3, window=90, minimum=30):
@@ -166,7 +219,8 @@ def reference_study(individual, later):
              "note": "Replay on the current eSett archive. The OLS reference uses inputs available at issue. "
                      "OLS with fresh area prices and the previous day need the area auction price of the day before delivery.",
              "later": summary(test), "rolling": {str(n): summary({d: days[d] for d in ordered[-n:]}) for n in (30, 90, 365)},
-             "paired": [paired(test, "ols", "previousDay"), paired(test, "ols", best), paired(test, "olsFresh", "previousDay")],
+             "paired": [paired(test, "ols", "previousDay"), paired(test, "ols", best), paired(test, "olsFresh", "previousDay"),
+                        paired(test, "ols", "naive")],
              "intervals": calibrated_intervals(), "flexibleLoad": flex_rule(), "prospective": prospective(replay)}
     (DATA / "reference-scorecard.json").write_text(json.dumps(study, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
     STUDY.clear()
@@ -181,11 +235,37 @@ def pct(v):
 def results_table(period, names=NAMES):
     scores = period["models"]
     order = sorted(scores, key=lambda m: scores[m]["mae"])
-    return table(["Modell", "MAE · EUR/MWh", "Mot forrige døgn", "Seiersandel", "Systematisk feil", "Vurdering"],
+    return table(["Modell", "MAE · EUR/MWh", "Mot forrige døgn", "Mot naiv referanse", "Seiersandel", "Systematisk feil", "Vurdering"],
                  [[names[m], snum(s["mae"], 2), pct(s["skillVsPreviousDay"]) if m != "previousDay" else "Referanse",
-                   snum(100 * s["winShareVsPreviousDay"], 1) + " %" if m != "previousDay" else "",
+                   "Referanse" if m == "naive" else "" if s["rmae"] is None else pct(100 * (1 - s["rmae"])),
+                   snum(100 * s["winShareVsPreviousDay"], 1) + " %" if m not in PLAIN else "",
                    ("+" if s["bias"] > 0 else "") + snum(s["bias"], 2),
-                   rating(s["skillVsPreviousDay"]).replace(" ", "\u00a0") if m != "previousDay" else "Referanse"] for m in order for s in [scores[m]]])
+                   rating(s["skillVsPreviousDay"]).replace(" ", "\u00a0") if m not in PLAIN else "Referanse"] for m in order for s in [scores[m]]])
+
+
+def gain_sentence(p, names=NAMES):
+    """One paired comparison in words: the gain, its block-bootstrap interval and the Diebold-Mariano p-value."""
+    against = PLAIN.get(p["reference"], names[p["reference"]])
+    if not p["interval95"]:
+        return f'for få døgn til å sammenligne med {against}'
+    low, high = p["interval95"]
+    # Certain only when the interval excludes zero and the test, where there is one, agrees.
+    sure = "" if (low > 0 or high < 0) and (p.get("dmP") is None or p["dmP"] < 0.05) else ", ikke statistisk sikkert"
+    test = "" if p.get("dmP") is None else ", p < 0,001" if p["dmP"] < 0.001 else f', p = {snum(p["dmP"], 3)}'
+    return (f'{snum(abs(p["gain"]), 2)} EUR/MWh {"lavere" if p["gain"] > 0 else "høyere"} feil enn {against} '
+            f'(95 % {snum(low, 2)} til {snum(high, 2)} i gevinst{sure}{test})')
+
+
+NAIVE_NOTE = ('Naiv referanse er lokal pris i går for tirsdag til fredag og samme dag uken før ellers, hentet fra eSett i ettertid. '
+              'Kolonnen mot den er 1 minus relativ MAE.')
+
+
+def naive_note(period):
+    """The definition of the naive reference, and its coverage when a price it needs is missing."""
+    if period["naiveAreaDays"] == period["areaDays"]:
+        return NAIVE_NOTE
+    return NAIVE_NOTE + f' Den dekker {snum(period["naiveAreaDays"], 0)} av {snum(period["areaDays"], 0)} områdedøgn.'
+P_NOTE = 'p er fra en Diebold–Mariano-test.'
 
 
 def span(period):
@@ -195,18 +275,14 @@ def span(period):
 def reference_card(study):
     later, rolling, live = study["later"], study["rolling"], study["prospective"]
     gain = {(p["model"], p["reference"]): p for p in study["paired"]}
-    against_best = next(p for p in study["paired"] if p["model"] == "ols" and p["reference"] != "previousDay")
-    def sentence(p):
-        low, high = p["interval95"]
-        sure = "" if low > 0 or high < 0 else ", ikke statistisk sikkert"
-        return (f'{snum(abs(p["gain"]), 2)} EUR/MWh {"lavere" if p["gain"] > 0 else "høyere"} feil enn {"forrige døgn" if p["reference"] == "previousDay" else NAMES[p["reference"]]} '
-                f'(95 % {snum(low, 2)} til {snum(high, 2)} i gevinst{sure})')
+    against_best = next(p for p in study["paired"] if p["model"] == "ols" and p["reference"] not in PLAIN)
     body = ('<p>OLS-referansen estimeres på nytt hver dag på de siste 365 døgnene. Den bruker lokal eSett-pris 3, 4 og 7 døgn før levering, '
             'klarert NO2-pris 1 og 2 døgn før levering og ukedag. Alt er tilgjengelig ved utstedelse.</p>'
             + results_table(later)
-            + '<p class="hint">Positiv prosent betyr lavere feil enn lokal pris fra forrige døgn. Systematisk feil er prognose minus faktisk pris. '
-              f'OLS-referansen har {e(sentence(against_best))} og {e(sentence(gain["ols", "previousDay"]))}. '
-              'OLS med ferske områdepriser og forrige døgn krever områdeprisen fra auksjonen dagen før, som TeraLab ikke har en åpent lisensiert kilde til for alle fem områdene.</p>')
+            + '<p class="hint">Positiv prosent betyr lavere feil enn referansen. Systematisk feil er prognose minus faktisk pris. '
+              f'OLS-referansen har {e(gain_sentence(against_best))}, {e(gain_sentence(gain["ols", "previousDay"]))} og {e(gain_sentence(gain["ols", "naive"]))}. '
+              + naive_note(later) + ' ' + P_NOTE + ' '
+              'OLS med ferske områdepriser, forrige døgn og naiv referanse krever områdeprisen fra auksjonen dagen før, som TeraLab ikke har en åpent lisensiert kilde til for alle fem områdene.</p>')
     order = sorted(later["models"], key=lambda m: later["models"][m]["mae"])
     body += disclosure("Rullerende 30, 90 og 365 døgn", table(
         ["MAE · EUR/MWh", *[f'Siste {n} døgn' for n in rolling]],
@@ -241,5 +317,5 @@ def overview(study):
     later = study["later"]
     return ('<section class="research-result"><header class="major"><h2 id="resultatoversikt">Resultatoversikt for fem prisområder</h2><p>'
             + e(span(later)) + '. Lavere MAE er bedre.</p></header>' + results_table(later)
-            + '<p class="hint">Vurderingen følger reduksjonen i MAE mot lokal pris fra forrige døgn.</p>'
+            + '<p class="hint">Vurderingen følger reduksjonen i MAE mot lokal pris fra forrige døgn. ' + naive_note(later) + '</p>'
             + href("Referansemodeller, rullerende vinduer og løpende resultater", "/forecasts/model-portfolios/#reference-models") + '</section>')

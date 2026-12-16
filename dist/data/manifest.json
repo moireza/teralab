@@ -888,8 +888,8 @@
     },
     {
       "path": "/data/model-lab-method.md",
-      "bytes": 17804,
-      "sha256": "e319f99f3e150ca3034b4b43f5f58d758636c1071d23655dd1755f23b4a45b7b"
+      "bytes": 18486,
+      "sha256": "29d99d0179a673bcf37b377b5cd1d566f5209e698ecd5876d3d912f4f6504358"
     },
     {
       "path": "/data/model-lab-months.json",
@@ -973,8 +973,8 @@
     },
     {
       "path": "/data/reference-scorecard.json",
-      "bytes": 5683,
-      "sha256": "490995d35efdd46cb97464618c1c8e52abd898f12a4edd8e77b213c16c17ac6c"
+      "bytes": 6921,
+      "sha256": "666a2cf30330e7181ebc907323e46582798c2d197a3e31d1c20a0ad52e8e3f38"
     },
     {
       "path": "/data/regional/2026-12-08.regional.forecast.json",
@@ -1133,8 +1133,8 @@
     },
     {
       "path": "/data/research-scorecard.json",
-      "bytes": 4233,
-      "sha256": "60a931ad608656c10cfea7735b62acdeb4d8c9c26a1de56a64bc952f836b7d92"
+      "bytes": 5418,
+      "sha256": "7142d43149f03f29b1bc4d51914ee3f4654612840f9e9a6d726426ebceeb3377"
     },
     {
       "path": "/data/reservoir-ablation-daily.csv",
