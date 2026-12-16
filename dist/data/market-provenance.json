@@ -5,7 +5,7 @@
     {
       "id": "reservoir",
       "url": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligData",
-      "sha256": "b2c2d4f6b48890d7a2397b951d3960b6041253f0753cb06c4213144dbeb210ac"
+      "sha256": "f47df6a03ce0a1c5c1f507e316c80addccb51b08a9268514bdbd3c438f771513"
     },
     {
       "id": "seasonalReferences",
@@ -15,17 +15,17 @@
     {
       "id": "power",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-16&endDate=2026-12-16",
-      "sha256": "c3877d0a4b0d7c0e90835c7748ddb8aea2f42f58f14c531cb9cb07ecccb768f7"
+      "sha256": "539639554a5224fb90911bdb34e7388728fddeff707388e9b1491e5ac1cbfd13"
     },
     {
       "id": "demand",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-16&endDate=2026-12-16",
-      "sha256": "901d990447b438d7f5cb809f9f7a065dc6b84553896ebbbc602a887c35dba19d"
+      "sha256": "8b33c13cbbc6c22347824edc95776bff7148f7c94915747b8bf222093194c597"
     },
     {
       "id": "exchange",
       "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-16&endDate=2026-12-16",
-      "sha256": "8d7e25c8f5a6ab7d26cdcb94087dbe2ee14610ce1efe57deefed8d75a60870e2"
+      "sha256": "6a0f0cbe65e09492a707b2c152e244783b7e9f444ab8eb3c21804a1bf17e7ea4"
     },
     {
       "id": "norgespris",
@@ -64,17 +64,11 @@
     },
     {
       "id": "physicalFlow",
-      "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-11-30&end=2026-12-06",
-      "sha256": "d5dbc1445454285cec389cde458f2f9eec8d315502087ca2fc1b254e78e77316"
+      "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-12-07&end=2026-12-13",
+      "sha256": "36a94d9e2cc1dbc053cd2bbf09e1ac3035ce7ef8f62a8c1afa627e3076c70d87"
     }
   ],
   "reports": [
-    {
-      "week": "2026-W36",
-      "published": "2026-09-09",
-      "source": "https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf",
-      "sha256": "de262aa8e6aa77ffcb9e3bae7e0dbe87297dff4dae97f3c17d1e76146dbb0521"
-    },
     {
       "week": "2026-W37",
       "published": "2026-09-16",
@@ -152,38 +146,44 @@
       "published": "2026-12-09",
       "source": "https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf",
       "sha256": "a57afe6abb0036a85084256e974cbbdacb6ede8cc6d8444e762d1688c4866cf4"
+    },
+    {
+      "week": "2026-W50",
+      "published": "2026-12-16",
+      "source": "https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf",
+      "sha256": "2cdbe61dd76334c0cfb7aef0a11e42612e495763b9e960497009a3fc75e1194d"
     }
   ],
   "outputs": [
     {
       "file": "energy-by-sector.csv",
-      "bytes": 70650,
-      "sha256": "9fc0492ca4632c142f35419fd1f2c74ca981f766d9e942ee3bccd44b146ed4cc"
+      "bytes": 70649,
+      "sha256": "9a5a21727c7d69b2e58de08f670344caa67a2d243e14e34fbe79bfe11b0821b5"
     },
     {
       "file": "energy-daily.csv",
-      "bytes": 14175,
-      "sha256": "edff9ec605bf103166c6ef43dedc3d22d8cfb76e46f35cc83554618ca31abce4"
+      "bytes": 14141,
+      "sha256": "a8c9fc4be10eeb89c48285cc6f419cf6c07f16a285241b3d6b2f2be109420d4a"
     },
     {
       "file": "hydrology-evaluation.csv",
-      "bytes": 14636,
-      "sha256": "96e3208b6b6bc58862180ca3d9258a1383e7a17ed8056bf82f91f9d88237bfa8"
+      "bytes": 14522,
+      "sha256": "9737fd5e19f2e08511e5578d7e3df47341c38286e59307c1714493d03907963c"
     },
     {
       "file": "hydrology-reports.csv",
-      "bytes": 15249,
-      "sha256": "8f0c43495c06bb0d181f80c2abb7e52ab56003864855d28a3f167b891bafa037"
+      "bytes": 15150,
+      "sha256": "9c6871edb85fbf02f1cc9c44645bb9c4e766505f227e4f52e4ac8dc60c947daf"
     },
     {
       "file": "market.json",
-      "bytes": 148349,
-      "sha256": "97428ddd2deaa7673d57e76de2d461329ca204fe3595973e01de523d56f885cb"
+      "bytes": 148212,
+      "sha256": "a6d574412b07e4a753433e78e57ae97c936a1799bd6d52c75b7933696c99c9b2"
     },
     {
       "file": "metered-exchange.csv",
-      "bytes": 1273,
-      "sha256": "a12480a66b41b6d24d769e696796967a576d881cc12756ad1f3fda990182a23b"
+      "bytes": 1276,
+      "sha256": "66e5de61740baeea1c5e5fe0c6c8ff6db8a3b56a9d2e8495c79c155e007b3423"
     },
     {
       "file": "nordic-generation.csv",
@@ -197,13 +197,13 @@
     },
     {
       "file": "physical-exchange.csv",
-      "bytes": 402,
-      "sha256": "9b6f8971820088140346e6d6dcf4be823e128d9e07a9cea681de122f3e04199d"
+      "bytes": 401,
+      "sha256": "a50726858046fcc91710a6364391198508b5096367ced4b695397b5e58e184f3"
     },
     {
       "file": "reservoirs.csv",
-      "bytes": 807221,
-      "sha256": "cb2a1c8d5e2afd1c34fbcfad23e7e62126615c610f74b45f954836a397184db6"
+      "bytes": 807711,
+      "sha256": "8f0a6748e50b290e8a3a9efbd9a3107d9e6ee40e3ab92a483ee1b9892805903c"
     }
   ]
 }

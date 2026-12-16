@@ -1,8 +1,8 @@
 {
   "period": "2026-12-15",
   "unit": "MWh",
-  "production": 402849.0,
-  "consumption": 475517.0,
+  "production": 402830.0,
+  "consumption": 475501.0,
   "net_exports_to_denmark": -19162.02,
   "provider": "Statnett",
   "title": "Data from the power system. Production and consumption. Imports and exports.",

@@ -1,9 +1,9 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
   "status": "current",
-  "checkedAt": "2026-12-16T06:17:38Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-16T06:17:40Z",
-  "lastCompleteVerificationAt": "2026-12-16T06:17:38Z",
+  "checkedAt": "2026-12-16T18:22:20Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-16T18:22:22Z",
+  "lastCompleteVerificationAt": "2026-12-16T18:22:20Z",
   "requestedThrough": "2026-12-15",
   "firstCompleteDay": "2021-11-01",
   "lastCompleteDay": "2026-12-15",
@@ -19,9 +19,7 @@
   "timezone": "Europe/Oslo",
   "revisionDays": 15,
   "verifiedDaysThisRun": 15,
-  "addedDates": [
-    "2026-12-15"
-  ],
+  "addedDates": [],
   "revisedDates": [],
   "incompleteSourceDays": [],
   "unpublishedDates": [],
@@ -30,7 +28,7 @@
     {
       "from": "2026-12-01",
       "stopExclusive": "2026-12-16",
-      "observedAt": "2026-12-16T06:17:40Z",
+      "observedAt": "2026-12-16T18:22:22Z",
       "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-11-30T23%3A00%3A00.000Z&end=2026-12-15T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
       "sourceSha256": "74fdda2409ac99ed7ae82969cf2098ac533ab1cd721c6aa44d41d1d6f2ae82c3",
       "sourceAreaRows": 7200,

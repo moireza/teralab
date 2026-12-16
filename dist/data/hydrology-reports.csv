@@ -1,10 +1,4 @@
 area,weekEnding,published,forecastWeekEnding,source,precipTwh,precipPctNormal,forecastPrecipTwh,forecastPrecipPctNormal,inflowTwh,inflowPctNormal,forecastInflowTwh,forecastInflowPctNormal,yearToDatePrecipTwh,yearToDatePrecipDeviationTwh,yearToDateInflowTwh,yearToDateInflowDeviationTwh,balanceTwh,reservoirDeviationTwh,snowSoilGroundwaterDeviationTwh,balanceChangeTwh
-NO,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,2.3,93.0,2.6,95.0,2.0,70.0,2.8,97.0,63.2,-16.4,81.5,-21.4,-14.5,-13.7,-0.8,0.0
-NO1,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,0.0,,0.2,62.0,0.3,87.0,0.3,88.0,7.3,-2.2,10.8,-1.3,-1.1,-0.9,-0.2,-0.2
-NO2,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,0.8,101.0,0.6,70.0,0.5,57.0,0.7,79.0,17.1,-7.4,24.2,-6.2,-10.6,-10.3,-0.4,0.1
-NO3,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,0.4,99.0,0.6,141.0,0.3,70.0,0.6,135.0,10.2,-3.8,10.6,-7.5,-1.8,-1.7,-0.1,0.1
-NO4,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,0.5,145.0,0.4,97.0,0.4,89.0,0.4,80.0,13.2,-0.6,17.1,-1.2,2.6,2.4,0.2,0.0
-NO5,2026-09-06,2026-09-09,2026-09-13,https://www.nve.no/media/20395/2026_36_kraftsituasjonen_oppdatert_21092026.pdf,0.6,99.0,0.7,114.0,0.5,65.0,0.8,107.0,15.4,-2.5,18.8,-5.2,-3.3,-3.1,-0.2,0.1
 NO,2026-09-13,2026-09-16,2026-09-20,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf,2.6,94.0,3.9,126.0,2.7,96.0,2.5,85.0,65.8,-16.5,84.2,-21.6,-14.7,-13.9,-0.8,-0.2
 NO1,2026-09-13,2026-09-16,2026-09-20,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf,0.2,63.0,0.5,117.0,0.2,74.0,0.2,65.0,7.5,-2.3,11.1,-1.3,-1.2,-0.9,-0.3,-0.1
 NO2,2026-09-13,2026-09-16,2026-09-20,https://www.nve.no/media/20346/2026_37_kraftsituasjonen.pdf,0.7,81.0,1.4,132.0,0.9,114.0,0.7,83.0,17.8,-7.6,25.1,-6.2,-10.8,-10.4,-0.4,-0.1
@@ -83,3 +77,9 @@ NO2,2026-12-06,2026-12-09,2026-12-13,https://www.nve.no/media/20636/2026_49_kraf
 NO3,2026-12-06,2026-12-09,2026-12-13,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf,0.8,136.0,0.8,127.0,0.4,165.0,0.3,125.0,16.3,-4.7,14.8,-8.2,-2.3,-0.7,-1.6,0.2
 NO4,2026-12-06,2026-12-09,2026-12-13,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf,1.6,297.0,0.6,107.0,0.4,193.0,0.5,249.0,20.2,-0.5,22.6,-0.6,2.8,3.1,-0.3,0.9
 NO5,2026-12-06,2026-12-09,2026-12-13,https://www.nve.no/media/20636/2026_49_kraftsituasjonen.pdf,0.8,94.0,0.4,44.0,0.4,121.0,0.2,55.0,24.7,-3.1,26.1,-5.3,-5.0,-2.9,-2.1,-0.3
+NO,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,2.4,66.0,4.0,105.0,1.0,69.0,1.1,79.0,103.7,-22.7,114.2,-21.6,-20.3,-11.1,-9.2,-0.9
+NO1,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,0.2,51.0,0.6,183.0,0.1,67.0,0.1,93.0,11.7,-3.2,14.6,-1.0,-1.9,-0.7,-1.3,-0.2
+NO2,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,0.5,39.0,1.5,113.0,0.2,40.0,0.4,63.0,29.1,-11.0,35.5,-6.5,-13.3,-9.8,-3.4,-0.4
+NO3,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,0.8,123.0,0.6,89.0,0.2,100.0,0.2,110.0,17.0,-4.6,15.0,-8.2,-2.2,-0.7,-1.5,0.1
+NO4,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,0.5,89.0,0.4,61.0,0.3,151.0,0.2,103.0,20.7,-0.5,22.9,-0.5,2.6,3.3,-0.6,-0.1
+NO5,2026-12-13,2026-12-16,2026-12-20,https://www.nve.no/media/20651/2026_50_kraftsituasjonen.pdf,0.5,55.0,0.9,106.0,0.1,51.0,0.2,62.0,25.2,-3.4,26.3,-5.3,-5.3,-2.9,-2.4,-0.3
