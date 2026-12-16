@@ -14,8 +14,8 @@
       "modified": "2026-12-16T06:18:43+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "c9a176d52fe4c8775f12c5847808aeb26a7d9ef2a806f2e0ab305824e891534a",
-      "modified": "2026-12-16T06:18:43+00:00"
+      "sha256": "fd48294d25bc5550512b0185fb5f247d7900c700e4f547192a249f2c48d1b14b",
+      "modified": "2026-12-16T11:04:29+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "f56b09ee6173517a210b61fcfd86499597ad055d361715cca713b7c6bc58c0c2",
@@ -120,6 +120,10 @@
     "/forecasts/norway/2026-12-17/": {
       "sha256": "15c5250a95424672976c79ed07ad473f85f0cb0761ae4dd76f18107749b6e235",
       "modified": "2026-12-15T18:20:53+00:00"
+    },
+    "/forecasts/research-models/": {
+      "sha256": "85797e7997a06d9b2b962ead4484c0c29008f2fea105599d5c3b4b5b4f148f6d",
+      "modified": "2026-12-16T11:04:29+00:00"
     },
     "/": {
       "sha256": "5032f503a84b47e18aa0b152486929bb78aba39636e00daa2aca1115537a7d74",

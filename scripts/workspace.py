@@ -72,6 +72,7 @@ PAGES = {
     "overview": ("Oversikt", "/", "overview", "Arbeidsområde", "home briefing dashboard market pulse hjem oversikt dagens marked"),
     "forecast": ("Prognosesporing", "/forecasts/", "forecast", "Arbeidsområde", "live day-ahead price forecasts accuracy win rate ledger Norway national all areas prisprognose døgnmarkedet treffsikkerhet nøyaktighet Norge alle prisområder"),
     "modelportfolios": ("Modellnøyaktighet", "/forecasts/model-portfolios/", "layers", "Prognoser", "model portfolios live scores historical accuracy individual models LASSO XGBoost LightGBM NBEATSx Nordic MLP combinations blends regimes Chronos quantile forest portfolio win rate P10 P90 3D paper procurement Norway modeller nøyaktighet resultater kombinasjoner modellensemble Norge"),
+    "researchmodels": ("Forskningsmodeller", "/forecasts/research-models/", "book", "Prognoser", "research models statistical LASSO autoregression seasonal component hourly factors additive model GAM quantile regression averaging P10 P90 forskningsmodeller additiv modell statistiske modeller sesongkomponent timeprisfaktorer kvantilsnitt prisintervall"),
     "dated": ("Daterte prognoser", f"/forecasts/norway/{NATIONAL}/" if NATIONAL else "/forecasts/", "file", "Prognoser", "dated daily national forecast record archive NO1 NO2 NO3 NO4 NO5 history daterte daglige prognoser arkiv historikk"),
     "hourly": ("Timesrekord for NO2", f"/forecasts/no2/{HOURLY}/" if HOURLY else "/forecasts/no2/", "clock", "Prognoser", "dated NO2 hourly study auction record ensemble Kristiansand timer auksjon rekord modellensemble"),
     "prices": ("Spotpriser", "/market/prices/", "trade", "Markeder", "day ahead wholesale electricity history NOK EUR spotpris strømpris døgnmarkedet grossist historikk kroner euro"),
@@ -160,7 +161,7 @@ def group(label, icon, keys, current, path=""):
 def navigation(current, path=""):
     return ('<nav class="rail-nav" aria-label="Navigasjon for arbeidsområdet"><p class="rail-label">Arbeidsområde</p>'
             + nav_item("overview", current)
-            + group("Prognosesporing", "forecast", ["forecast","modelportfolios","dated","hourly"], current, path)
+            + group("Prognosesporing", "forecast", ["forecast","modelportfolios","researchmodels","dated","hourly"], current, path)
             + group("Markeder", "markets", ["prices","reservoirs","weather","system","balancing"], current, path)
             + group("Forskning", "research", ["weatherproof","models","catalogue","portfolio","literature","evidence"], current)
             + '<p class="rail-label">Ressurser</p>' + nav_item("products", current)

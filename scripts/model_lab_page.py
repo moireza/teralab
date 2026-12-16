@@ -11,6 +11,7 @@ from workspace import oslo_time
 from individual_forecasts import attach_individuals, live_standing, point_table, single_history, skill_text, times
 from procurement_view import procurement_view
 from reference_page import interval_table, reference_card, reference_study
+from research_page import research_models_page
 from research.regional.combination_rules import ARCHITECTURES, CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, paper_day, summarize
@@ -295,6 +296,7 @@ def model_lab_page(regional):
         anchor="historical-accuracy"))
     reference = reference_study(individual, later)
     parts.append(reference_card(reference))
+    research_models_page(individual)
     details=table(["Enkeltmodell",*ZONES],[[LABELS[m],*[num(study["test"]["models"][m]["zones"][z]) for z in ZONES]]
                                                for m in INDIVIDUALS])
     wins=study["test"]["models"]

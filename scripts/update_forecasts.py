@@ -110,6 +110,21 @@ def reference_jobs(python, local):
     return results + [run_task("Extend OLS reference replay", [sys.executable, str(cli), "backfill"])]
 
 
+def research_jobs(python, local):
+    """The research models read the eSett archive and the NO2 auction archive, so they run after both are refreshed."""
+    cli = RESEARCH / "regional/research_ledger.py"
+    target = (local.date() + timedelta(days=2 if local.hour >= 13 else 1)).isoformat()
+    label = "Issue research models " + target
+    results = [run_task("Extend research model replay", [python, str(cli), "backfill"])]
+    if (DATA / "research" / (target + ".research.forecast.json")).exists():
+        results.append({"step": label, "status": "already-issued"})
+    elif local.hour == 12:
+        results.append({"step": label, "status": "cutoff-passed"})
+    else:
+        results.append(run_task(label, [python, str(cli), "issue", target]))
+    return results
+
+
 def issue_and_score(python, options):
     now = clock()
     local = now.astimezone(OSLO)
@@ -175,6 +190,7 @@ def issue_and_score(python, options):
         else:
             step["status"] = "failed"
         results.append(step)
+    results.extend(research_jobs(python, local))
     if options.audit_origin == "scheduled":
         assert options.skip_receipt is False
     if not options.skip_receipt:

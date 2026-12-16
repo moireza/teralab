@@ -61,12 +61,12 @@ def matched_rows(individual):
     return {d: z for d, z in sorted(out.items()) if len(z) == len(ZONES)}, replay
 
 
-def summary(days):
+def summary(days, models=(*REFERENCES, *MODELS)):
     """MAE, bias, skill and win share against the previous day for every model over the given days."""
     cells = [row for zones in days.values() for row in zones.values()]
     base = fmean(abs(r["previousDay"] - r["actual"]) for r in cells)
     out = {}
-    for m in (*REFERENCES, *MODELS):
+    for m in models:
         errors = [r[m] - r["actual"] for r in cells]
         mae = fmean(abs(x) for x in errors)
         wins = sum(abs(x) < abs(r["previousDay"] - r["actual"]) - 1e-8 for x, r in zip(errors, cells))
@@ -178,11 +178,11 @@ def pct(v):
     return ("+" if v > 0 else "") + snum(v, 1) + " %"
 
 
-def results_table(period):
+def results_table(period, names=NAMES):
     scores = period["models"]
     order = sorted(scores, key=lambda m: scores[m]["mae"])
     return table(["Modell", "MAE · EUR/MWh", "Mot forrige døgn", "Seiersandel", "Systematisk feil", "Vurdering"],
-                 [[NAMES[m], snum(s["mae"], 2), pct(s["skillVsPreviousDay"]) if m != "previousDay" else "Referanse",
+                 [[names[m], snum(s["mae"], 2), pct(s["skillVsPreviousDay"]) if m != "previousDay" else "Referanse",
                    snum(100 * s["winShareVsPreviousDay"], 1) + " %" if m != "previousDay" else "",
                    ("+" if s["bias"] > 0 else "") + snum(s["bias"], 2),
                    rating(s["skillVsPreviousDay"]).replace(" ", "\u00a0") if m != "previousDay" else "Referanse"] for m in order for s in [scores[m]]])
@@ -220,7 +220,7 @@ def reference_card(study):
     else:
         state = "Første daterte utgivelse kommer med neste daglige kjøring"
     body += f'<p><strong>Løpende</strong> · {e(state)}</p>'
-    links = [("Alle døgn i tilbakeregningen", "/data/reference-backtest.csv"), ("Resultatkort", "/data/reference-scorecard.json")]
+    links = [("Alle døgn i tilbakeregningen", "/data/reference-backtest.csv"), ("Resultatkort", "/data/reference-scorecard.json"), ("Forskningsmodeller", "/forecasts/research-models/")]
     if live["records"]:
         links.append(("Siste daterte OLS-prognose", live["records"][-1]["forecastPath"]))
     return card("Referansemodeller", body + linkrow(links), span(later) + " · Fem prisområder", anchor="reference-models")
