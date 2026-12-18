@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "type": "regional_score",
+  "modelVersion": "regional-v2.0",
+  "target": "2026-12-17",
+  "scoredAt": "2026-12-18T06:17:48.917257+00:00",
+  "unit": "EUR/MWh",
+  "zoneOrder": [
+    "NO1",
+    "NO2",
+    "NO3",
+    "NO4",
+    "NO5"
+  ],
+  "zones": {
+    "NO1": {
+      "actual": 178.209896,
+      "forecast": 159.5817,
+      "absoluteError": 18.628196,
+      "baselineAbsoluteError": 13.729796,
+      "modelAbsoluteErrors": {
+        "lasso": 11.732096,
+        "xgboost": 23.042896,
+        "lightgbm": 43.108196,
+        "nbeatsx": 3.370204,
+        "ensemble": 18.628196
+      }
+    },
+    "NO2": {
+      "actual": 177.194896,
+      "forecast": 166.5721,
+      "absoluteError": 10.622796,
+      "baselineAbsoluteError": 4.814096,
+      "modelAbsoluteErrors": {
+        "lasso": 9.653396,
+        "xgboost": 7.991096,
+        "lightgbm": 22.527296,
+        "nbeatsx": 2.319596,
+        "ensemble": 10.622796
+      }
+    },
+    "NO3": {
+      "actual": 169.503854,
+      "forecast": 108.1653,
+      "absoluteError": 61.338554,
+      "baselineAbsoluteError": 81.052154,
+      "modelAbsoluteErrors": {
+        "lasso": 33.893854,
+        "xgboost": 101.830554,
+        "lightgbm": 102.015754,
+        "nbeatsx": 7.614054,
+        "ensemble": 61.338554
+      }
+    },
+    "NO4": {
+      "actual": 73.637083,
+      "forecast": 83.5,
+      "absoluteError": 9.862917,
+      "baselineAbsoluteError": 45.654283,
+      "modelAbsoluteErrors": {
+        "lasso": 2.213517,
+        "xgboost": 22.005383,
+        "lightgbm": 12.609883,
+        "nbeatsx": 71.853417,
+        "ensemble": 9.862917
+      }
+    },
+    "NO5": {
+      "actual": 178.362292,
+      "forecast": 166.9704,
+      "absoluteError": 11.391892,
+      "baselineAbsoluteError": 11.270892,
+      "modelAbsoluteErrors": {
+        "lasso": 4.850092,
+        "xgboost": 17.955092,
+        "lightgbm": 29.421792,
+        "nbeatsx": 6.659508,
+        "ensemble": 11.391892
+      }
+    }
+  },
+  "forecastSha256": "1201555b892c07a9d71e8ab34928ddfd5eb2b7d71a202ea797b1bc9f057697f4",
+  "deliveryHours": 24,
+  "settlementStatus": "First complete all-area eSett reference captured by this scorer; future source revisions are possible.",
+  "source": {
+    "from": "2026-12-17",
+    "through": "2026-12-17",
+    "retrievedAt": "2026-12-18T06:17:48Z",
+    "physicalHours": 24,
+    "nativeIntervalsPerZone": 96,
+    "sourceRequests": [
+      {
+        "from": "2026-12-17",
+        "stopExclusive": "2026-12-18",
+        "observedAt": "2026-12-18T06:17:48Z",
+        "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-16T23%3A00%3A00.000Z&end=2026-12-17T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+        "sourceSha256": "88b2393719f2d73842dd05244dc2b134214c25ab34bbeab7eebef4afeacabcc9",
+        "sourceAreaRows": 480,
+        "usableAreaRows": 480,
+        "invalid": {},
+        "derivedSha256": "d79f8a52f86dec54e7612a6f4f555abdfc04733b587e69af32077c7f85071f09"
+      }
+    ],
+    "licence": "CC0 1.0",
+    "derivedSha256": "73e07cc34b237d7abe060620da2ca350d7e57c924d305c5772e9099c9450931b"
+  }
+}
