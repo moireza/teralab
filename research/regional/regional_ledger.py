@@ -6,12 +6,12 @@ import hashlib
 import json
 import math
 import os
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import urlencode
 
 from regional_model import (
     LOOKBACK,
@@ -27,9 +27,12 @@ from regional_model import (
     windows,
 )
 from regional_study import HERE, OSLO, digest
-from build_regional_inputs import build, fetch
+from build_regional_inputs import build
 import numpy as np
 import pandas as pd
+
+sys.path.append(str(HERE.parent))
+from no2_prices import report as no2_report
 
 FROZEN = {
     "regional": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
@@ -136,27 +139,13 @@ def settled(first, last):
 
 
 def no2(first, last):
-    url = "https://api.energy-charts.info/v2/price?" + urlencode(
-        {"bzn": "NO2", "start": str(first), "end": str(last)}
-    )
-    raw = fetch(url)
-    report = json.loads(raw)
+    report, url, raw = no2_report(first, last)
     retrieved = timestamp()
-    licence = report.get("license", "")
-    if (
-        report.get("bidding_zone") != "NO2"
-        or report.get("unit", "").replace(" ", "") != "EUR/MWh"
-        or "CC BY 4.0" not in licence
-        or "Bundesnetzagentur | SMARD.de" not in licence
-    ):
-        raise ValueError("Unexpected NO2 source, usage terms or units")
     obs = pd.Series(
         [r["values"]["day_ahead_price"] for r in report["data"]],
         index=pd.to_datetime([r["timestamp"] for r in report["data"]], utc=True),
         dtype=float,
     )
-    if obs.index.has_duplicates:
-        raise ValueError("Duplicate cleared NO2 quarter")
     expected = pd.date_range(
         clock(first, 0), clock(last + DAY, 0), freq="15min", inclusive="left"
     ).tz_convert("UTC")
@@ -171,10 +160,11 @@ def no2(first, last):
         "reportedAuctionDate": str(last - DAY),
         "retrievedAt": retrieved,
         "sourceGeneratedAt": report.get("generated_at"),
+        "provider": report["provider"],
         "source": url,
         "rawSha256": rawhash(raw),
         "nativeIntervals": len(obs),
-        "licence": licence,
+        "licence": report["license"],
     }
 
 
@@ -284,11 +274,12 @@ def issue(args):
         "inputs": data,
         "modelNames": MODEL_LABELS,
         "codeSha256": {
-            x: digest(HERE / x)
+            x.name: digest(x)
             for x in [
-                "regional_model.py",
-                "regional_ledger.py",
-                "build_regional_inputs.py",
+                HERE / "regional_model.py",
+                HERE / "regional_ledger.py",
+                HERE / "build_regional_inputs.py",
+                HERE.parent / "no2_prices.py",
             ]
         },
     }

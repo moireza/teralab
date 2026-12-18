@@ -117,7 +117,7 @@ def catalogue(m,w):
     groups=''
     for title,items in resources:
         groups+=disclosure(title,'<div class="catalog">'+''.join('<div class="downloadrow"><div>'+href(label,'/data/'+file,'textlink')+'</div><span>'+e(desc)+'</span></div>' for label,file,desc in items)+'</div>')
-    src=[(nb(a['name']),nb(a['coverage']),nb(a['license']),a['url']) for a in m['sources'] if a['status']=='Downloaded']
+    src=[(nb(a['name']),nb(a['coverage']),nb(a['license']),a['url']) for a in m['sources'] if a['status'] in ('Downloaded','Retained')]
     src+=[('TeraLab','Prisprognoser, modellresultater og innkjøpsresultater','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/')]
     src+=[('Bundesnetzagentur via Fraunhofer ISE','Opprinnelige NO2-auksjoner og aggregater per leveringsdøgn','CC BY 4.0','https://www.smard.de/en/datennutzung'),('eSett','Prishistorikk for alle prisområder og avregningsreferanser utledet fra ubalansefelt','CC0','https://opendata.esett.com/'),('Energinet','Femminutters kraftflyt på Skagerrak','CC BY 4.0','https://www.energidataservice.dk/terms-and-conditions'),('SSB / Statistics Sweden','Månedlig kraftbalanse og kraftflyt, kvartalsvis sluttbrukerstatistikk','CC BY 4.0','https://www.ssb.no/en/omssb/bruk-av-statistikk'),('Statnett','Driftsbalanse, hoveddashbord og daterte publiserte fakta','Kildefestede tall og offisielle lenker','https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/')]
     src+=[(nb(x['name']),nb(x['data']),'CC BY 4.0',x['url']) for x in w['provenance']]+[('DWD ICON-EU via Open-Meteo','Værdata med faste varslingstider på 72 timer til prismodellene for NO2','CC BY 4.0','https://open-meteo.com/en/docs/previous-runs-api')]

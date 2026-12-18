@@ -6,18 +6,21 @@ import datetime as dt
 import hashlib
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
-from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
-from prepare_price_data import PRICE_CREDIT, get_json, weather
+from prepare_price_data import weather_or_blank
 from run_price_models import AREA, IDS, SPLIT, local_hours, market_days, train_models
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parent))
+from no2_prices import report as no2_report
+
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
 
 
@@ -47,17 +50,9 @@ def write_new(path, payload):
 
 
 def auction_prices(first, last):
-    query = urlencode({"bzn": "NO2", "start": first.isoformat(), "end": last.isoformat()})
-    endpoint = "https://api.energy-charts.info/v2/price?" + query
-    data = get_json(endpoint)
-    if data.get("bidding_zone") != "NO2" or "MWh" not in data.get("unit", ""):
-        raise ValueError("Unexpected market or unit.")
-    if "CC BY 4.0" not in data.get("license", "") or PRICE_CREDIT not in data["license"]:
-        raise ValueError("Review the changed data licence before publishing.")
+    data, endpoint, _ = no2_report(first, last)
     starts = pd.to_datetime([r["timestamp"] for r in data["data"]], utc=True)
     values = pd.Series([r["values"]["day_ahead_price"] for r in data["data"]], index=starts, dtype=float)
-    if not values.index.is_unique:
-        raise ValueError("Duplicate auction interval.")
     hours = pd.date_range(
         pd.Timestamp(first, tz=AREA),
         pd.Timestamp(last, tz=AREA) + pd.DateOffset(days=1),
@@ -71,6 +66,7 @@ def auction_prices(first, last):
             "A required NO2 auction interval is missing. Retry after the upstream publication."
         )
     meta = {
+        "provider": data["provider"],
         "url": endpoint,
         "sourceGeneratedAt": data.get("generated_at"),
         "license": data["license"],
@@ -110,8 +106,8 @@ def issue(target, args):
     previous = target - dt.timedelta(days=1)
     price, meta = auction_prices(start, previous)
     args.cache.mkdir(exist_ok=True, parents=True)
-    wx = weather(
-        (pd.Timestamp(start) - pd.Timedelta(days=1), pd.Timestamp(target), args.weather_base, args.cache)
+    wx, has_weather = weather_or_blank(
+        (pd.Timestamp(start) - pd.Timedelta(days=1), pd.Timestamp(target), args.weather_base, args.cache), target
     )
     recent = pd.concat([price, wx], axis=1)
     recent = recent.loc[
@@ -130,7 +126,7 @@ def issue(target, args):
             for i in range(7, len(dates))
             if dates[i] >= pd.Timestamp("2024-02-01")
             and valid[i - 7 : i].all()
-            and coverage[i] >= 0.9
+            and (coverage[i] >= 0.9 or not has_weather and dates[i].date() == target)
             and ((valid[i] and dates[i] < pd.Timestamp(SPLIT)) or dates[i].date() == target)
         ]
     )
@@ -138,7 +134,7 @@ def issue(target, args):
     future = np.flatnonzero(dates[selected].date == target)
     if len(future) != 1 or valid[selected[future[0]]]:
         raise ValueError("Target has insufficient data or is already part of the price archive.")
-    estimates, hourly = train_models(dates, selected, prices, w, weights, truth, train, True)
+    estimates, hourly = train_models(dates, selected, prices, w, weights, truth, train, has_weather)
     j = future[0]
     origin = pd.Timestamp.now(tz="UTC")
     cutoff = checked_deadline(target, origin)
@@ -188,7 +184,8 @@ def issue(target, args):
         "trainingInputSHA256": sha256(args.inputs.read_bytes()),
         "recentWindowSHA256": sha256(recent.to_csv().encode()),
         "priceSource": meta,
-        "weatherSource": "DWD ICON-EU via Open-Meteo · 72-hour lead",
+        # Without forecast weather the four models use price and calendar inputs, the specification tested beside them.
+        "weatherSource": "DWD ICON-EU via Open-Meteo · 72-hour lead" if has_weather else None,
         "weatherRunUpperBoundUTC": (
             local_hours(target)[-1].tz_convert("UTC") - pd.Timedelta(hours=72)
         ).isoformat(),

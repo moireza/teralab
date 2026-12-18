@@ -637,6 +637,7 @@ def main():
     parser.add_argument("--as-of", type=date.fromisoformat, default=date(2026, 12, 5))
     parser.add_argument("--out", type=Path, default=Path("release"))
     parser.add_argument("--cache", type=Path, default=Path(".market-cache"))
+    parser.add_argument("--previous", type=Path, help="Published release whose border flows are kept when their provider is unavailable")
     args = parser.parse_args()
     cutoff, out, cache = args.as_of, args.out, args.cache
     cache.mkdir(parents=True, exist_ok=True)
@@ -670,10 +671,22 @@ def main():
         dict(country="no", start=first, end=end)
     )
     flow_file = f"physical-{first}-{end}.json"
-    flow_bytes = cached(flow_url, cache, flow_file)
-    urls["physicalFlow"] = flow_url
-    raw["physicalFlow"] = flow_bytes
-    physical = physical_exchange(json.loads(flow_bytes), first, end, out)
+    flow_status = "Downloaded"
+    try:
+        flow_bytes = cached(flow_url, cache, flow_file)
+        physical = physical_exchange(json.loads(flow_bytes), first, end, out)
+        urls["physicalFlow"] = flow_url
+        raw["physicalFlow"] = flow_bytes
+    except (OSError, ValueError, KeyError) as error:
+        # No open source has all six borders, so keep the last published week under its own date.
+        if args.previous is None:
+            raise
+        print(f"Kept the published border flows ({type(error).__name__})")
+        published = json.loads((args.previous / "market.json").read_text(encoding="utf-8"))
+        physical = published["physicalExchange"]
+        flow_url = next(s["api"] for s in published["sources"] if s["id"] == "flows")
+        flow_status = "Retained"
+        to_csv(out, "physical-exchange.csv", physical["rows"])
     areas = {}
     for area, title in NAMES.items():
         areas[area] = dict(
@@ -749,7 +762,7 @@ def main():
             api=flow_url,
             license="CC BY 4.0",
             terms="https://api.energy-charts.info/",
-            status="Downloaded",
+            status=flow_status,
         ),
         dict(
             id="statnett",

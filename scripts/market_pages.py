@@ -1,7 +1,7 @@
 """Static Norwegian market and Nordic system pages backed by the released data."""
 
 import csv
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 
 import ui
@@ -57,6 +57,13 @@ def iso_week(label):
 
 def week_label(p):
     return f"{iso_week(p['label'])} · {ui.day(p['start'])} til {ui.day(p['end'])}"
+
+
+def flow_period(m):
+    """The week of the border flows. It trails the market week when their provider was unavailable."""
+    end = date.fromisoformat(m["physicalExchange"]["weekEnding"])
+    year, week, _ = end.isocalendar()
+    return {"label": f"{year}-W{week:02}", "start": (end - timedelta(days=6)).isoformat(), "end": end.isoformat()}
 
 
 def source_url(m, key):
@@ -489,7 +496,7 @@ def physical_panel(m):
                 ("Energy-Charts fra Fraunhofer ISE", source_url(m, "flows")),
             ]
         ),
-        week_label(m["period"]),
+        week_label(flow_period(m)),
     )
 
 
@@ -784,11 +791,12 @@ def crosschecks(m, system, operation):
         ),
         (
             "Nettoeksport til Sverige",
-            iso_week(m["period"]["label"]),
+            iso_week(flow_period(m)["label"]),
             "Fysisk kraftflyt",
             border["netExportGwh"],
             "Elhub, målere",
-            sum(r["netExportGwh"] for r in swedish_meters),
+            # The meters cover the market week, so they match only flows of the same week.
+            sum(r["netExportGwh"] for r in swedish_meters) if flow_period(m)["end"] == m["period"]["end"] else None,
         ),
         (
             "Produksjon i Norge",
@@ -901,7 +909,7 @@ def system_page(m):
                     "Ukentlig nettoeksport",
                     fmt(f["netExportGwh"], 2),
                     "GWh",
-                    iso_week(p["label"]) + " · seks grenser mot utlandet",
+                    iso_week(flow_period(m)["label"]) + " · seks grenser mot utlandet",
                 ),
                 (
                     "Månedlig produksjon",

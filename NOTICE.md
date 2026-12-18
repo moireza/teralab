@@ -7,7 +7,7 @@ TeraLab, originally Norway Power Observatory, was created by Mohammad Allahdadi.
 | TeraLab price forecasts, model scores and procurement results | TeraLab | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Norwegian reservoir statistics, shapes and hydrological data | NVE | [Reservoir API and NLOD](https://api.nve.no/doc/magasinstatistikk) and [hydrology](https://www.nve.no/energi/analyser-og-statistikk/hydrologiske-data-til-kraftsituasjonsrapporten/) |
 | Regional metering, grid losses and Norgespris | Elhub | [Data catalogue, CC BY 4.0](https://elhub.no/data-og-innsikt/datakatalog) |
-| Native NO2 spot prices | Bundesnetzagentur / SMARD.de via Fraunhofer ISE Energy-Charts | [CC BY 4.0](https://www.smard.de/en/datennutzung) |
+| Native NO2 spot prices | Bundesnetzagentur / SMARD.de via Fraunhofer ISE Energy-Charts, or directly from SMARD.de when it is unavailable | [CC BY 4.0](https://www.smard.de/en/datennutzung) |
 | Cross-border physical flows | The sources listed by Fraunhofer ISE Energy-Charts | Dataset attribution in `dist/data/market.json` and `dist/data/market-provenance.json` |
 | Norwegian imbalance settlement prices, volumes, and historical area-price references | eSett | [CC0](https://opendata.esett.com/terms) |
 | Regional model portfolios and probability bounds | TeraLab, using scikit-learn, Zillow quantile-forest and Amazon Chronos-Bolt Tiny | TeraLab's MLP is an independent adaptation of the published Nordic benchmark. scikit-learn is BSD-3-Clause. Zillow's implementation and Amazon's pinned checkpoint are Apache 2.0. The model cache is downloaded separately. [Evidence, code and weights](research/regional/MODEL-LAB.md) |

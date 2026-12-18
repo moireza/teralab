@@ -6,21 +6,19 @@ import gzip
 import json
 import math
 import shutil
-from time import sleep
-from urllib.error import HTTPError, URLError
 from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+
+from no2_prices import report
 
 OSLO = ZoneInfo("Europe/Oslo")
 START = date(2015, 1, 1)
 STANDARD_CHANGE = date(2025, 10, 1)
-SOURCE = "Bundesnetzagentur | SMARD.de, accessed through Fraunhofer ISE Energy-Charts"
+SOURCE = "Bundesnetzagentur | SMARD.de, accessed through Fraunhofer ISE Energy-Charts, or directly when it is unavailable"
 ENDPOINT = "https://api.energy-charts.info/price"
-CURRENT_ENDPOINT = "https://api.energy-charts.info/v2/price"
 
 
 def stamp(epoch):
@@ -29,25 +27,11 @@ def stamp(epoch):
 
 def load_range(first, last, cache):
     query = "?" + urlencode({"bzn": "NO2", "start": first.isoformat(), "end": last.isoformat()})
-    url = CURRENT_ENDPOINT + query
     key = cache / f"no2_{first}_{last}.json"
     if key.exists():
-        raw = key.read_bytes()
+        obj, url = json.loads(key.read_bytes())
     else:
-        request = Request(url, headers={"User-Agent": "Kraftobservatoriet-OpenResearch/1.0"})
-        for attempt in range(3):
-            try:
-                with urlopen(request, timeout=75) as reply:
-                    raw = reply.read()
-                break
-            except (HTTPError, URLError, TimeoutError) as error:
-                if attempt == 2 or isinstance(error, HTTPError) and error.code not in (429, 500, 502, 503, 504):
-                    raise
-                delay = error.headers.get("Retry-After", "") if isinstance(error, HTTPError) else ""
-                if delay.isdecimal() and int(delay) > 30:
-                    raise
-                sleep(max(3 * (attempt + 1), int(delay) if delay.isdecimal() else 0))
-    obj = json.loads(raw)
+        obj, url, _ = report(first, last, partial=True)
     if obj.get("schema_version") == "2.0":
         if obj.get("bidding_zone") != "NO2":
             raise ValueError(f"Unexpected bidding zone at {url}")
@@ -69,7 +53,7 @@ def load_range(first, last, cache):
     rows = dict(zip(timestamps, prices, strict=True))
     cache.mkdir(exist_ok=True, parents=True)
     if not key.exists():
-        key.write_bytes(raw)
+        key.write_text(json.dumps([obj, url]))
     return rows, {
         "zone": "NO2",
         "url": url,
@@ -93,6 +77,7 @@ def main():
         raise ValueError("Start must precede end.")
     first_fetch = args.start
     source_rows = {}
+    overlap = {}  # published intervals in the refetched days, kept where the new answer has a gap
     requests = []
     if args.previous and (args.previous / "spot.json").is_file():
         previous = json.loads((args.previous / "spot.json").read_text())
@@ -104,10 +89,11 @@ def main():
         with (args.previous / "spot-intervals.csv").open(newline="") as handle:
             for row in csv.DictReader(handle):
                 ts = int(datetime.fromisoformat(row["delivery_start_utc"]).timestamp())
-                if ts >= threshold:
-                    continue
-                if row["bidding_zone"] != "NO2" or ts in source_rows:
+                if row["bidding_zone"] != "NO2" or ts in source_rows or ts in overlap:
                     raise ValueError("Invalid retained NO2 archive")
+                if ts >= threshold:
+                    overlap[ts] = float(row["eur_mwh"])
+                    continue
                 source_rows[ts] = float(row["eur_mwh"])
         for req in previous["requests"]:
             used_from = req.get("usedFrom", req["start"])
@@ -125,6 +111,9 @@ def main():
             raise ValueError("Source ranges overlap.")
         source_rows.update(data)
         requests.append(info)
+    for ts, value in overlap.items():
+        if source_rows.get(ts) is None:
+            source_rows[ts] = value
     args.out.mkdir(exist_ok=True, parents=True)
     daily = []
     recent = {}

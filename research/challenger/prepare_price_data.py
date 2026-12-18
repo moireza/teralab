@@ -6,6 +6,7 @@ import gzip
 import json
 import os
 import time
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -66,6 +67,23 @@ def weather(args):
         )
         frames.append(f)
     return pd.concat(frames, axis=1)
+
+
+def weather_or_blank(args, target):
+    """(forecast weather, True). When the provider still gives none after the retries in get_json, blank columns and
+    False, so the forecast is issued from prices and the calendar. Weather lowers the error by about a tenth, but a
+    forecast without it is better than none."""
+    try:
+        found = weather(args)
+        # A blank reply is an outage too. The issuers accept at most a tenth of missing weather on the delivery day.
+        day = pd.date_range(target, pd.Timestamp(target) + pd.DateOffset(days=1), freq="h", inclusive="left", tz=ZONE)
+        if found.reindex(day.tz_convert("UTC")).notna().mean().min() >= 0.9:
+            return found, True
+        raise ValueError("too few values for the delivery day")
+    except (OSError, HTTPException, ValueError, KeyError, TypeError) as error:
+        print(f"Forecast weather is unavailable ({type(error).__name__} {error})")
+    hours = pd.date_range(args[0], args[1] + pd.Timedelta(days=1), freq="h", inclusive="left", tz="UTC")
+    return pd.DataFrame(np.nan, index=hours, columns=[f"{s}_{v}" for s in SITES for v in WEATHER_VARS]), False
 
 
 def main():

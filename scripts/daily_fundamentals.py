@@ -498,6 +498,7 @@ class Snapshot:
             stage,
             "--cache",
             stage / "raw",
+            *(["--previous", self.data] if (self.data / "market.json").exists() else []),
         )
         meta = read(stage / "market-provenance.json")
         m = read(stage / "market.json")
@@ -523,7 +524,10 @@ class Snapshot:
                 "elhubDay": dates["meteringEnd"],
                 "nordicMonth": dates["nordicMonth"],
                 "norgesprisDay": m["areas"]["NO"]["norgespris"]["date"],
+                "flowWeekEnds": m["physicalExchange"]["weekEnding"],
             },
+            # Border flows kept from an earlier week leave the release incomplete, so the next run tries again.
+            m["physicalExchange"]["weekEnding"] < dates["end"],
             waiting=dates["meteringEnd"] < str(self.today - DAY),
         )
 

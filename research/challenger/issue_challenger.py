@@ -5,11 +5,11 @@ import datetime as dt
 import hashlib
 import json
 import os
+import sys
 import tempfile
 import time
 from pathlib import Path
 from importlib.metadata import version
-from urllib.parse import urlencode
 
 # Import the fitted specification first to apply its CPU thread limit.
 from run_challenger import (
@@ -25,9 +25,12 @@ from run_challenger import (
     tabular_frame,
 )
 from price_windows import local_hours, market_days
-from prepare_price_data import PRICE_CREDIT, get_json, weather
+from prepare_price_data import weather_or_blank
 import numpy as np
 import pandas as pd
+
+sys.path.append(str(HERE.parent))
+from no2_prices import CREDIT, report as no2_report
 
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
 TRAINING_FILE_SHA = "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5"
@@ -79,26 +82,12 @@ def atomic_write(path, payload):
 
 
 def prices(first, last):
-    url = "https://api.energy-charts.info/v2/price?" + urlencode(
-        {"bzn": "NO2", "start": first.isoformat(), "end": last.isoformat()}
-    )
-    response = get_json(url)
-    license_text = response.get("license", "")
-    if (
-        response.get("bidding_zone") != "NO2"
-        or response.get("unit") != "EUR / MWh"
-        and response.get("unit", "").replace(" ", "") != "EUR/MWh"
-    ):
-        raise ValueError("The source market or currency unit changed")
-    if "CC BY 4.0" not in license_text or PRICE_CREDIT not in license_text:
-        raise ValueError("The source rights or attribution changed")
+    response, url, _ = no2_report(first, last)
     native = pd.Series(
         [r["values"]["day_ahead_price"] for r in response["data"]],
         index=pd.to_datetime([r["timestamp"] for r in response["data"]], utc=True),
         dtype=float,
     )
-    if not native.index.is_unique:
-        raise ValueError("Duplicate auction interval")
     expected = pd.date_range(
         oslo_wall(first, 0),
         oslo_wall(last + dt.timedelta(days=1), 0),
@@ -109,9 +98,9 @@ def prices(first, last):
     if not np.isfinite(native).all():
         raise ValueError("A cleared auction quarter is missing")
     return native.resample("h").mean().rename("price"), {
-        "source": "Energy-Charts, Bundesnetzagentur | SMARD.de",
+        "source": f"{response['provider']}, {CREDIT}",
         "url": url,
-        "license": license_text,
+        "license": response["license"],
         "sourceGeneratedAt": response.get("generated_at"),
         "firstDelivery": first.isoformat(),
         "lastDelivery": last.isoformat(),
@@ -139,14 +128,16 @@ def live_inputs(target, snapshot, weather_base):
     else:
         p, source = prices(first, last)
         with tempfile.TemporaryDirectory() as temp:
-            wx = weather(
+            wx, has_weather = weather_or_blank(
                 (
                     pd.Timestamp(first) - pd.Timedelta(days=1),
                     pd.Timestamp(target),
                     weather_base,
                     Path(temp),
-                )
+                ),
+                target,
             )
+        source["hasWeather"] = has_weather
         recent = pd.concat([p, wx], axis=1)
         recent = recent.loc[(recent.index >= begin) & (recent.index < end)].copy()
     expected = pd.date_range(begin, end, freq="h", inclusive="left").tz_convert("UTC")
@@ -158,7 +149,7 @@ def live_inputs(target, snapshot, weather_base):
         raise ValueError("The issuance input may contain no settled target-day price")
     if (
         not np.isfinite(recent.loc[~is_target, "price"]).all()
-        or recent.loc[is_target].iloc[:, 1:].notna().mean().min() < 0.90
+        or source.get("hasWeather", True) and recent.loc[is_target].iloc[:, 1:].notna().mean().min() < 0.90
     ):
         raise ValueError(
             "Incomplete cleared history or insufficient archived weather coverage"
@@ -168,7 +159,7 @@ def live_inputs(target, snapshot, weather_base):
     return recent, source
 
 
-def prepare(frozen_path, recent, target):
+def prepare(frozen_path, recent, target, has_weather=True):
     if sha256(frozen_path.read_bytes()) != TRAINING_FILE_SHA:
         raise ValueError(
             "The frozen training snapshot changed. Start a separately versioned experiment."
@@ -188,6 +179,8 @@ def prepare(frozen_path, recent, target):
         np.concatenate([a, b])
         for a, b in zip([p0, w0, q0, y0, c0], [p1, w1, q1, y1, c1])
     ]
+    if not has_weather:
+        w = np.full_like(w, np.nan)  # CatBoost ignores a constant column, so the fit uses prices and the calendar only
     training_context = np.flatnonzero((dates >= START) & (dates < SPLIT))
     recent_targets = np.arange(len(dates) - 4, len(dates))
     rows = np.r_[training_context, recent_targets]
@@ -216,7 +209,8 @@ def issue(args):
             "The registered challenger requires CatBoost 1.2.10 and MLForecast 1.1.0"
         )
     recent, source = live_inputs(t, args.recent_inputs, args.weather_base)
-    frame, centers, weights, prior = prepare(args.inputs, recent, t)
+    has_weather = source.pop("hasWeather", True)
+    frame, centers, weights, prior = prepare(args.inputs, recent, t, has_weather)
     start = time.perf_counter()
     pipe = fit(frame)
     fit_duration = time.perf_counter() - start
@@ -259,7 +253,7 @@ def issue(args):
         },
         "priceSource": source,
         "weatherSource": {
-            "source": "DWD ICON-EU via Open-Meteo",
+            "source": "DWD ICON-EU via Open-Meteo" if has_weather else None,
             "leadHours": 72,
             "endpoint": args.weather_base if not args.recent_inputs else None,
         },
