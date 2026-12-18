@@ -18,6 +18,7 @@ MODELS = {
     "baseline": "Samme ukedag forrige uke",
 }
 OSLO = ZoneInfo("Europe/Oslo")
+VERSION = "no2-four-model-2026-12-v2"  # releases from earlier versions stay listed but leave the ranking
 MIN_SCORED = 30
 START = date(2026, 12, 7)
 WINDOW = 90
@@ -66,7 +67,7 @@ def build_live():
             interval = forecast["empiricalInterval90"]
             scored_intervals += 1
             covered_intervals += interval["lower"] <= scored["actual"] <= interval["upper"]
-        releases.append({"date": str(d), "issuedAt": forecast["origin"], "cutoff": cutoff.isoformat(), "models": forecast["models"],
+        releases.append({"date": str(d), "version": forecast.get("modelVersion"), "issuedAt": forecast["origin"], "cutoff": cutoff.isoformat(), "models": forecast["models"],
                          "actual": scored["actual"] if scored else None, "scoredAt": scored["scoredAt"] if scored else None,
                          "forecastPath": "/data/forward/" + path.name, "scorePath": "/data/forward/" + outcome.name if scored else None,
                          "sha256": digest, "estimatedRange": forecast.get("empiricalInterval90")})
@@ -76,7 +77,7 @@ def build_live():
     stop = max([date.fromisoformat(p["target"]) for p in runs] + [date.fromisoformat(a) for a in dates] + [START])
     all_days = slugs(START, stop)
     window_days = set(all_days[-WINDOW:])
-    matched = [r for r in outcomes if r["date"] in window_days]
+    matched = [r for r in outcomes if r["date"] in window_days and r["version"] == VERSION]
     scoreboard = [metric(matched, m) for m in MODELS]
     winners = sorted(scoreboard[:5], key=lambda row: row["mae"] if row["mae"] is not None else math.inf)
     top = winners[0] if len(matched) >= MIN_SCORED else None
@@ -88,7 +89,7 @@ def build_live():
                "latest": releases[-1] if releases else None, "lastCompletedRun": runs[-1] if runs else None,
                "recentRuns": runs[-14:][::-1], "leader": top, "metrics": scoreboard, "releases": releases,
                "benchmark": "Gjennomsnittet for forrige leveringsdøgn i norsk tid, som allerede er klarert, fryst ved hver utstedelse.",
-               "ranking": "Lavest gjennomsnittlig absoluttfeil over felles fremoverutfall de siste 90 datoene. Det kreves minst 30 kontrollerte datoer for å utpeke en leder.",
+               "ranking": "Lavest gjennomsnittlig absoluttfeil over felles fremoverutfall de siste 90 datoene, fra modellversjon 2. Det kreves minst 30 kontrollerte datoer for å utpeke en leder.",
                "coverageRule": "Hver dato fra første offentlige utstedelse til siste planlagte måldato teller, også utstedelser som mangler. Utfall som ikke er klare, forblir synlige."}
     (DATA / "live-scorecard.json").write_text(embedded(payload) + "\n")
     with (DATA / "forward-evaluation.csv").open("w", newline="") as stream:

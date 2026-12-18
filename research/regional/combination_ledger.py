@@ -11,7 +11,7 @@ from research.regional.combination_rules import CORE, EXTRA, ZONES, anchor_range
 from research.regional.lab_records import bounds, checked_issue, checked_settlement, digest, timestamp
 
 DATA = ROOT/"dist/data"
-POLICY = "combination-policy-v1.json"
+POLICY = {"regional-v1.0": "combination-policy-v1.json", "regional-v2.0": "combination-policy-v2.json"}
 
 def encode(value):
     return (json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+"\n").encode()
@@ -22,10 +22,11 @@ def expected(target, data):
     extra_path = data/"model-lab"/(label+".lab.forecast.json")
     parent_raw, extra_raw = parent_path.read_bytes(), extra_path.read_bytes()
     trial, original = checked_issue(extra_raw,parent_raw,target)
-    policy_raw = (data/POLICY).read_bytes()
+    name = POLICY[original.get("modelVersion","regional-v1.0")]
+    policy_raw = (data/name).read_bytes()
     policy = json.loads(policy_raw)
     prices = {r["date"]:r["NO2"] for r in original["inputs"]["anchor"]}
-    spread = anchor_range(prices,label)
+    spread = anchor_range(prices,label,policy.get("newestSignalLag",2))
     state, rules = rule_members(policy,spread)
     forecasts = {}
     for zone in ZONES:
@@ -34,7 +35,7 @@ def expected(target, data):
         forecasts[zone] = {name:combine(values,members) for name,members in rules.items()}
     return {"type":"combination_forecast","target":label,"unit":"EUR/MWh","retrospective":False,
             "cutoff":original["auctionCutoff"],"latestComponentAt":trial["origin"],
-            "regionalSha256":digest(parent_raw),"labSha256":digest(extra_raw),"policyPath":"/data/"+POLICY,
+            "regionalSha256":digest(parent_raw),"labSha256":digest(extra_raw),"policyPath":"/data/"+name,
             "policySha256":digest(policy_raw),"no2Range":spread,"state":state,"members":rules,"zones":forecasts}
 
 def validate(record, derived, target):

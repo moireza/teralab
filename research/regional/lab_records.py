@@ -5,10 +5,15 @@ import json
 from math import isfinite
 from zoneinfo import ZoneInfo
 
+from .combination_rules import LIVE_VERSION
 from .lab_metrics import LAB_MODELS, ZONES, allocation, observation
 
 OSLO = ZoneInfo("Europe/Oslo")
 DAY = timedelta(days=1)
+
+def counted(record):
+    """True for a settled release of the current model version. Older releases stay listed but leave the live scores."""
+    return bool(record.get("actuals")) and record.get("version") == LIVE_VERSION
 
 def digest(raw):
     return sha256(raw).hexdigest()
@@ -107,7 +112,7 @@ def read_archive(folder, regional):
                         or not all(isfinite(x) for x in previous.values())):
                     raise ValueError("Mismatched previous-day market comparator")
             rows.extend(linked_rows(issue,parent,settled,previous))
-        records.append({"target":tag,"origin":issue["origin"],"cutoff":issue["auctionCutoff"],
+        records.append({"target":tag,"version":parent.get("modelVersion"),"origin":issue["origin"],"cutoff":issue["auctionCutoff"],
                         "parentOrigin":parent["origin"],"parentSha256":digest(parent_raw),"sha256":digest(raw),
                         "forecastPath":"/data/model-lab/"+path.name,"scorePath":"/data/model-lab/"+score_path.name if score else None,
                         "scoredAt":score["scoredAt"] if score else None,"actuals":score["actuals"] if score else {},

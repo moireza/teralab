@@ -1,5 +1,7 @@
 # A fifth open day-ahead price model for NO2
 
+> Version 1. From delivery on 20 December 2026 the challenger is re-estimated at every issue on the last 728 days, with the same CatBoost settings.
+
 Kraftobservatoriet, by Mohammad Allahdadi, tested Nixtla MLForecast 1.1.0 with CatBoost 1.2.10 against its existing four-model ensemble. The new model reduced mean absolute error by 25.74% versus carrying forward the previous day's price. Its error was 11.10% higher than the ensemble. The comparison covers 365 matched NO2 delivery days in EUR/MWh before taxes, network fees and retail margins.
 
 | Historical forecast | Mean absolute error | Root mean squared error | Median absolute error |

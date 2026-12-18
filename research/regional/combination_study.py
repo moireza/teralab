@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT/"dist/data"
 DISCOVERY_END, TEST_START = "2026-05-10", "2026-06-01"
 assert (date.fromisoformat(TEST_START)-date.fromisoformat(DISCOVERY_END)).days == 22
+ANCHOR = DATA/"spot-daily.csv"
+NEWEST = 1  # version 2 sees the NO2 auction through the day before delivery
 ALL_SUBSETS = [group for k in range(1,8) for group in combinations(sorted(MODELS),k)]
 
 def write_data(path, value):
@@ -38,10 +40,9 @@ def prepare():
             raise ValueError(name)
         return result
     fields = {m:field(m) for m in (*MODELS,"ensemble","previousDayMarket","availableBaseline","actual")}
-    anchor = ROOT/"research/regional/no2-anchor.csv"
-    with anchor.open() as f:
-        prices = {r["date"]:float(r["NO2"]) for r in csv.DictReader(f)}
-    ranges = np.array([anchor_range(prices,d) for d in days])
+    with ANCHOR.open() as f:
+        prices = {r["delivery_date_oslo"]:float(r["mean_eur_mwh"]) for r in csv.DictReader(f)}
+    ranges = np.array([anchor_range(prices,d,NEWEST) for d in days])
     return days, fields, ranges
 
 def choose(errors, mask, candidates=ALL_SUBSETS):
@@ -77,12 +78,12 @@ def run():
     high = ranges>threshold
     low_group, high_group = choose(errors,dev&~high), choose(errors,dev&high)
     best_size = {k:choose(errors,dev,[g for g in ALL_SUBSETS if len(g)==k]) for k in range(1,8)}
-    policy = {"version":"norway-seven-v1","selectionStart":days[0],"selectionEnd":DISCOVERY_END,
+    policy = {"version":"norway-seven-v2","newestSignalLag":NEWEST,"selectionStart":days[0],"selectionEnd":DISCOVERY_END,
               "firstTest":TEST_START,"embargoDays":21,"selection":"Minimum pooled MAE over five equally weighted areas",
               "weights":"Equal within each selected subset", "fixed":list(fixed), "low":list(low_group),"high":list(high_group),
-              "signal":"The range of eight daily NO2 auction prices from D-9 through D-2. High is strictly above the selection-period median.",
+              "signal":"The range of eight daily NO2 auction prices from D-8 through D-1. High is strictly above the selection-period median.",
               "thresholdEURMWh":threshold, "candidates":127}
-    policy_path = DATA/"combination-policy-v1.json"
+    policy_path = DATA/"combination-policy-v2.json"
     if policy_path.exists() and json.loads(policy_path.read_bytes())!=policy:
         raise ValueError("The published selection rule is immutable. A different specification needs a new version.")
     if not policy_path.exists():
@@ -142,7 +143,7 @@ def run():
     summary["paper"]=summarize(matched,MODELS,MODELS)["paper"]
     summary.update(policy=policy, comparisons=contrasts, models=LABELS,
                    policySha256=sha256(policy_path.read_bytes()).hexdigest(),
-                   regimeInputSha256=sha256((ROOT/"research/regional/no2-anchor.csv").read_bytes()).hexdigest(),
+                   regimeInputSha256=sha256(ANCHOR.read_bytes()).hexdigest(),
                    forecastDataSha256=sha256((DATA/"model-lab-backtest.csv.gz").read_bytes()).hexdigest(),
                    bySize=[{"size":k,"members":list(g),"selectionMAE":round(float(errors[g][dev].mean()),5),
                             "testMAE":round(float(errors[g][test].mean()),5)} for k,g in best_size.items()])

@@ -1,4 +1,4 @@
-"""Run the frozen historical comparison and export every matched date and decision."""
+"""Replay the three challengers day by day and export every matched date and decision."""
 import argparse
 import csv
 from collections import defaultdict
@@ -8,11 +8,14 @@ import json
 from pathlib import Path
 from statistics import fmean
 
+from joblib import Parallel, delayed
 import numpy as np
 import pandas as pd
-from regional_model import TEST_START, TEST_END
+import lab_models
+import regional_model
+from regional_model import TEST_START, TEST_END, read_data
 from regional_study import gain_band
-from lab_models import HERE, PROTOCOL, design, file_hash, frozen_data, model_values, predict, versions
+from lab_models import HERE, PROTOCOL, file_hash, model_values, predict, versions
 from lab_metrics import INCUMBENTS, LAB_MODELS, ZONES, observation, paper_day, summarize
 
 DATA = HERE.parents[1] / "dist/data"
@@ -27,12 +30,17 @@ def export_csv(path, header, lines):
             writer.writerow(header)
             writer.writerows(lines)
 
-def run(out):
+def one_day(prices, anchor, target):
+    regional_model.THREADS = lab_models.THREADS = 1  # the days run side by side
+    output = predict(prices, anchor, target)
+    return [model_values(output, z) for z in range(len(ZONES))]
+
+def run(out, jobs):
     out.mkdir(parents=True, exist_ok=True)
-    es, an = frozen_data()
+    sources = DATA/"regional-daily-latest.csv", DATA/"spot-daily.csv"
+    es, an = read_data(*sources)
     dates = pd.date_range(TEST_START, TEST_END)
-    design_matrix = design(es, an, dates)
-    cube = predict(es, an, design_matrix)
+    cube = Parallel(n_jobs=jobs, verbose=5)(delayed(one_day)(es, an, d) for d in dates)
     with (DATA / "regional-backtest.csv").open() as f:
         published = {(r["date"],r["zone"]): r for r in csv.DictReader(f)}
     expected = {(str(t.date()), area) for t in dates for area in ZONES}
@@ -44,9 +52,9 @@ def run(out):
         for z, area in enumerate(ZONES):
             old = published[(day_s,area)]
             y = float(es.at[day,area])
-            if abs(y - float(old["actual"])) > 1e-6 or abs(design_matrix["center"][i,z]-float(old["availableBaseline"]))>0.0001:
-                raise ValueError("Incumbent outcome or cutoff-matched inputs differ")
-            forecasts = model_values(cube, i, z)
+            if abs(y - float(old["actual"])) > 1e-6:
+                raise ValueError("Incumbent outcome differs")
+            forecasts = cube[i][z]
             parent = {m:old[m] for m in (*INCUMBENTS,"previousDayMarket")}
             r = observation(day_s,area,y,forecasts,parent)
             rows.append(r)
@@ -73,9 +81,9 @@ def run(out):
                             "mae": [[round(fmean(abs(r["points"][m]-r["actual"]) for r in monthly[(mo,z)]),4)
                                      for z in ZONES] for mo in months]} for m in VISIBLE}}
     (out/"model-lab-months.json").write_text(json.dumps(panel, indent=2, allow_nan=False)+"\n")
-    study = {"type":"retrospective_fixed_weight_replay","version":PROTOCOL["version"],"dates":PROTOCOL["window"],
+    study = {"type":"retrospective_daily_recalibration_replay","version":PROTOCOL["version"],"dates":PROTOCOL["window"],
              "protocolSha256":file_hash(HERE/"lab_protocol.json"),"versions":versions(),"trainingInputSha256":{
-                 n:file_hash(HERE/n) for n in ("regional-daily.csv","no2-anchor.csv")},
+                 p.name:file_hash(p) for p in sources},
              "sourceLedgers":{"incumbent":file_hash(DATA/"regional-backtest.csv"),"challengers":file_hash(csv_path)},
              "modelNames":PROTOCOL["modelLabels"], **summary}
     (out/"model-lab-study.json").write_text(json.dumps(study,indent=2,allow_nan=False)+"\n")
@@ -85,4 +93,6 @@ def run(out):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,default=DATA)
-    run(parser.parse_args().out)
+    parser.add_argument("--jobs",type=int,default=4)
+    args=parser.parse_args()
+    run(args.out, args.jobs)

@@ -86,6 +86,40 @@ def weather_or_blank(args, target):
     return pd.DataFrame(np.nan, index=hours, columns=[f"{s}_{v}" for s in SITES for v in WEATHER_VARS]), False
 
 
+def recent_inputs(first, target, base, cache, archive_end):
+    """Hourly NO2 prices from the archive end through the day before target, and forecast weather through target.
+
+    The models are re-estimated at every issue, so the days after the frozen file are read here: from the published
+    NO2 archive, which the publisher refreshes first, else from Energy-Charts or SMARD (research/no2_prices.py).
+    Returns (frame, has_weather, price source).
+    """
+    import sys
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
+    from no2_prices import instants, report
+
+    start, last = min(first, archive_end), target - pd.Timedelta(days=1).to_pytimedelta()
+    want = pd.DatetimeIndex(list(instants(start, last)))
+    archive = Path(__file__).resolve().parents[2] / "dist/data/spot-intervals.csv.gz"
+    native = None
+    if archive.is_file():
+        rows = pd.read_csv(archive, usecols=["delivery_start_utc", "eur_mwh"])
+        native = rows.set_index(pd.to_datetime(rows.pop("delivery_start_utc"), utc=True))["eur_mwh"].reindex(want)
+        found = {"provider": "TeraLab NO2 archive", "license": "CC BY 4.0 from Bundesnetzagentur | SMARD.de"}
+        url = "/data/spot-intervals.csv.gz"
+    if native is None or native.isna().any():
+        found, url, raw = report(start, last)
+        native = pd.Series([r["values"]["day_ahead_price"] for r in found["data"]],
+                           index=pd.to_datetime([r["timestamp"] for r in found["data"]], utc=True), dtype=float)
+        if native.index.has_duplicates:
+            raise ValueError("Duplicate auction interval")
+    price = native.resample("h").mean().rename("price")
+    # ponytail: the request grows by a day each day; cut the frozen file forward when it reaches a few months.
+    wx, has_weather = weather_or_blank((pd.Timestamp(start) - pd.Timedelta(days=1), pd.Timestamp(target), base, cache), target)
+    source = {"provider": found["provider"], "url": url, "license": found["license"], "sourceGeneratedAt": found.get("generated_at"),
+              "firstDelivery": start.isoformat(), "lastDeliveryDate": (target - pd.Timedelta(days=1).to_pytimedelta()).isoformat()}
+    return pd.concat([price, wx], axis=1), has_weather, source
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", type=Path, default=Path("cache"))

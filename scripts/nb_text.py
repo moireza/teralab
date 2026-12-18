@@ -82,6 +82,8 @@ NB = {
     "Equal within each selected subset": "Lik vekt innenfor hver valgt gruppe",
     "The range of eight daily NO2 auction prices from D-9 through D-2. High is strictly above the selection-period median.":
         "Spennet i åtte daglige auksjonspriser for NO2 fra D-9 til D-2. Høyt betyr over medianen i utvalgsperioden.",
+    "The range of eight daily NO2 auction prices from D-8 through D-1. High is strictly above the selection-period median.":
+        "Spennet i åtte daglige auksjonspriser for NO2 fra D-8 til D-1. Høyt betyr over medianen i utvalgsperioden.",
     # research/regional/procurement_figures.py: PANELS
     "Net procurement savings": "Netto innkjøpsbesparelse",
     "Net saving": "Netto besparelse",

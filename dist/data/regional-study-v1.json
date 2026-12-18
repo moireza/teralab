@@ -1,0 +1,523 @@
+{
+  "schema": 1,
+  "modelVersion": "regional-v1.0",
+  "modelNames": {
+    "lasso": "Daily LASSO",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "nbeatsx": "NBEATSx",
+    "ensemble": "Equal-weight regional ensemble"
+  },
+  "type": "historical_walk_forward_inputs_fixed_weights",
+  "zoneOrder": [
+    "NO1",
+    "NO2",
+    "NO3",
+    "NO4",
+    "NO5"
+  ],
+  "unit": "EUR/MWh",
+  "period": {
+    "trainStart": "2022-03-01",
+    "trainEnd": "2025-11-10",
+    "trainDays": 1351,
+    "testStart": "2025-12-01",
+    "testEnd": "2026-12-05",
+    "days": 370,
+    "scheduledDays": 370,
+    "zoneDays": 1850,
+    "missingDates": [],
+    "sourceStart": "2021-11-01",
+    "sourceEnd": "2026-12-05",
+    "sourceDays": 1861
+  },
+  "inputSha256": {
+    "regional-daily.csv": "2e8ca3e89346ab1438aab728269cfdc94126619f162df1082eded9901cbfa29a",
+    "no2-anchor.csv": "d77540f8c274144298929f8fa3fb1073c90bdc6e062608bed05e0c78fd41ce2e"
+  },
+  "zones": {
+    "NO1": {
+      "days": 370,
+      "metrics": {
+        "lasso": {
+          "mae": 21.7781,
+          "rmse": 28.2431,
+          "bias": -12.9535
+        },
+        "xgboost": {
+          "mae": 21.652,
+          "rmse": 29.76,
+          "bias": -11.4188
+        },
+        "lightgbm": {
+          "mae": 24.1543,
+          "rmse": 32.067,
+          "bias": -15.6606
+        },
+        "nbeatsx": {
+          "mae": 21.584,
+          "rmse": 29.0313,
+          "bias": -6.7894
+        },
+        "ensemble": {
+          "mae": 21.1362,
+          "rmse": 28.3621,
+          "bias": -11.7056
+        },
+        "availableBaseline": {
+          "mae": 23.2513,
+          "rmse": 31.5302,
+          "bias": -2.2287
+        },
+        "lastEligible": {
+          "mae": 27.5293,
+          "rmse": 36.3942,
+          "bias": -7.1395
+        },
+        "previousDayMarket": {
+          "mae": 15.6583,
+          "rmse": 23.8048,
+          "bias": -0.4006
+        },
+        "previousWeekMarket": {
+          "mae": 24.0352,
+          "rmse": 33.2477,
+          "bias": -2.4124
+        }
+      },
+      "paired": {
+        "availableBaseline": {
+          "maeGain": 2.1151,
+          "meanGainCI95": [
+            0.2347,
+            4.2881
+          ],
+          "wins": 193,
+          "losses": 177,
+          "ties": 0
+        },
+        "lastEligible": {
+          "maeGain": 6.3931,
+          "meanGainCI95": [
+            3.0786,
+            9.4922
+          ],
+          "wins": 231,
+          "losses": 139,
+          "ties": 0
+        },
+        "previousDayMarket": {
+          "maeGain": -5.478,
+          "meanGainCI95": [
+            -8.0712,
+            -3.4616
+          ],
+          "wins": 142,
+          "losses": 228,
+          "ties": 0
+        },
+        "previousWeekMarket": {
+          "maeGain": 2.899,
+          "meanGainCI95": [
+            -0.497,
+            6.0063
+          ],
+          "wins": 192,
+          "losses": 178,
+          "ties": 0
+        }
+      }
+    },
+    "NO2": {
+      "days": 370,
+      "metrics": {
+        "lasso": {
+          "mae": 20.8255,
+          "rmse": 28.2374,
+          "bias": -10.2528
+        },
+        "xgboost": {
+          "mae": 18.4883,
+          "rmse": 25.8529,
+          "bias": -2.3139
+        },
+        "lightgbm": {
+          "mae": 18.6289,
+          "rmse": 25.93,
+          "bias": -3.4083
+        },
+        "nbeatsx": {
+          "mae": 19.3806,
+          "rmse": 27.0636,
+          "bias": -1.1955
+        },
+        "ensemble": {
+          "mae": 18.2917,
+          "rmse": 25.5167,
+          "bias": -4.2926
+        },
+        "availableBaseline": {
+          "mae": 23.2371,
+          "rmse": 32.2698,
+          "bias": -1.2713
+        },
+        "lastEligible": {
+          "mae": 27.0363,
+          "rmse": 36.7076,
+          "bias": -7.6316
+        },
+        "previousDayMarket": {
+          "mae": 16.6356,
+          "rmse": 24.8107,
+          "bias": -0.43
+        },
+        "previousWeekMarket": {
+          "mae": 25.6976,
+          "rmse": 35.7822,
+          "bias": -2.6249
+        }
+      },
+      "paired": {
+        "availableBaseline": {
+          "maeGain": 4.9453,
+          "meanGainCI95": [
+            3.4132,
+            6.8181
+          ],
+          "wins": 240,
+          "losses": 130,
+          "ties": 0
+        },
+        "lastEligible": {
+          "maeGain": 8.7446,
+          "meanGainCI95": [
+            5.802,
+            11.679
+          ],
+          "wins": 236,
+          "losses": 134,
+          "ties": 0
+        },
+        "previousDayMarket": {
+          "maeGain": -1.6561,
+          "meanGainCI95": [
+            -3.3064,
+            -0.4797
+          ],
+          "wins": 167,
+          "losses": 203,
+          "ties": 0
+        },
+        "previousWeekMarket": {
+          "maeGain": 7.4059,
+          "meanGainCI95": [
+            4.3463,
+            10.6206
+          ],
+          "wins": 225,
+          "losses": 145,
+          "ties": 0
+        }
+      }
+    },
+    "NO3": {
+      "days": 370,
+      "metrics": {
+        "lasso": {
+          "mae": 27.2928,
+          "rmse": 35.9125,
+          "bias": -14.3463
+        },
+        "xgboost": {
+          "mae": 30.664,
+          "rmse": 39.7835,
+          "bias": -22.7113
+        },
+        "lightgbm": {
+          "mae": 33.2834,
+          "rmse": 42.8685,
+          "bias": -24.1153
+        },
+        "nbeatsx": {
+          "mae": 29.0267,
+          "rmse": 37.2286,
+          "bias": -6.5293
+        },
+        "ensemble": {
+          "mae": 27.6616,
+          "rmse": 36.1379,
+          "bias": -16.9255
+        },
+        "availableBaseline": {
+          "mae": 29.2241,
+          "rmse": 38.0819,
+          "bias": -2.0816
+        },
+        "lastEligible": {
+          "mae": 30.3436,
+          "rmse": 39.9178,
+          "bias": -5.1006
+        },
+        "previousDayMarket": {
+          "mae": 16.4272,
+          "rmse": 23.5775,
+          "bias": -0.2154
+        },
+        "previousWeekMarket": {
+          "mae": 24.9047,
+          "rmse": 35.3376,
+          "bias": -1.719
+        }
+      },
+      "paired": {
+        "availableBaseline": {
+          "maeGain": 1.5625,
+          "meanGainCI95": [
+            -1.8666,
+            5.103
+          ],
+          "wins": 185,
+          "losses": 185,
+          "ties": 0
+        },
+        "lastEligible": {
+          "maeGain": 2.682,
+          "meanGainCI95": [
+            -1.2757,
+            6.3097
+          ],
+          "wins": 192,
+          "losses": 178,
+          "ties": 0
+        },
+        "previousDayMarket": {
+          "maeGain": -11.2345,
+          "meanGainCI95": [
+            -15.2041,
+            -7.8927
+          ],
+          "wins": 120,
+          "losses": 250,
+          "ties": 0
+        },
+        "previousWeekMarket": {
+          "maeGain": -2.7569,
+          "meanGainCI95": [
+            -7.2213,
+            1.0689
+          ],
+          "wins": 146,
+          "losses": 224,
+          "ties": 0
+        }
+      }
+    },
+    "NO4": {
+      "days": 370,
+      "metrics": {
+        "lasso": {
+          "mae": 22.5189,
+          "rmse": 33.6733,
+          "bias": -1.7784
+        },
+        "xgboost": {
+          "mae": 24.1083,
+          "rmse": 35.9925,
+          "bias": -4.261
+        },
+        "lightgbm": {
+          "mae": 24.0076,
+          "rmse": 35.189,
+          "bias": -4.5478
+        },
+        "nbeatsx": {
+          "mae": 25.835,
+          "rmse": 38.3346,
+          "bias": 0.2101
+        },
+        "ensemble": {
+          "mae": 23.101,
+          "rmse": 34.7867,
+          "bias": -2.5943
+        },
+        "availableBaseline": {
+          "mae": 25.5321,
+          "rmse": 37.9377,
+          "bias": -0.698
+        },
+        "lastEligible": {
+          "mae": 26.011,
+          "rmse": 40.364,
+          "bias": -0.4727
+        },
+        "previousDayMarket": {
+          "mae": 14.2791,
+          "rmse": 27.2471,
+          "bias": -0.0143
+        },
+        "previousWeekMarket": {
+          "mae": 21.4988,
+          "rmse": 35.7515,
+          "bias": -0.0987
+        }
+      },
+      "paired": {
+        "availableBaseline": {
+          "maeGain": 2.4311,
+          "meanGainCI95": [
+            0.7177,
+            4.2268
+          ],
+          "wins": 221,
+          "losses": 149,
+          "ties": 0
+        },
+        "lastEligible": {
+          "maeGain": 2.91,
+          "meanGainCI95": [
+            -0.3576,
+            6.3775
+          ],
+          "wins": 204,
+          "losses": 166,
+          "ties": 0
+        },
+        "previousDayMarket": {
+          "maeGain": -8.8219,
+          "meanGainCI95": [
+            -13.3591,
+            -4.8052
+          ],
+          "wins": 112,
+          "losses": 258,
+          "ties": 0
+        },
+        "previousWeekMarket": {
+          "maeGain": -1.6022,
+          "meanGainCI95": [
+            -6.4745,
+            1.9031
+          ],
+          "wins": 157,
+          "losses": 213,
+          "ties": 0
+        }
+      }
+    },
+    "NO5": {
+      "days": 370,
+      "metrics": {
+        "lasso": {
+          "mae": 22.0155,
+          "rmse": 28.4126,
+          "bias": -13.4254
+        },
+        "xgboost": {
+          "mae": 23.1635,
+          "rmse": 31.9219,
+          "bias": -12.387
+        },
+        "lightgbm": {
+          "mae": 25.5318,
+          "rmse": 34.7987,
+          "bias": -17.6314
+        },
+        "nbeatsx": {
+          "mae": 23.3974,
+          "rmse": 32.0805,
+          "bias": -12.2758
+        },
+        "ensemble": {
+          "mae": 22.5167,
+          "rmse": 30.6346,
+          "bias": -13.9299
+        },
+        "availableBaseline": {
+          "mae": 23.1652,
+          "rmse": 31.6279,
+          "bias": -4.0143
+        },
+        "lastEligible": {
+          "mae": 27.6758,
+          "rmse": 36.8318,
+          "bias": -7.5402
+        },
+        "previousDayMarket": {
+          "mae": 12.38,
+          "rmse": 20.6588,
+          "bias": -0.3707
+        },
+        "previousWeekMarket": {
+          "mae": 21.6557,
+          "rmse": 30.669,
+          "bias": -2.5836
+        }
+      },
+      "paired": {
+        "availableBaseline": {
+          "maeGain": 0.6485,
+          "meanGainCI95": [
+            -1.5044,
+            3.0424
+          ],
+          "wins": 185,
+          "losses": 185,
+          "ties": 0
+        },
+        "lastEligible": {
+          "maeGain": 5.1591,
+          "meanGainCI95": [
+            1.384,
+            8.6906
+          ],
+          "wins": 217,
+          "losses": 153,
+          "ties": 0
+        },
+        "previousDayMarket": {
+          "maeGain": -10.1367,
+          "meanGainCI95": [
+            -14.2514,
+            -7.124
+          ],
+          "wins": 105,
+          "losses": 265,
+          "ties": 0
+        },
+        "previousWeekMarket": {
+          "maeGain": -0.861,
+          "meanGainCI95": [
+            -5.1544,
+            3.1231
+          ],
+          "wins": 172,
+          "losses": 198,
+          "ties": 0
+        }
+      }
+    }
+  },
+  "fitAndInferenceSeconds": 7.6,
+  "model": "One equal-weight mean of four regional models, trained independently from the historical hourly NO2 incumbent. LASSO, XGBoost and LightGBM are fit separately in each area. The NBEATSx network pools five area-tagged series.",
+  "informationSet": "At 13.00 Oslo time two days before delivery, use eSett area references only through D\u221221 and cleared NO2 prices through D\u22122. This freezes the same input cutoffs on each replay date. The archive can contain later revisions.",
+  "availableBaseline": "Seven-day area mean at the eSett cutoff plus the recent NO2 price displacement times a 28-day historical area-to-NO2 sensitivity. The sensitivity is capped between zero and 1.25.",
+  "observedBaselines": "Previous-day and previous-week market prices are additional ex-post venue benchmarks. They were withheld from this public-feed regional model and are excluded from its issuance receipt.",
+  "scoreRule": "Equal weight per complete local day in a bidding area. A daily realized reference is the elapsed-time weighted average of every eSett interval in Europe/Oslo. The five regions share exactly the same scored dates.",
+  "intervalMethod": "Paired absolute-error differences with 2,500 moving-block bootstrap draws, each made of seven-day calendar blocks. Positive means the ensemble's absolute error was lower.",
+  "limitations": [
+    "The historical eSett and Energy-Charts archives lack per-record original receipt or revision histories. The 21-day eSett lag is a conservative availability proxy, and the prospective input is independently bound to a retrieval and file digest.",
+    "Price and calendar inputs only. The five-zone study has its own features, forecast horizon and test dates. Its NO2 result is separate from the established hourly NO2 ensemble.",
+    "Performance scores measure mean day-ahead wholesale prices and exclude trading returns, household charges and VAT."
+  ],
+  "sources": {
+    "esett": "https://api.opendata.esett.com/EXP14/Prices",
+    "esettTerms": "https://opendata.esett.com/terms",
+    "esettHandbook": "https://www.esett.com/handbook/",
+    "no2Anchor": "https://api.energy-charts.info/v2/price",
+    "no2Credit": "Bundesnetzagentur | SMARD.de via Fraunhofer ISE Energy-Charts, CC BY 4.0"
+  },
+  "files": {
+    "daily": "regional-backtest.csv",
+    "study": "regional-study.zip"
+  }
+}

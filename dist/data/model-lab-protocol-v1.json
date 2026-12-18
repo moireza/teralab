@@ -1,0 +1,71 @@
+{
+  "version": "no-area-challengers-v1",
+  "firstForwardTarget": "2026-12-08",
+  "unit": "EUR/MWh",
+  "target": "Elapsed-time mean day-ahead price for the entire local delivery day in each Norwegian bidding area.",
+  "zones": [
+    "NO1",
+    "NO2",
+    "NO3",
+    "NO4",
+    "NO5"
+  ],
+  "models": [
+    "epf_mlp",
+    "quantile_forest",
+    "chronos_bolt"
+  ],
+  "modelLabels": {
+    "epf_mlp": "Nordic MLP",
+    "quantile_forest": "Quantile forest",
+    "chronos_bolt": "Anchored Chronos-Bolt",
+    "ensemble": "Four-model mean",
+    "availableBaseline": "Input-matched benchmark",
+    "previousDayMarket": "Previous-day area price",
+    "lasso": "LASSO",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "nbeatsx": "NBEATSx"
+  },
+  "window": {
+    "trainingStart": "2022-03-01",
+    "lastTrainingTarget": "2025-11-10",
+    "testStart": "2025-12-01",
+    "testEnd": "2026-12-05",
+    "settlementLagDays": 21,
+    "regionalContextDays": 28,
+    "anchorLagDays": 2,
+    "anchorContextDays": 8
+  },
+  "baseline": "The pre-existing, equal-weight LASSO, XGBoost, LightGBM and NBEATSx regional forecast, compared on the exact same target in each zone.",
+  "marketReference": "Compare the target with the previous local delivery day's own area price. Freeze this rule when issuing the forecast. Reconstruct the reference later from CC0 eSett and publish its observed time and source. It is excluded from model inputs and separate from a quoted forward price.",
+  "information": "Use only 28 regional daily prices ending D-21 and eight cleared NO2 daily prices ending D-2, plus calendar features. Historical archives are revised series and original publication vintages are unavailable. The previous-day local market price is an additional ex-post comparator and never a predictor.",
+  "training": "One fixed fit of the supervised challengers on the incumbent training period. No hyperparameter search, fit on the evaluation period, or weights chosen by test performance. The historical period and incumbent results were public before this experiment. Forward releases are the independent check.",
+  "score": {
+    "win": "The model has strictly smaller absolute error than the four-model mean on a matched zone-day at the common published precision of four decimal places. All matched zone-days are in the denominator. Ties are reported separately.",
+    "uncertainty": "Paired pointwise 95% moving-block bootstrap intervals for mean absolute error gain. Sample blocks of seven consecutive delivery days with all five zones together. 2,500 draws, seed 171. Intervals are descriptive and unadjusted for testing multiple models.",
+    "quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "liveMinimumDays": 30
+  },
+  "paper": {
+    "areas": [
+      "NO1",
+      "NO2"
+    ],
+    "volumeMWh": 1,
+    "assumedCostPerMovedMWh": 1,
+    "rule": "A price-taking operator can run one flat 1 MWh workload in either existing facility each delivery day. Choose the cheaper area from the frozen forecast, or split equally for a forecast tie. Compare with an even split and both fixed-site policies. Moving the half MWh from the even split costs an illustrative EUR 1/MWh moved. Exclude grid charges, taxes, fees common to both offers and equipment costs. This is a procurement scenario without market orders."
+  },
+  "modelHub": {
+    "repo": "amazon/chronos-bolt-tiny",
+    "revision": "a0e552de83495b5c28c14c71c374f3e33280b340",
+    "files": {
+      "config.json": "278f0086733031635fb1c861cb01c1bad6477420c7fcb19381a2993e335785e0",
+      "model.safetensors": "75068728d376d2bec670379eeef4bfb4d24c0cfe24d957451f8d19b447030a32"
+    }
+  }
+}

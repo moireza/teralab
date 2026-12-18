@@ -15,7 +15,7 @@ from research_page import research_models_page
 from research.regional.combination_rules import ARCHITECTURES, CORE, LABELS, MODELS as INDIVIDUALS
 sys.path.insert(0,str(ROOT))
 from research.regional.lab_metrics import INCUMBENTS, LAB_MODELS, paper_day, summarize
-from research.regional.lab_records import OSLO, bounds, read_archive
+from research.regional.lab_records import OSLO, bounds, counted, read_archive
 from research.regional.procurement_figures import expected_shortfall
 from nb_text import nb
 
@@ -32,7 +32,8 @@ def rate(v):
 
 def register(regional, protocol):
     records, rows = read_archive(DATA/"model-lab", DATA/"regional")
-    summary = summarize(rows, (*LAB_MODELS, *INCUMBENTS), (*MODELS, *CORE))
+    live_days = {r["target"] for r in records if counted(r)}
+    summary = summarize([r for r in rows if r["date"] in live_days], (*LAB_MODELS, *INCUMBENTS), (*MODELS, *CORE))
     projected = {r["target"] for r in records}
     known = {r["target"] for r in regional["records"]}
     now = datetime.now(OSLO)
@@ -79,7 +80,7 @@ def paper(report, labels, live_records=None):
     headers = ["Disponeringsregel","Brutto besparelse · EUR","Netto besparelse · EUR","Besparelse på regningen","Netto · EUR/MWh","Dager med besparelse"]
     if live_records is not None:
         matched = [{z: {"actual": r["actuals"][z], "points": r["zones"][z]} for z in ("NO1","NO2")}
-                   for r in live_records if r["actuals"]]
+                   for r in live_records if counted(r)]
         if len(matched) != report["days"]:
             raise ValueError("Innkjøp fremover trenger de samme samsvarende leveringene som det løpende resultatkortet")
         headers.append("95 % ES · EUR/MWh")
@@ -202,7 +203,7 @@ def combinations_panel(study, forward):
                       [[g["size"],names(g["members"]),num(g["testMAE"])] for g in study["bySize"]])
                +'<p class="hint">Den senere perioden var allerede offentlig og dekker deler av en sesongsyklus.</p>'
                +linkrow([(f'Alle {policy["candidates"]} gruppene',"/data/combination-subsets.csv"),("Alle senere prediksjoner","/data/combination-test-decisions.csv"),
-                         ("Utvalgsregler","/data/combination-policy-v1.json")]))
+                         ("Utvalgsregler","/data/combination-policy-v2.json")]))
     body+=disclosure("Utvalgsdatoer, gruppestørrelser og regimer",selection)
     if forward["records"]:
         r=forward["records"][-1]
@@ -229,7 +230,7 @@ def live_results(individual, lab):
         order = sorted(INDIVIDUALS, key=lambda m: scores[m]["mae"]) if individual["leaders"] else INDIVIDUALS
         # The standard naive forecast on the settled area-days where its input price exists, recovered after delivery.
         naive = naive_reference()
-        shared = [(r, z, naive[r["target"], z]) for r in individual["records"] if r["actuals"] for z in ZONES if (r["target"], z) in naive]
+        shared = [(r, z, naive[r["target"], z]) for r in individual["records"] if counted(r) for z in ZONES if (r["target"], z) in naive]
         naive_mae = fmean(abs(v - r["actuals"][z]) for r, z, v in shared) if shared else None
         rows = []
         for model in order:
@@ -246,7 +247,7 @@ def live_results(individual, lab):
                  'Naiv referanse er lokal pris i går for tirsdag til fredag og samme dag uken før ellers, hentet fra eSett i ettertid.</p>')
         body += disclosure("Feil per prisområde", table(["MAE · EUR/MWh", *ZONES],
             [[LABELS[m], *[num(individual["byArea"][z][m]) for z in ZONES]] for m in order]))
-        settled = [r for r in individual["records"] if r["actuals"]]
+        settled = [r for r in individual["records"] if counted(r)]
         daily = [[day(r["target"]), *[num(fmean(abs(r["zones"][z][m] - r["actuals"][z]) for z in ZONES))
                                       for m in INDIVIDUALS]] for r in reversed(settled[-14:])]
         body += disclosure("Feil per leveringsdøgn", "<p>Gjennomsnittlig absoluttfeil over de fem prisområdene, i EUR/MWh. Siste 14 avregnede dager.</p>"
@@ -262,6 +263,8 @@ def live_results(individual, lab):
          href("Avregning", r["scorePath"]) if r["scorePath"] else "Venter"] for r in reversed(records[-12:])], safe=True) + linkrow(links))
     if individual["missedAfterCutoff"]:
         body += "<p>Mistet etter fristen · " + e(", ".join(individual["missedAfterCutoff"])) + "</p>"
+    body += ('<p class="hint">Modellene fikk nye innstillinger fra versjon 2: ny trening hver dag, ferskere priser og asinh-skala. '
+             'Tellingen over starter derfor med de første prognosene fra versjon 2. Eldre prognoser står i dagsloggen.</p>')
     count = individual["completeDays"]
     caption = f'{count} {"komplett utgivelse" if count == 1 else "komplette utgivelser"} · {individual["settledDays"]} avregnet'
     return card("Løpende resultater", body, caption, anchor="live-results")

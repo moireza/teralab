@@ -14,7 +14,7 @@ import pandas as pd
 import torch
 from lightgbm import LGBMRegressor
 from neuralforecast.models import NBEATSx
-from sklearn.linear_model import Lasso
+from sklearn.linear_model import Lasso, LassoLarsIC
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
@@ -266,6 +266,47 @@ def train_models(dates, rows, prices, weather, weights, truth, train, include_we
             pred = m.predict(flat_x)
         output[token] = pred.reshape(-1, 24) + centers[:, None]
     output["nbeatsx"] = fit_network(hists, exog, outcomes, centers, scales, q, train)
+    output["ensemble"] = np.mean([output[n] for n in IDS], axis=0)
+    return {n: daily_average(f, q) for n, f in output.items()}, output
+
+
+def train_models_v2(dates, rows, prices, weather, weights, truth, train, include_weather):
+    """Version 2, re-estimated at every issue. LEAR and LightGBM work on the area hyperbolic sine of prices scaled by
+    the median and the median absolute deviation of the calibration window (Lago et al. 2021, section 4.2), and LEAR
+    picks its penalty by AIC for each clock hour. XGBoost and NBEATSx keep the price scale, which fitted better on the
+    validation period from March to November 2025."""
+    seen = prices[rows[train]]
+    middle = float(np.nanmedian(seen))
+    spread = float(1.4826 * np.nanmedian(np.abs(seen - middle))) or 1.0
+    scaled = np.arcsinh((prices - middle) / spread)
+    level = np.where(weights > 0, scaled, 0).sum(axis=1) / weights.sum(axis=1)
+    level[~np.isfinite(truth)] = np.nan
+    back = lambda v: np.sinh(v) * spread + middle
+    xs, hists, exog, centers, scales = build_windows(dates, rows, prices, weather, weights, truth, train, include_weather)
+    xt, _, _, ct, _ = build_windows(dates, rows, scaled, weather, weights, level, train, include_weather)
+    q = weights[rows]
+    lear = np.empty(q.shape)
+    gap = scaled[rows] - ct[:, None]
+    for h in range(24):
+        use = train & (q[:, h] > 0)
+        scaler = StandardScaler().fit(xt[use, h, :])
+        keep = scaler.scale_ > 1e-9
+        x = scaler.transform(xt[:, h, :])[:, keep]
+        penalty = LassoLarsIC(criterion="aic", max_iter=2500).fit(x[use], gap[use, h]).alpha_
+        lear[:, h] = back(Lasso(alpha=max(penalty, 1e-6), max_iter=5000).fit(x[use], gap[use, h]).predict(x) + ct)
+    output = {"lear": lear}
+    eligible = np.repeat(train, 24) & (q.ravel() > 0)
+    flat, flat_t = xs.reshape(-1, xs.shape[-1]), xt.reshape(-1, xt.shape[-1])
+    tree = LGBMRegressor(n_estimators=220, num_leaves=21, max_depth=6, learning_rate=0.04, min_child_samples=65, reg_lambda=8,
+                         subsample=0.90, subsample_freq=1, colsample_bytree=0.70, random_state=SEED, n_jobs=2, verbosity=-1,
+                         force_col_wise=True).fit(flat_t[eligible], gap.ravel()[eligible], sample_weight=q.ravel()[eligible])
+    output["lightgbm"] = back(tree.booster_.predict(flat_t, num_threads=2).reshape(-1, 24) + ct[:, None])
+    boost = XGBRegressor(objective="reg:squarederror", n_estimators=210, max_depth=4, learning_rate=0.045, min_child_weight=24,
+                         reg_lambda=10, subsample=0.86, colsample_bytree=0.70, random_state=SEED, n_jobs=2, tree_method="hist")
+    residual = prices[rows] - centers[:, None]
+    boost.fit(flat[eligible], residual.ravel()[eligible], sample_weight=q.ravel()[eligible])
+    output["xgboost"] = boost.predict(flat).reshape(-1, 24) + centers[:, None]
+    output["nbeatsx"] = fit_network(hists, exog, prices[rows], centers, scales, q, train)
     output["ensemble"] = np.mean([output[n] for n in IDS], axis=0)
     return {n: daily_average(f, q) for n, f in output.items()}, output
 

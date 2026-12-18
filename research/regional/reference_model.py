@@ -72,6 +72,17 @@ def predict(prices, anchor, zone, target, spec="ols"):
     return value
 
 
+def stand_in(prices, through, limit=4):
+    """Repeat the newest area price for missing days through `through`, at most `limit` days. Returns the count."""
+    newest = max(d for d in prices if d <= through)  # the newest price on or before the day that is needed
+    missing = (through - newest).days
+    if missing > limit:
+        raise ValueError(f"The area price archive ends {newest}, more than {limit} days before {through}")
+    for k in range(1, missing + 1):
+        prices.setdefault(newest + k * DAY, dict(prices[newest]))
+    return missing
+
+
 def read_daily(rows):
     """{date: {zone: price}} from the five-area daily CSV rows."""
     return {date.fromisoformat(r["date"]): {z: float(r[z]) for z in ZONES} for r in rows}

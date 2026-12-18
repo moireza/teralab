@@ -14,6 +14,7 @@ from ui import DATA, ROOT, card, day, disclosure, e, href, linkrow, snum, table
 sys.path.insert(0, str(ROOT))
 from research.regional.combination_rules import LABELS, MODELS
 from research.regional.reference_model import conformal_margin
+from research.regional.lab_records import counted
 
 ZONES = ("NO1", "NO2", "NO3", "NO4", "NO5")
 REFERENCES = {"ols": "OLS-referanse", "olsFresh": "OLS med ferske områdepriser", "previousDay": "Forrige døgn", "naive": "Naiv referanse"}
@@ -87,7 +88,7 @@ def matched_rows(individual):
             rows[r["delivery"], r["zone"]] = {"actual": float(r["actual"]), "previousDay": float(r["previousDayMarket"]),
                                               **{m: float(r[m]) for m in MODELS}}
     for r in individual["records"]:
-        if r["actuals"]:
+        if counted(r):
             for z in ZONES:
                 rows[r["target"], z] = {"actual": r["actuals"][z], **{m: r["zones"][z][m] for m in MODELS}}
     out, naive = defaultdict(dict), naive_reference()

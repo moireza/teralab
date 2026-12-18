@@ -25,7 +25,7 @@ from run_challenger import (
     tabular_frame,
 )
 from price_windows import local_hours, market_days
-from prepare_price_data import weather_or_blank
+from prepare_price_data import recent_inputs
 import numpy as np
 import pandas as pd
 
@@ -34,6 +34,9 @@ from no2_prices import CREDIT, report as no2_report
 
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
 TRAINING_FILE_SHA = "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5"
+VERSION = "mlforecast-catboost-v2"
+WINDOW = 728  # calibration days, re-estimated at every issue like the four NO2 models
+ARCHIVE_END = dt.date(2026, 12, 1)
 
 
 def sha256(data):
@@ -46,7 +49,7 @@ def oslo_wall(day, hour):
 
 def window(target, now):
     cutoff = oslo_wall(target - dt.timedelta(days=1), 12)
-    prior_auction = oslo_wall(target - dt.timedelta(days=2), 12)
+    prior_auction = oslo_wall(target - dt.timedelta(days=2), 13)  # the window opens at 13.00, as for every issuer
     weather_upper = local_hours(target)[-1].tz_convert("UTC") - pd.Timedelta(hours=72)
     if now >= cutoff or now <= prior_auction or now < weather_upper:
         raise ValueError(
@@ -112,7 +115,7 @@ def prices(first, last):
 def live_inputs(target, snapshot, weather_base):
     first = target - dt.timedelta(days=10)
     last = target - dt.timedelta(days=1)
-    begin, end = oslo_wall(first, 0), oslo_wall(target + dt.timedelta(days=1), 0)
+    begin, end = oslo_wall(ARCHIVE_END, 0), oslo_wall(target + dt.timedelta(days=1), 0)
     if snapshot:
         latest = pd.read_csv(snapshot, index_col=0, parse_dates=True)
         if latest.index.tz is None:
@@ -126,19 +129,9 @@ def live_inputs(target, snapshot, weather_base):
             "credits": "Energy-Charts and Bundesnetzagentur | SMARD.de for prices. Deutscher Wetterdienst and Open-Meteo for archived forecast weather.",
         }
     else:
-        p, source = prices(first, last)
         with tempfile.TemporaryDirectory() as temp:
-            wx, has_weather = weather_or_blank(
-                (
-                    pd.Timestamp(first) - pd.Timedelta(days=1),
-                    pd.Timestamp(target),
-                    weather_base,
-                    Path(temp),
-                ),
-                target,
-            )
+            recent, has_weather, source = recent_inputs(first, target, weather_base, Path(temp), ARCHIVE_END)
         source["hasWeather"] = has_weather
-        recent = pd.concat([p, wx], axis=1)
         recent = recent.loc[(recent.index >= begin) & (recent.index < end)].copy()
     expected = pd.date_range(begin, end, freq="h", inclusive="left").tz_convert("UTC")
     if recent.index.has_duplicates:
@@ -160,41 +153,25 @@ def live_inputs(target, snapshot, weather_base):
 
 
 def prepare(frozen_path, recent, target, has_weather=True):
+    """Every day of the last 728 that is known at issue, then the target. The frozen file covers the days before
+    ARCHIVE_END and recent the rest."""
     if sha256(frozen_path.read_bytes()) != TRAINING_FILE_SHA:
-        raise ValueError(
-            "The frozen training snapshot changed. Start a separately versioned experiment."
-        )
+        raise ValueError("The frozen hourly snapshot changed. Start a separately versioned experiment.")
     frozen = pd.read_csv(frozen_path, index_col=0, parse_dates=True)
-    frozen = frozen.loc[frozen.index < oslo_wall(SPLIT.date(), 0)]
-    historical = market_days(frozen)
-    live = market_days(recent)
-    d0, p0, w0, q0, y0, c0 = historical
-    d1, p1, w1, q1, y1, c1 = live
-    if d0[-1] >= d1[0] or d1[-1].date() != target or len(d1) != 11:
-        raise ValueError(
-            "Unexpected gap or overlap between training and the issuance window"
-        )
-    dates = d0.append(d1)
-    p, w, q, y, c = [
-        np.concatenate([a, b])
-        for a, b in zip([p0, w0, q0, y0, c0], [p1, w1, q1, y1, c1])
-    ]
+    frozen = frozen.loc[frozen.index < oslo_wall(ARCHIVE_END, 0)]
+    dates, p, w, q, y, c = market_days(pd.concat([frozen, recent]).sort_index())
+    if dates[-1].date() != target or np.isfinite(y[-1]):
+        raise ValueError("Future price present or the target is missing")
     if not has_weather:
         w = np.full_like(w, np.nan)  # CatBoost ignores a constant column, so the fit uses prices and the calendar only
-    training_context = np.flatnonzero((dates >= START) & (dates < SPLIT))
-    recent_targets = np.arange(len(dates) - 4, len(dates))
-    rows = np.r_[training_context, recent_targets]
-    train = (dates[rows] >= TRAIN_START) & (dates[rows] < SPLIT)
-    if (
-        train.sum() != 669
-        or not np.isfinite(y[rows[train]]).all()
-        or (c[rows[train]] < 0.90).any()
-    ):
-        raise ValueError("The calibration archive differs from the original experiment")
-    if np.isfinite(y[-1]) or not all(np.isfinite(y[i - 7 : i]).all() for i in rows):
-        raise ValueError("Future price present or required lag curve missing")
+    rows = np.flatnonzero(dates >= max(START, pd.Timestamp(target - dt.timedelta(days=WINDOW + 3))))
+    if not np.isfinite(y[rows[0] - 7 : -1]).all():
+        raise ValueError("A settled daily curve is missing")
+    train = (dates[rows].date < target) & ((c[rows] >= 0.90) | (not has_weather))
     combined, centers = tabular_frame(dates, rows, p, w, q, y, train)
-    return combined, centers, q[rows], float(y[-2])
+    # A day without enough weather stays in the series for the lags but has no weight in the fit.
+    combined.loc[np.repeat(~train, 24) & (combined.ds < pd.Timestamp(target)), "delivery_weight"] = 0
+    return combined, centers, q[rows], float(y[-2]), int(train.sum())
 
 
 def issue(args):
@@ -210,9 +187,9 @@ def issue(args):
         )
     recent, source = live_inputs(t, args.recent_inputs, args.weather_base)
     has_weather = source.pop("hasWeather", True)
-    frame, centers, weights, prior = prepare(args.inputs, recent, t, has_weather)
+    frame, centers, weights, prior, days = prepare(args.inputs, recent, t, has_weather)
     start = time.perf_counter()
-    pipe = fit(frame)
+    pipe = fit(frame, pd.Timestamp(t))
     fit_duration = time.perf_counter() - start
     start = time.perf_counter()
     mean, by_clock = predict_day(pipe, frame, len(centers) - 1, centers, weights)
@@ -233,8 +210,9 @@ def issue(args):
         "auctionCutoff": cutoff.isoformat(),
         "weatherRunUpperBoundUTC": weather_upper.isoformat(),
         "lastPublishedDeliveryDate": (t - dt.timedelta(days=1)).isoformat(),
-        "trainingEnd": "2025-11-30",
-        "trainingDays": 669,
+        "modelVersion": VERSION,
+        "trainingEnd": (t - dt.timedelta(days=1)).isoformat(),
+        "trainingDays": days,
         "trainingInputSHA256": TRAINING_FILE_SHA,
         "recentWindowSHA256": sha256(recent.to_csv().encode()),
         "modelSpecificationSHA256": sha256(

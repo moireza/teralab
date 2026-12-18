@@ -131,7 +131,10 @@ def issue_and_score(python, options):
     # Between the noon deadline and the next issue window, report the call already due.
     between_windows = 12 <= local.hour < 14
     delivery = local.date() + timedelta(days=1 if local.hour < 14 else 2)
-    results = regional_jobs(python, local)
+    # The regional models read the published archives, so the area prices and the NO2 auction are refreshed first.
+    results = [run_task("Check five-area price history", [sys.executable, str(ROOT / "scripts/refresh_regional_daily.py"), "--out", str(DATA)]),
+               run_task("Refresh NO2 auction archive", [sys.executable, str(ROOT / "scripts/daily_fundamentals.py"), "--only", "spot"])]
+    results += regional_jobs(python, local)
     cli = RESEARCH / "price/forward_ledger.py"
     settled_through = local.date() + timedelta(days=1 if local.hour >= 14 else 0)
     for path in sorted(ARCHIVE.glob("????-??-??.forecast.json")):
@@ -166,7 +169,6 @@ def issue_and_score(python, options):
             if outcome.exists() and not (ARCHIVE / (day + ".challenger.score.json")).exists():
                 results.append(run_task("Score shadow CatBoost " + day,
                                         [python,str(challenger),"score",day,"--archive",str(ARCHIVE),"--outcome",str(outcome)]))
-    results.append(run_task("Check five-area price history", [sys.executable, str(ROOT / "scripts/refresh_regional_daily.py"), "--out", str(DATA)]))
     results.extend(reference_jobs(python, local))
     weather = RESEARCH / "weather-live/live_weather.py"
     if weather.is_file():

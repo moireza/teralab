@@ -14,14 +14,17 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from prepare_price_data import weather_or_blank
-from run_price_models import AREA, IDS, SPLIT, local_hours, market_days, train_models
+from prepare_price_data import recent_inputs
+from run_price_models import AREA, IDS, local_hours, market_days, train_models_v2
 
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent))
 from no2_prices import report as no2_report
 
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
+VERSION = "no2-four-model-2026-12-v2"
+WINDOW = 728  # calibration days, re-estimated at every issue (Marcjasz, Serafin and Weron 2018)
+ARCHIVE_END = dt.date(2026, 12, 1)  # the frozen hourly file is used before this day and fetched from it
 
 
 def sha256(data):
@@ -103,38 +106,33 @@ def issue(target, args):
         return
     checked_deadline(target, pd.Timestamp.now(tz="UTC"))
     start = target - dt.timedelta(days=7)
-    previous = target - dt.timedelta(days=1)
-    price, meta = auction_prices(start, previous)
     args.cache.mkdir(exist_ok=True, parents=True)
-    wx, has_weather = weather_or_blank(
-        (pd.Timestamp(start) - pd.Timedelta(days=1), pd.Timestamp(target), args.weather_base, args.cache), target
-    )
-    recent = pd.concat([price, wx], axis=1)
-    recent = recent.loc[
-        (recent.index >= local_hours(start)[0]) & (recent.index <= local_hours(target)[-1])
-    ]
+    recent, has_weather, meta = recent_inputs(start, target, args.weather_base, args.cache, ARCHIVE_END)
+    recent = recent.loc[(recent.index >= local_hours(ARCHIVE_END)[0]) & (recent.index <= local_hours(target)[-1])]
+    if recent.loc[recent.index < local_hours(target)[0], "price"].isna().any():
+        raise ValueError("A required NO2 auction interval is missing. Retry after the upstream publication.")
     frozen = pd.read_csv(args.inputs, index_col=0, parse_dates=True)
-    frozen = frozen.loc[frozen.index < pd.Timestamp(SPLIT, tz=AREA)]
+    frozen = frozen.loc[frozen.index < local_hours(ARCHIVE_END)[0]]
     inputs = pd.concat([frozen, recent]).sort_index()
     if not inputs.index.is_unique:
         raise ValueError("Forecast period overlaps the frozen training period.")
     dates, prices, w, weights, truth, coverage = market_days(inputs)
     valid = np.isfinite(truth)
+    first = pd.Timestamp(target - dt.timedelta(days=WINDOW))
     selected = np.array(
         [
             i
             for i in range(7, len(dates))
-            if dates[i] >= pd.Timestamp("2024-02-01")
+            if dates[i] >= first
             and valid[i - 7 : i].all()
-            and (coverage[i] >= 0.9 or not has_weather and dates[i].date() == target)
-            and ((valid[i] and dates[i] < pd.Timestamp(SPLIT)) or dates[i].date() == target)
+            and ((valid[i] and (coverage[i] >= 0.9 or not has_weather)) or dates[i].date() == target)
         ]
     )
-    train = dates[selected] < pd.Timestamp(SPLIT)
+    train = dates[selected].date < target
     future = np.flatnonzero(dates[selected].date == target)
-    if len(future) != 1 or valid[selected[future[0]]]:
+    if len(future) != 1 or valid[selected[future[0]]] or (has_weather and coverage[selected[future[0]]] < 0.9):
         raise ValueError("Target has insufficient data or is already part of the price archive.")
-    estimates, hourly = train_models(dates, selected, prices, w, weights, truth, train, has_weather)
+    estimates, hourly = train_models_v2(dates, selected, prices, w, weights, truth, train, has_weather)
     j = future[0]
     origin = pd.Timestamp.now(tz="UTC")
     cutoff = checked_deadline(target, origin)
@@ -173,7 +171,7 @@ def issue(target, args):
         "unit": "EUR/MWh",
         "zone": "NO2",
         "retrospective": False,
-        "modelVersion": "no2-four-model-2026-12-v1",
+        "modelVersion": VERSION,
         "models": preds,
         "actual": None,
         "hourly": hourly_rows,
@@ -182,6 +180,7 @@ def issue(target, args):
         "trainingStart": dates[selected[train][0]].date().isoformat(),
         "trainingEnd": dates[selected[train][-1]].date().isoformat(),
         "trainingInputSHA256": sha256(args.inputs.read_bytes()),
+        "trainingDays": int(train.sum()),
         "recentWindowSHA256": sha256(recent.to_csv().encode()),
         "priceSource": meta,
         # Without forecast weather the four models use price and calendar inputs, the specification tested beside them.

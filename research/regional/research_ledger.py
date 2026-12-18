@@ -47,14 +47,19 @@ def issue(target, archive, daily, intervals, replay):
         return
     # The window check and the atomic writer are shared with the regional issuer.
     from regional_ledger import digest, issue_window, write_once
+    from reference_model import stand_in
+    from regional_ledger import last_chance
     issue_window(target, datetime.now(timezone.utc))
-    values = forecast(load(daily, intervals), read_replay(replay), target)
+    inputs, stale = load(daily, intervals), 0
+    if target - KNOWN * DAY not in inputs[0] and last_chance(target):
+        stale = stand_in(inputs[0], target - KNOWN * DAY)
+    values = forecast(inputs, read_replay(replay), target)
     now = datetime.now(timezone.utc)
     cutoff = issue_window(target, now)
     body = {"schema": 1, "type": "research_forecast", "modelVersion": VERSION, "retrospective": False,
             "origin": now.isoformat(), "target": str(target), "auctionCutoff": cutoff.isoformat(), "unit": "EUR/MWh",
             "zones": {z: {m: None if v is None else round(v, 4) for m, v in values[z].items()} for z in ZONES}, "actual": None,
-            "inputs": {"localPricesThrough": str(target - KNOWN * DAY), "no2AuctionThrough": str(target - DAY),
+            "inputs": {"localPricesThrough": str(target - KNOWN * DAY), "repeatedDays": stale, "no2AuctionThrough": str(target - DAY),
                        "sha256": {p.name: digest(p) for p in (daily, intervals, replay) if p.exists()}},
             "codeSha256": {n: digest(HERE / n) for n in ("research_models.py", "research_ledger.py")}}
     if write_once(out, (json.dumps(body, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode()):

@@ -1,4 +1,7 @@
-"""Three fixed point-in-time challengers for five Norwegian bidding areas."""
+"""Three further daily models for the five areas, on the same inputs and calibration window as the regional models.
+
+Version 2 re-estimates the network and the forest at every issue and works on the area hyperbolic sine scale. The
+pretrained transformer reads 1 024 days of prices. MODEL-LAB.md lists the source of every setting."""
 from hashlib import sha256
 from importlib.metadata import version
 import json
@@ -8,9 +11,7 @@ import shutil
 from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
 
-from regional_model import (LOOKBACK, SETTLEMENT_LAG, TRAIN_START, TRAIN_END,
-                            ZONES, calendar, read_data, windows)
-from regional_ledger import FROZEN
+from regional_model import SETTLEMENT_LAG, THREADS, ZONES, calendar, design
 from chronos import BaseChronosPipeline
 import numpy as np
 import pandas as pd
@@ -25,6 +26,13 @@ PROTOCOL = json.loads((HERE / "lab_protocol.json").read_text())
 IDS = PROTOCOL["models"]
 QUANTILES = PROTOCOL["score"]["quantiles"]
 SEED = 171
+FOREST = dict(n_estimators=300, min_samples_leaf=5, max_features=0.5, random_state=SEED)
+NETWORK = dict(hidden_layer_sizes=(64,), alpha=10.0, learning_rate_init=0.001, batch_size=64, max_iter=300,
+               early_stopping=True, validation_fraction=0.2, n_iter_no_change=20)
+MEMBERS = 4
+CALENDAR = calendar(pd.DatetimeIndex(["2026-01-01"])).shape[1]
+CONTEXT = 1024  # days: the accuracy of Chronos rises with the context up to this length (Ansari et al. 2024, figure 11)
+SENSITIVITY = 56  # days for the area's daily pass-through of a NO2 change
 
 def file_hash(path):
     return sha256(path.read_bytes()).hexdigest()
@@ -51,87 +59,64 @@ def model_folder():
                 tmp.unlink(missing_ok=True)
     return folder
 
-def frozen_data():
-    regional, anchor = HERE / "regional-daily.csv", HERE / "no2-anchor.csv"
-    if file_hash(regional) != FROZEN["regional"] or file_hash(anchor) != FROZEN["anchor"]:
-        raise ValueError("Frozen research data changed")
-    return read_data(regional, anchor)
+def neural(data):
+    """One network for all five areas at once: the mean of four fits, each stopped early on a held-out fifth."""
+    train = data["train"]
+    # The calendar is the same in every area, so it enters once.
+    own = data["x"].shape[2] - CALENDAR
+    x = np.column_stack([data["x"][:, :, :own].reshape(len(data["x"]), -1), data["x"][:, 0, own:]])
+    scaler, spread = StandardScaler().fit(x[train]), data["y"][train].std(axis=0)
+    fits = [MLPRegressor(**NETWORK, random_state=SEED + i).fit(scaler.transform(x[train]), data["y"][train] / spread)
+            for i in range(MEMBERS)]
+    return np.mean([f.predict(scaler.transform(x[-1:]))[0] for f in fits], axis=0) * spread + data["base"][-1]
 
-def design(regional, anchor, dates):
-    mat = windows(regional, anchor, dates)
-    if not mat["dates"].equals(pd.DatetimeIndex(dates)):
-        raise ValueError("Incomplete model-lab feature calendar")
-    # Get the exact prices rather than inverting standardized float32 inputs.
-    regional_dates = np.asarray(dates)[:, None] - np.arange(SETTLEMENT_LAG + LOOKBACK - 1,
-                                                           SETTLEMENT_LAG - 1, -1) * np.timedelta64(1, "D")
-    anchor_dates = np.asarray(dates)[:, None] - np.arange(9, 1, -1) * np.timedelta64(1, "D")
-    history = regional.reindex(regional_dates.ravel()).to_numpy().reshape(-1, LOOKBACK, len(ZONES)).transpose(0, 2, 1)
-    anchor_history = anchor.reindex(anchor_dates.ravel()).to_numpy().reshape(-1, 8)
-    center = mat["center"].astype(float)
-    scale = mat["scale"].astype(float)
-    feature = np.column_stack([
-        center, anchor_history, scale, history[:, :, [-1, -2, -7, -14, -28]].reshape(len(dates), -1),
-        history[:, :, -7:].mean(axis=2), history[:, :, -14:].mean(axis=2), history.mean(axis=2),
-        calendar(dates), np.eye(7)[dates.dayofweek],
-    ])
-    if not np.isfinite(feature).all() or not np.isfinite(history).all():
-        raise ValueError("Missing price or calendar input")
-    return {"x": feature, "history": history, "center": center, "scale": scale}
+def forest(data):
+    """Conditional quantiles from one forest per area (Meinshausen 2006)."""
+    train = data["train"]
+    return np.stack([data["base"][-1, z] + RandomForestQuantileRegressor(**FOREST, n_jobs=THREADS).fit(
+        data["x"][train, z], data["y"][train, z]).predict(data["x"][-1:, z], quantiles=QUANTILES)[0] for z in range(len(ZONES))])
 
-def frozen_training(regional, anchor):
-    dates = pd.date_range(TRAIN_START, TRAIN_END)
-    # Even the source frame passed into supervised fitting ends at the training boundary.
-    train_regional = regional.loc[:TRAIN_END]
-    data = design(train_regional, anchor.loc[:TRAIN_END], dates)
-    y = train_regional.reindex(dates)[ZONES].to_numpy()
-    if not np.isfinite(y).all():
-        raise ValueError("Incomplete training labels")
-    residual = (y - data["center"]) / data["scale"]
-    return data["x"], residual
+def pretrained(data):
+    """Chronos-Bolt one day ahead, on the area series extended by the two days the NO2 auction has already priced.
 
-def predict(regional, anchor, features):
-    """features contains no target or intervening settlement prices."""
-    train, residual = frozen_training(regional, anchor)
-    scaler = StandardScaler().fit(train)
-    x = scaler.transform(train)
-    with threadpool_limits(limits=2):
-        net = MLPRegressor(hidden_layer_sizes=(48, 24), alpha=0.1, batch_size=64,
-                           learning_rate_init=0.001, random_state=SEED, shuffle=True)
-        for _ in range(64):
-            net.partial_fit(x, residual)
-        point = features["center"] + features["scale"] * net.predict(scaler.transform(features["x"]))
-        forest = []
-        for z in range(len(ZONES)):
-            model = RandomForestQuantileRegressor(n_estimators=128, min_samples_leaf=8, max_depth=12,
-                                                   max_features=0.65, max_samples_leaf=None, random_state=SEED,
-                                                   n_jobs=2)
-            model.fit(train, residual[:, z])
-            q = model.predict(features["x"], quantiles=QUANTILES)
-            forest.append(features["center"][:, z, None] + features["scale"][:, z, None] * q)
-    # Forecast the regional level at horizon 21, then apply the same observed
-    # NO2-anchor adjustment as the incumbent's input-matched benchmark.
-    torch.set_num_threads(2)
-    pipeline = BaseChronosPipeline.from_pretrained(str(model_folder()), device_map="cpu",
-                                                torch_dtype=torch.float32, local_files_only=True)
-    history = features["history"]
-    sequences = torch.tensor(history.reshape(-1, LOOKBACK), dtype=torch.float32)
-    parts = []
+    Each extension is the newest area price moved by the cleared NO2 change times the area's daily pass-through over
+    56 days, capped at one. Moving the forecast afterwards instead counted the jump twice after a price dip."""
+    torch.set_num_threads(THREADS)
+    if not hasattr(pretrained, "pipeline"):
+        pretrained.pipeline = BaseChronosPipeline.from_pretrained(str(model_folder()), device_map="cpu",
+                                                                 torch_dtype=torch.float32, local_files_only=True)
+    local = np.arcsinh(data["prices"])
+    market = np.arcsinh(data["anchor"]["mean"])
+    last = local.index[-1]
+    span = pd.date_range(last - pd.Timedelta(days=SENSITIVITY - 1), last)
+    series = []
+    for zone in ZONES:
+        own = local[zone]
+        y = (own - own.shift(1)).reindex(span).to_numpy()
+        x = (market - market.shift(1)).reindex(span).to_numpy()
+        share = np.clip(np.nansum(x * y) / max(np.nansum(x * x), 1e-9), 0, 1)
+        known = own.dropna().to_numpy()[-(CONTEXT - SETTLEMENT_LAG + 1):]
+        bridge = [known[-1] + share * (market[last + pd.Timedelta(days=k)] - market[last]) for k in range(1, SETTLEMENT_LAG)]
+        series.append(torch.tensor(np.r_[known, bridge], dtype=torch.float32))
     with torch.inference_mode():
-        for batch in sequences.split(96):
-            q, _ = pipeline.predict_quantiles(batch, prediction_length=SETTLEMENT_LAG, quantile_levels=QUANTILES)
-            parts.append(q[:, -1, :].numpy())
-    bolt = np.concatenate(parts).reshape(len(history), len(ZONES), len(QUANTILES))
-    shift = features["center"] - history[:, :, -7:].mean(axis=2)
-    bolt = np.sort(bolt + shift[:, :, None], axis=2)
-    result = {"epf_mlp": point[:, :, None], "quantile_forest": np.stack(forest, axis=1), "chronos_bolt": bolt}
-    if not all(np.isfinite(v).all() and np.all(np.diff(v, axis=2) >= 0) for v in result.values()):
+        q, _ = pretrained.pipeline.predict_quantiles(series, prediction_length=1, quantile_levels=QUANTILES)
+    return np.sort(q[:, -1].numpy().astype(float), axis=1)
+
+def predict(prices, anchor, target):
+    """{model: prices for each area and quantile} for one delivery day. Nothing after the issue-time cut is read."""
+    data = design(prices, anchor, target)
+    with threadpool_limits(limits=THREADS):
+        result = {"epf_mlp": neural(data)[:, None], "quantile_forest": forest(data)}
+    result["chronos_bolt"] = pretrained(data)
+    result = {name: np.sinh(value) for name, value in result.items()}
+    if not all(np.isfinite(v).all() and np.all(np.diff(v, axis=1) >= 0) for v in result.values()):
         raise ValueError("Non-finite or crossed forecasts")
     return result
 
-def model_values(output, i, z):
+def model_values(output, z):
     values = {}
-    for name, cubes in output.items():
-        q = cubes[i, z].round(4).tolist()
+    for name, areas in output.items():
+        q = [round(float(v), 4) for v in areas[z]]
         values[name] = {"p50": q[0]} if len(q) == 1 else dict(zip(("p10","p50","p90"), q, strict=True))
     return values
 

@@ -11,6 +11,8 @@ sys.path.insert(0,str(ROOT))
 from research.regional.combination_rules import CORE, EXTRA, LABELS, MODELS
 from research.regional.combination_ledger import archive
 from research.regional.lab_metrics import allocation
+from research.regional.combination_ledger import POLICY
+from research.regional.combination_rules import LIVE_VERSION
 
 LIVE_RESULTS = "/forecasts/model-portfolios/#live-results"
 
@@ -53,7 +55,7 @@ def attach_individuals(regional, lab):
                                      round(abs(value-actual),5) if actual is not None else None,sha,path])
             rec["individuals"]=grid
             rec["additional"]=extra
-            members.append({"target":target,"zones":grid,"originalIssuedAt":rec["issuedAt"],"originalPath":rec["forecastPath"],
+            members.append({"target":target,"version":rec["version"],"zones":grid,"originalIssuedAt":rec["issuedAt"],"originalPath":rec["forecastPath"],
                             "originalSha256":rec["sha256"],"additionalIssuedAt":extra["origin"] if extra else None,
                             "additionalPath":extra["forecastPath"] if extra else None,
                             "additionalSha256":extra["sha256"] if extra else None,"cutoff":rec["cutoff"],
@@ -73,7 +75,7 @@ def attach_individuals(regional, lab):
     regional["liveBenchmarkMaeByArea"] = {z: lab["zones"][z]["availableBaseline"]["mae"] for z in ZONES}
     save("individual-price-scorecard.json",info)
     combinations=archive(DATA)
-    scored=[r for r in combinations if r["scoredAt"]]
+    scored=[r for r in combinations if r["scoredAt"] and r["policyPath"]=="/data/"+POLICY[LIVE_VERSION]]
     issued={r["target"] for r in combinations}
     now=datetime.now(timezone.utc)
     missed={r["target"] for r in regional["records"] if r["target"]>="2026-12-08" and r["target"] not in issued

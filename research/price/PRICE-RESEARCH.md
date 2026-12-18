@@ -1,5 +1,7 @@
 # Reproducing the NO2 price experiment
 
+> Version 1, the frozen release. From delivery on 20 December 2026 the four models are re-estimated at every issue on the last 728 days. See "Version 2" below.
+
 Model design and implementation by Mohammad Allahdadi's Kraftobservatoriet project. This release evaluates the mean auction price of a local delivery day in southwestern Norway, in EUR/MWh before VAT. It includes the source snapshot, four fitted model specifications, a CSV of predictions on matched delivery days and a separate prospective record.
 
 ## Run the frozen release
@@ -58,3 +60,16 @@ Historical MAE uses absolute errors in daily mean price. The directional hit rat
 The NO2 price series is credited to **Bundesnetzagentur | SMARD.de** via the Fraunhofer ISE Energy-Charts API. Every downloaded NO2 response declared CC BY 4.0. The snapshot converts hourly and quarter-hourly observations to hourly averages. Other bidding zones can have different source restrictions. The two sets of 72-hour archived weather fields are credited to **Deutscher Wetterdienst and Open-Meteo**. They are aggregated to a local-clock grid for modelling. The downloadable data carry their source CC BY 4.0 terms. The public Open-Meteo API is for non-commercial use and commercial automation requires a suitable service or self-hosting. `--weather-base` or `WEATHER_API_BASE` selects a different authorized endpoint. [SMARD data use](https://www.smard.de/en/datennutzung) · [Energy-Charts API](https://api.energy-charts.info/) · [Open-Meteo terms](https://open-meteo.com/en/terms) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Original project code is available under Apache 2.0. Third-party library licences apply to their own software. Reproducibility can depend on library versions, CPU implementation, random seeds, archive revisions and floating-point operations. The delivered results were tested on the bundled input snapshot with two CPU threads.
+
+## Version 2
+
+From delivery on 20 December 2026 the four models are re-estimated at every issue on the last 728 delivery days that are known at issue, as Lago et al. (2021, section 5.6) recommend. LEAR and LightGBM work on the hyperbolic sine of prices scaled by the median and the median absolute deviation of that window, and LEAR chooses its penalty for each clock hour by AIC (section 4.2). XGBoost and NBEATSx keep the price scale. These choices were made on the validation period from 1 March to 30 November 2025, with forecasts refitted every 28 days:
+
+| Model | Version 1, fitted once | Re-estimated, price scale | Re-estimated, scaled asinh |
+| --- | ---: | ---: | ---: |
+| LEAR | 9.38 | 8.97 (fixed penalty), 9.00 (AIC) | 8.36 |
+| LightGBM | 9.55 | 8.95 | 8.75 |
+| XGBoost | 9.19 | 8.81 | 8.93 |
+| CatBoost challenger | 9.02 | 8.84 | 9.05 |
+
+The values are MAE in EUR/MWh over 275 days. The previous-day price had 12.50. The days after 1 December 2026 are fetched at each issue: prices through `research/no2_prices.py` and forecast weather from Open-Meteo. Without weather before the gate closes, the models issue from prices and the calendar. Each receipt records `modelVersion`, the number of training days and the price provider.

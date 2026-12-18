@@ -123,7 +123,7 @@ def tabular_frame(dates, rows, prices, wx, weights, truth, train):
     return df, centers
 
 
-def fit(frame):
+def fit(frame, before=SPLIT):
     model = MLForecast(
         models={ID: CatBoostRegressor(**PARAMETERS)},
         freq="D",
@@ -131,7 +131,7 @@ def fit(frame):
         num_threads=2,
     )
     model.fit(
-        frame.loc[frame.ds < SPLIT], static_features=[], weight_col="delivery_weight"
+        frame.loc[frame.ds < before], static_features=[], weight_col="delivery_weight"
     )
     return model
 

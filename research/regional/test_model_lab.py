@@ -12,32 +12,29 @@ import pandas as pd
 
 from lab_ledger import DATA, encoded, operate
 from lab_metrics import LAB_MODELS, ZONES, paper_day, point_metrics, summarize
-from lab_models import TRAIN_END, design, frozen_data, frozen_training
+from regional_model import cut, design, read_data
 from research.regional.lab_records import DAY, OSLO, bounds, checked_issue, checked_settlement, digest, read_archive
 
 
 class ModelBoundaries(unittest.TestCase):
     def test_prices_after_each_input_cutoff_cannot_change_the_forecast_inputs(self):
-        areas, anchor = frozen_data()
-        dates = pd.DatetimeIndex(["2026-05-05"])
-        target = dates[0]
-        expected = design(areas, anchor, dates)
+        areas, anchor = read_data(DATA/"regional-daily-latest.csv", DATA/"spot-daily.csv")
+        target = pd.Timestamp("2026-05-05")
+        expected = design(areas, anchor, target)
         changed_areas, changed_anchor = areas.copy(), anchor.copy()
-        changed_areas.loc[changed_areas.index > target - pd.Timedelta(days=21)] = -16081
-        changed_anchor.loc[changed_anchor.index > target - pd.Timedelta(days=2)] = 27691
-        actual = design(changed_areas, changed_anchor, dates)
-        for key in expected:
+        changed_areas.loc[changed_areas.index > target - pd.Timedelta(days=3)] = -16081
+        changed_anchor.loc[changed_anchor.index > target - pd.Timedelta(days=1)] = 27691
+        actual = design(changed_areas, changed_anchor, target)
+        for key in ("x", "base", "train"):
             np.testing.assert_array_equal(actual[key], expected[key])
-        changed_anchor.loc[target - pd.Timedelta(days=2)] += 100
-        self.assertFalse(np.array_equal(design(changed_areas, changed_anchor, dates)["x"], expected["x"]))
+        changed_anchor.loc[target - pd.Timedelta(days=1)] += 100
+        self.assertFalse(np.array_equal(design(changed_areas, changed_anchor, target)["x"], expected["x"]))
 
-    def test_supervised_fitting_does_not_read_evaluation_data(self):
-        areas, anchor = frozen_data()
-        original = frozen_training(areas, anchor)
-        areas.loc[areas.index > TRAIN_END] = -22304
-        anchor.loc[anchor.index > TRAIN_END] = 9508
-        for before, after in zip(original, frozen_training(areas, anchor), strict=True):
-            np.testing.assert_array_equal(before, after)
+    def test_the_cut_keeps_only_what_is_public_at_issue(self):
+        areas, anchor = read_data(DATA/"regional-daily-latest.csv", DATA/"spot-daily.csv")
+        target = pd.Timestamp("2026-05-05")
+        local, market = cut(areas, anchor, target)
+        self.assertEqual((local.index[-1], market.index[-1]), (target - pd.Timedelta(days=3), target - pd.Timedelta(days=1)))
 
     def test_wins_ties_and_interval_coverage(self):
         rows = [{"actual": actual, "points": {"ensemble": 0, "forest": 2}, "bands": {"forest": [1,2,3]}}
@@ -74,7 +71,7 @@ class DatedEvidence(unittest.TestCase):
         price = {z:100+i*3 for i,z in enumerate(ZONES)}
         start, cutoff = bounds(target)
         inputs = {"testFixture": True}
-        parent = {"type":"regional_forecast", "retrospective":False, "target":str(target),
+        parent = {"type":"regional_forecast", "modelVersion":"regional-v2.0", "retrospective":False, "target":str(target),
                   "origin":start.isoformat(), "auctionCutoff":cutoff.isoformat(), "inputs":inputs,
                   "inputSha256":digest(b'{"testFixture":true}\n'), "sourceTimestamps":{},
                   "zones":{z:{"forecast":99,"models":{"ensemble":99},"availableBaseline":99} for z in ZONES}}

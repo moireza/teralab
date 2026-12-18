@@ -106,7 +106,7 @@ def research_study(individual):
     days = replayed_days(replay, reference, naive_reference(), point)
     # The seven models are compared on their historical test days only. Their later days are dated forecasts.
     matched, _ = matched_rows(individual)
-    dated = {r["target"] for r in individual["records"] if r["actuals"]}
+    dated = {r["target"] for r in individual["records"] if r["actuals"]}  # every dated day, from either version
     historical = {d: {z: {**row, **{m: days[d][z][m] for m in point}} for z, row in zones.items()}
                   for d, zones in matched.items() if d in days and d not in dated}
     own, everyone = (*point, "ols", "previousDay", "naive"), (*point, "ols", "previousDay", "naive", *MODELS)

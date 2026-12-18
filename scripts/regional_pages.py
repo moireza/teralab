@@ -49,7 +49,7 @@ def regional_register():
             assert all(math.isfinite(v) for v in values) and (actual is None or math.isfinite(actual))
             zones[code] = {"forecast": estimate["forecast"], "benchmark": estimate["availableBaseline"],
                            "models": estimate["models"], "actual": actual}
-        releases.append({"target": target, "issuedAt": issue["origin"], "cutoff": issue["auctionCutoff"],
+        releases.append({"target": target, "version": issue.get("modelVersion"), "issuedAt": issue["origin"], "cutoff": issue["auctionCutoff"],
                          "forecastPath": "/data/regional/" + path.name, "scorePath": "/data/regional/" + score_path.name if score else None,
                          "scoredAt": score["scoredAt"] if score else None, "sha256": digest, "zones": zones})
     if not releases:

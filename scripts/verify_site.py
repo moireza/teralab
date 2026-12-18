@@ -72,7 +72,8 @@ def verify_model_portfolios():
         assert (DIST/"assets"/f"model-error-{model}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
         assert len(months["models"][model]["mae"]) == len(months["months"])
     assert live["issuedDays"] == len(live["records"])
-    assert live["settledDays"] == sum(bool(r["scorePath"]) for r in live["records"])
+    from individual_forecasts import LIVE_VERSION  # it also puts the repository root on the path
+    assert live["settledDays"] == sum(bool(r["scorePath"]) and r["version"] == LIVE_VERSION for r in live["records"])
     assert live["areaDays"] == live["settledDays"]*len(areas)
     for r in live["records"]:
         raw = DIST/r["forecastPath"].lstrip("/")
@@ -248,7 +249,7 @@ def verify():
 
 
 def verify_individuals_and_combinations():
-    from individual_forecasts import CORE, LABELS, LIVE_RESULTS, MODELS, ZONES, live_standing
+    from individual_forecasts import CORE, LABELS, LIVE_RESULTS, LIVE_VERSION, MODELS, ZONES, live_standing
     from research.regional.combination_ledger import archive
     import itertools
     price=json.loads((DATA/"individual-price-scorecard.json").read_bytes())
@@ -264,7 +265,7 @@ def verify_individuals_and_combinations():
                 raw = (DIST/path.lstrip("/")).read_bytes()
                 assert hashlib.sha256(raw).hexdigest() == recorded_hash
                 issues[path] = json.loads(raw)
-        if r["actuals"]:
+        if r["actuals"] and r["version"] == LIVE_VERSION:
             assert r["complete"] and set(r["actuals"]) == set(ZONES) and all(set(r["zones"][z]) == set(MODELS) for z in ZONES)
             matched.append(r)
         for z in ZONES:
@@ -314,7 +315,7 @@ def verify_individuals_and_combinations():
     assert float(selected["selection_mae"])==min(float(s["selection_mae"]) for s in subsets)
     assert selected["models"].split("+")==study["policy"]["fixed"]
     assert study["all"]["days"]==370 and study["test"]["days"]==188 and study["selection"]["days"]==161
-    assert study["policySha256"]==sha256_file(DATA/"combination-policy-v1.json")
+    assert study["policySha256"]==sha256_file(DATA/"combination-policy-v2.json")
     assert study["forecastDataSha256"]==sha256_file(DATA/"model-lab-backtest.csv.gz")
     tests=list(csv.DictReader((DATA/"combination-test-decisions.csv").open()))
     assert len(tests)==940 and len({(r["delivery"],r["area"]) for r in tests})==940

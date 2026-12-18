@@ -14,6 +14,7 @@ import regional_pages as regional
 from home import live_band
 from market_workbook import individual_sheet
 from research.regional.lab_records import OSLO, bounds
+from research.regional.combination_rules import LIVE_VERSION
 
 
 def write_json(path, value):
@@ -34,7 +35,7 @@ def add_delivery(folder, target, lasso_error, mlp_error, settled=True, comparato
         band = {"p10": actual+9, "p50": actual+10, "p90": actual+11}
         extra[z] = {"quantile_forest": band, "chronos_bolt": band, "epf_mlp": {"p50": actual+mlp_error}}
     inputs_hash = sha256(b"{}\n").hexdigest()
-    base = write_json(folder/"regional"/f"{target}.regional.forecast.json", dict(times, type="regional_forecast",
+    base = write_json(folder/"regional"/f"{target}.regional.forecast.json", dict(times, type="regional_forecast", modelVersion=LIVE_VERSION,
         inputSha256=inputs_hash, inputs={}, sourceTimestamps={}, zones=parent))
     lab = folder/"model-lab"
     issue = write_json(lab/f"{target}.lab.forecast.json", dict(times, type="model_lab_forecast", origin=(start+timedelta(minutes=1)).isoformat(),

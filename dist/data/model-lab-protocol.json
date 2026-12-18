@@ -1,5 +1,5 @@
 {
-  "version": "no-area-challengers-v1",
+  "version": "no-area-challengers-v2",
   "firstForwardTarget": "2026-12-08",
   "unit": "EUR/MWh",
   "target": "Elapsed-time mean day-ahead price for the entire local delivery day in each Norwegian bidding area.",
@@ -20,7 +20,7 @@
     "quantile_forest": "Quantile forest",
     "chronos_bolt": "Anchored Chronos-Bolt",
     "ensemble": "Four-model mean",
-    "availableBaseline": "Input-matched benchmark",
+    "availableBaseline": "Latest known area price",
     "previousDayMarket": "Previous-day area price",
     "lasso": "LASSO",
     "xgboost": "XGBoost",
@@ -28,19 +28,20 @@
     "nbeatsx": "NBEATSx"
   },
   "window": {
-    "trainingStart": "2022-03-01",
-    "lastTrainingTarget": "2025-11-10",
+    "validationStart": "2024-12-01",
+    "validationEnd": "2025-11-30",
+    "calibrationDays": 1456,
     "testStart": "2025-12-01",
     "testEnd": "2026-12-05",
-    "settlementLagDays": 21,
-    "regionalContextDays": 28,
-    "anchorLagDays": 2,
-    "anchorContextDays": 8
+    "settlementLagDays": 3,
+    "regionalContextDays": 56,
+    "anchorLagDays": 1,
+    "anchorContextDays": 59
   },
-  "baseline": "The pre-existing, equal-weight LASSO, XGBoost, LightGBM and NBEATSx regional forecast, compared on the exact same target in each zone.",
+  "baseline": "The equal-weight LASSO, XGBoost, LightGBM and NBEATSx regional forecast, compared on the exact same target in each zone.",
   "marketReference": "Compare the target with the previous local delivery day's own area price. Freeze this rule when issuing the forecast. Reconstruct the reference later from CC0 eSett and publish its observed time and source. It is excluded from model inputs and separate from a quoted forward price.",
-  "information": "Use only 28 regional daily prices ending D-21 and eight cleared NO2 daily prices ending D-2, plus calendar features. Historical archives are revised series and original publication vintages are unavailable. The previous-day local market price is an additional ex-post comparator and never a predictor.",
-  "training": "One fixed fit of the supervised challengers on the incumbent training period. No hyperparameter search, fit on the evaluation period, or weights chosen by test performance. The historical period and incumbent results were public before this experiment. Forward releases are the independent check.",
+  "information": "Area prices through D-3 and the cleared NO2 auction through D-1, plus calendar features. These are the prices that are public at issue. Historical archives are revised series and original publication vintages are unavailable. The previous-day local market price is an additional ex-post comparator and never a predictor.",
+  "training": "Every model is re-estimated for every delivery day on up to 1,456 earlier days, on the area hyperbolic sine scale. Settings were chosen on the validation year and then locked before the test period was scored. Chronos-Bolt is pretrained and reads 1,024 days. The test period was public before version 2 was written, so forward releases are the independent check.",
   "score": {
     "win": "The model has strictly smaller absolute error than the four-model mean on a matched zone-day at the common published precision of four decimal places. All matched zone-days are in the denominator. Ties are reported separately.",
     "uncertainty": "Paired pointwise 95% moving-block bootstrap intervals for mean absolute error gain. Sample blocks of seven consecutive delivery days with all five zones together. 2,500 draws, seed 171. Intervals are descriptive and unadjusted for testing multiple models.",

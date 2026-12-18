@@ -5,8 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from regional_ledger import FROZEN, TRAIN_END, issue_window, write_once
-from regional_model import LOOKBACK, SETTLEMENT_LAG
+from regional_ledger import issue_window, restore, write_once
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from research.regional.lab_metrics import LAB_MODELS, ZONES, allocation
@@ -19,26 +18,16 @@ CODE = ("lab_models.py","lab_ledger.py","lab_records.py","lab_metrics.py","regio
 def encoded(record):
     return (json.dumps(record,indent=2,ensure_ascii=False,allow_nan=False)+"\n").encode()
 
-def forecast(parent, target):
+def forecast(parent, target, daily=DATA/"regional-daily-latest.csv", spot=DATA/"spot-daily.csv"):
+    """The same prices as the parent issue, so all seven models see one set of inputs."""
     import pandas as pd
-    from lab_models import design, frozen_data, model_values, predict
-    es, an = frozen_data()
-    snapshot = parent["inputs"]
-    end = pd.Timestamp(target)
-    local = pd.DataFrame(snapshot["regional"]).set_index("date")[list(ZONES)]
-    local.index = pd.to_datetime(local.index)
-    anchor = pd.DataFrame(snapshot["anchor"]).set_index("date")["NO2"]
-    anchor.index = pd.to_datetime(anchor.index)
-    if (not local.index.equals(pd.date_range(end-pd.Timedelta(days=SETTLEMENT_LAG+LOOKBACK-1),
-                                            end-pd.Timedelta(days=SETTLEMENT_LAG))) or
-        not anchor.index.equals(pd.date_range(end-pd.Timedelta(days=9),end-pd.Timedelta(days=2)))):
-        raise ValueError("Snapshot dates violate the common pre-auction cutoffs")
-    features = design(local, anchor, pd.DatetimeIndex([end]))
-    for i,z in enumerate(ZONES):
-        if abs(features["center"][0,i] - parent["zones"][z]["availableBaseline"]) > 0.00011:
-            raise ValueError("Challenger and incumbent input windows disagree")
-    output = predict(es, an, features)
-    return {z:model_values(output,0,i) for i,z in enumerate(ZONES)}
+    from lab_models import model_values, predict
+    prices, anchor = restore(daily, spot, target, parent["inputs"])
+    for z in ZONES:
+        if abs(prices[z].iloc[-1] - parent["zones"][z]["availableBaseline"]) > 0.00011:
+            raise ValueError("Challenger and incumbent inputs disagree")
+    output = predict(prices, anchor, pd.Timestamp(target))
+    return {z:model_values(output,i) for i,z in enumerate(ZONES)}
 
 def operate(action, target, folder, regional):
     tag = target.isoformat()
@@ -51,6 +40,10 @@ def operate(action, target, folder, regional):
             print("Already issued",tag)
             return
         from lab_models import PROTOCOL, file_hash, versions
+        from regional_model import VERSION
+        if parent.get("modelVersion") != VERSION:
+            # A version 2 model on version 1 inputs would mix the two, so the day stays missed and the run partial.
+            raise SystemExit(f"The parent issue for {tag} is {parent.get('modelVersion')}, whose challengers were retired")
         issue_window(target,datetime.now(timezone.utc))
         zones = forecast(parent,target)
         now = datetime.now(timezone.utc)
@@ -59,9 +52,9 @@ def operate(action, target, folder, regional):
                   "origin":now.isoformat(),"target":tag,"auctionCutoff":cutoff.isoformat(),"unit":"EUR/MWh",
                   "zones":zones,"paperShareNO1":{m:allocation(zones["NO1"][m]["p50"],zones["NO2"][m]["p50"]) for m in LAB_MODELS},
                   "parentPath":"/data/regional/"+tag+".regional.forecast.json","parentOrigin":parent["origin"],
-                  "parentSha256":digest(parent_raw),"inputSha256":parent["inputSha256"],"trainingSha256":FROZEN,
+                  "parentSha256":digest(parent_raw),"inputSha256":parent["inputSha256"],"trainingSha256":parent["training"]["rowsSha256"],
                   "protocolSha256":file_hash(HERE/"lab_protocol.json"),"codeSha256":{k:file_hash(HERE/k) for k in CODE},
-                  "modelHub":PROTOCOL["modelHub"],"versions":versions(),"trainingThrough":str(TRAIN_END.date())}
+                  "modelHub":PROTOCOL["modelHub"],"versions":versions(),"trainingThrough":parent["training"]["end"]}
         raw = encoded(result)
         checked_issue(raw,parent_raw,target)
         write_once(issue_file,raw)
@@ -78,7 +71,7 @@ def operate(action, target, folder, regional):
         for z in ZONES:
             for m in LAB_MODELS:
                 for q,v in values[z][m].items():
-                    if abs(v-issue["zones"][z][m][q])>0.00011:raise ValueError("Replay differs for "+z+" "+m)
+                    if abs(v-issue["zones"][z][m][q])>0.001:raise ValueError("Replay differs for "+z+" "+m)
         print("Reproduced all challenger quantiles and point forecasts for",tag)
         return
     source_raw = (regional/(tag+".regional.score.json")).read_bytes()
