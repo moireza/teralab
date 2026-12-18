@@ -89,7 +89,7 @@ def build_live():
                "latest": releases[-1] if releases else None, "lastCompletedRun": runs[-1] if runs else None,
                "recentRuns": runs[-14:][::-1], "leader": top, "metrics": scoreboard, "releases": releases,
                "benchmark": "Gjennomsnittet for forrige leveringsdøgn i norsk tid, som allerede er klarert, fryst ved hver utstedelse.",
-               "ranking": "Lavest gjennomsnittlig absoluttfeil over felles fremoverutfall de siste 90 datoene, fra modellversjon 2. Det kreves minst 30 kontrollerte datoer for å utpeke en leder.",
+               "ranking": "Lavest gjennomsnittlig absoluttfeil over felles fremoverutfall de siste 90 datoene, fra prognosene med dagens innstillinger. Det kreves minst 30 kontrollerte datoer for å utpeke en leder.",
                "coverageRule": "Hver dato fra første offentlige utstedelse til siste planlagte måldato teller, også utstedelser som mangler. Utfall som ikke er klare, forblir synlige."}
     (DATA / "live-scorecard.json").write_text(embedded(payload) + "\n")
     with (DATA / "forward-evaluation.csv").open("w", newline="") as stream:

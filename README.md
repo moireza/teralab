@@ -15,7 +15,7 @@ For delivery on **8 December 2026** in southwestern Norway (NO2), Anchored Chron
 | Use case | What you can do |
 | --- | --- |
 | **Analyse a price move** | Put regional price differences in context with NVE reservoir levels, station weather forecasts and eSett imbalance prices. [Market data](https://teralab.no/data/) · [Hourly NO2 study](https://teralab.no/forecasts/no2/#hourly-study) |
-| **Plan flexible demand** | In a 365-day NO2 backtest, using the forecast to choose four hours for a 1 MWh daily load saved **2.99 EUR/MWh** in wholesale energy costs compared with choosing the hours from yesterday’s prices. [Replay the backtest](https://teralab.no/research/flexible-demand/) |
+| **Plan flexible demand** | In a 365-day NO2 backtest, using the forecast to choose four hours for a 1 MWh daily load saved **3.17 EUR/MWh** in wholesale energy costs compared with choosing the hours from yesterday’s prices. [Replay the backtest](https://teralab.no/research/flexible-demand/) |
 | **Compare procurement risk** | Compare routing 1 MWh each day to NO1 or NO2 with an even split. Inspect average savings and losses on the worst days for each model. [3D savings and risk profiles](https://teralab.no/forecasts/model-portfolios/#procurement-risk) |
 | **Compare statistical models** | Four statistical price models and a P10 to P90 interval, re-estimated every day for all five areas and scored against the same references. [Research models](https://teralab.no/forecasts/research-models/) · [Model code](research/regional/research_models.py) |
 | **Test a purchasing decision** | Compare hedge costs or stress a paper futures position using your bid, ask, depth and allocated capital. [Hedge calculator](https://teralab.no/tools/#company) · [Futures return scenarios](https://teralab.no/tools/#futures-return) |
@@ -38,7 +38,7 @@ Once all models have 30 matched delivery days across all five areas, the homepag
   <img src="dist/assets/regional-historical-accuracy.svg" alt="Forecast skill against the issue-time benchmark, paired 95% intervals and mean absolute error in EUR/MWh across the five Norwegian price areas.">
 </picture>
 
-Over 188 matched days, LASSO had **11.7% lower** mean absolute error than the benchmark available at issue and **44.7% higher** error than the previous-day local price, recovered after delivery. Both comparisons use the same 940 area-days. [Matched forecasts and outcomes](https://teralab.no/data/combination-test-decisions.csv) · [Scoring protocol](research/regional/lab_protocol.json) · [Reproduce the figures](research/regional/research_figures.py)
+Over 188 matched days, NBEATSx had **40.3% lower** mean absolute error than the benchmark available at issue and **6.3% lower** error than the previous-day local price, recovered after delivery. Both comparisons use the same 940 area-days. [Matched forecasts and outcomes](https://teralab.no/data/combination-test-decisions.csv) · [Scoring protocol](research/regional/lab_protocol.json) · [Reproduce the figures](research/regional/research_figures.py)
 
 ## Use the data
 

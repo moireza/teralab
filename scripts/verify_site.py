@@ -210,7 +210,7 @@ def verify():
     for mod in prices['models']:
         col=mod['id']; observed=[float(a['actual']) for a in rows]; pred=[float(a[col]) for a in rows]
         assert abs(mean(abs(a-b) for a,b in zip(observed,pred))-mod['mae'])<0.0007,(col,mod['mae'])
-    assert sum(abs(float(r['actual'])-float(r['ensemble'])) < abs(float(r['actual'])-float(r['persistence'])) for r in rows)==244
+    assert sum(abs(float(r['actual'])-float(r['ensemble'])) < abs(float(r['actual'])-float(r['persistence'])) for r in rows)==next(m['winsPersistence'] for m in prices['models'] if m['id']=='ensemble')
     with gzip.open(DATA/'price-hourly-ledger.csv.gz','rt') as handle:
         hourly=list(csv.DictReader(handle));assert sum(int(r['deliveryHours']) for r in hourly)==8760
     inventory=json.loads((DATA/'market.json').read_text())
@@ -221,7 +221,7 @@ def verify():
         assert max(dates) == record["reservoir"]["date"]
     assert {r["area"] for r in res} == set(inventory["areas"])
     flex=list(csv.DictReader((DATA/'flex-daily.csv').open()));assert len(flex)==len(rows) and sum(float(x['energyMwh']) for x in flex)==365
-    assert abs(sum(float(x['savingVsPreviousDayEur']) for x in flex)-1091.5581)<0.005
+    assert abs(sum(float(x['savingVsPreviousDayEur']) for x in flex)-json.loads((DATA/'flex.json').read_text())['comparisons']['previousDay']['grossSavingsEur'])<0.005
     assert (DATA/'forward/2026-12-07.forecast.json').read_bytes()==(DATA/'price-forecast-2026-12-07.json').read_bytes()
     w=json.loads((DATA/'weather.json').read_text());assert len(w['locations'])==5 and w['metrics']['temperature']['n']==1554
     regional = json.loads((DATA / "regional-scorecard.json").read_bytes())

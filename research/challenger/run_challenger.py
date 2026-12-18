@@ -1,4 +1,4 @@
-"""Fit and replay a fixed Nixtla MLForecast / CatBoost day-ahead price challenger."""
+"""Replay the Nixtla MLForecast / CatBoost day-ahead price challenger, re-estimated before every delivery day."""
 
 import argparse
 import hashlib
@@ -23,6 +23,7 @@ if hasattr(os, "sched_getaffinity"):
 import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
+from joblib import Parallel, delayed
 from mlforecast import MLForecast
 
 from price_windows import AREA, build_windows, daily_average, market_days
@@ -31,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 START, TRAIN_START, SPLIT, LAST = map(
     pd.Timestamp, ["2024-01-29", "2024-02-01", "2025-12-01", "2026-12-05"]
 )
+WINDOW = 728  # calibration days, re-estimated at every issue like the four NO2 models
 KEYS = ["unique_id", "ds"]
 ID = "mlforecast_catboost"
 WX = [
@@ -82,31 +84,6 @@ def feature_names():
     ]
 
 
-def make_frame(path, through):
-    dates, prices, wx, weights, truth, coverage = market_days(path)
-    rows = np.flatnonzero((dates >= START) & (dates <= through))
-    if not len(rows) or dates[rows[0]] != START or dates[rows[-1]] != through:
-        raise ValueError(
-            "Input must cover the requested target and the archived training set"
-        )
-    train = (dates[rows] >= TRAIN_START) & (dates[rows] < SPLIT)
-    if (coverage[rows[train]] < 0.9).any() or not np.isfinite(truth[rows[train]]).all():
-        raise ValueError("Frozen calibration input is incomplete")
-    if len(rows) < 4 or not np.isfinite(truth[rows[0] - 7 : rows[-1]]).all():
-        raise ValueError("A prior settled daily curve is missing")
-    df, centers = tabular_frame(dates, rows, prices, wx, weights, truth, train)
-    return (
-        df,
-        dates[rows],
-        centers,
-        weights[rows],
-        truth[rows],
-        truth[rows - 1],
-        truth[rows - 7],
-        coverage[rows],
-    )
-
-
 def tabular_frame(dates, rows, prices, wx, weights, truth, train):
     x, _, _, centers, _ = build_windows(
         dates, rows, prices, wx, weights, truth, train, True
@@ -134,6 +111,31 @@ def fit(frame, before=SPLIT):
         frame.loc[frame.ds < before], static_features=[], weight_col="delivery_weight"
     )
     return model
+
+
+def window_frame(dates, p, w, q, y, c, target, has_weather=True):
+    """Every day of the last WINDOW before the target that is known at issue, then the target."""
+    day = pd.Timestamp(target)
+    if not has_weather:
+        w = np.full_like(w, np.nan)  # CatBoost ignores a constant column, so the fit uses prices and the calendar only
+    rows = np.flatnonzero((dates >= max(START, day - pd.Timedelta(days=WINDOW + 3))) & (dates <= day))
+    if not np.isfinite(y[rows[0] - 7 : rows[-1]]).all():
+        raise ValueError("A settled daily curve is missing")
+    train = (dates[rows] < day) & ((c[rows] >= 0.90) | (not has_weather))
+    combined, centers = tabular_frame(dates, rows, p, w, q, y, train)
+    # A day without enough weather stays in the series for the lags but has no weight in the fit.
+    combined.loc[np.repeat(~train, 24) & (combined.ds < day), "delivery_weight"] = 0
+    return combined, centers, q[rows], float(y[rows[-1] - 1]), int(train.sum())
+
+
+def replay_day(dates, p, w, q, y, c, target):
+    frame, centers, weights, _, days = window_frame(dates, p, w, q, y, c, target)
+    tic = time.perf_counter()
+    pipeline = fit(frame, pd.Timestamp(target))
+    fitted = time.perf_counter() - tic
+    tic = time.perf_counter()
+    point, hourly = predict_day(pipeline, frame, len(centers) - 1, centers, weights)
+    return point, hourly, fitted, time.perf_counter() - tic, days
 
 
 def predict_day(model, frame, index, centers, weights):
@@ -190,46 +192,22 @@ def main():
     ap.add_argument("--inputs", type=Path, default=HERE / "delivery_inputs.csv.gz")
     ap.add_argument("--incumbents", type=Path, default=HERE / "incumbent-ledger.csv")
     ap.add_argument("--output", type=Path, default=HERE)
-    ap.add_argument(
-        "--replay-date",
-        type=pd.Timestamp,
-        help="Reproduce one dated inference from a supplied snapshot with the original calibration window",
-    )
+    ap.add_argument("--replay-date", type=pd.Timestamp, help="Reproduce one dated inference from a supplied snapshot")
+    ap.add_argument("--jobs", type=int, default=1)
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    last = args.replay_date if args.replay_date is not None else LAST
-    if last < SPLIT:
-        raise ValueError("A replay date must follow calibration")
     tic = time.perf_counter()
-    frame, days, centers, weights, actual, previous, weekly, coverage = make_frame(
-        args.inputs, last
-    )
+    dates, p, w, q, y, c = market_days(args.inputs)
     feature_seconds = time.perf_counter() - tic
-    tic = time.perf_counter()
-    pipeline = fit(frame)
-    fit_seconds = time.perf_counter() - tic
-    print(
-        f"Fitted upstream MLForecast / CatBoost in {fit_seconds:.3f} seconds",
-        flush=True,
-    )
     if args.replay_date is not None:
-        if coverage[-1] < 0.9:
-            raise ValueError("Insufficient target forecast-weather coverage")
-        start = time.perf_counter()
-        value, hourly = predict_day(pipeline, frame, len(days) - 1, centers, weights)
-        print(
-            json.dumps(
-                {
-                    "type": "Single-date model replay",
-                    "target": str(last.date()),
-                    "dailyEurMwh": value,
-                    "clockHourEurMwh": hourly.tolist(),
-                    "predictionSeconds": time.perf_counter() - start,
-                }
-            )
-        )
+        if args.replay_date < SPLIT or c[dates == args.replay_date][0] < 0.9:
+            raise ValueError("A replay date must follow calibration and have target forecast weather")
+        value, hourly, fitted, predicted, _ = replay_day(dates, p, w, q, y, c, args.replay_date)
+        print(json.dumps({"type": "Single-date model replay", "target": str(args.replay_date.date()), "dailyEurMwh": value,
+                          "clockHourEurMwh": hourly.tolist(), "fitSeconds": fitted, "predictionSeconds": predicted}))
         return
-    indices = np.flatnonzero((days >= SPLIT) & (coverage >= 0.9) & np.isfinite(actual))
+    indices = np.flatnonzero((dates >= SPLIT) & (dates <= LAST) & (c >= 0.9) & np.isfinite(y))
+    days, actual, previous, weekly, weights = dates, y, y[np.arange(len(y)) - 1], y[np.arange(len(y)) - 7], q
     archive = pd.read_csv(args.incumbents, parse_dates=["date"]).set_index("date")
     test_days = days[indices]
     if not test_days.equals(archive.index) or not np.allclose(
@@ -238,13 +216,10 @@ def main():
         raise ValueError(
             "Challenger holdout or outcomes differ from the original study"
         )
-    predictions = []
-    durations = []
-    for i in indices:
-        start = time.perf_counter()
-        point, _ = predict_day(pipeline, frame, i, centers, weights)
-        predictions.append(point)
-        durations.append(time.perf_counter() - start)
+    fits = Parallel(n_jobs=args.jobs, verbose=5)(delayed(replay_day)(dates, p, w, q, y, c, days[i]) for i in indices)
+    predictions = [f[0] for f in fits]
+    fit_seconds = [f[2] for f in fits]
+    durations = [f[3] for f in fits]
     y = actual[indices]
     challenger = np.asarray(predictions)
     comparison = {
@@ -290,8 +265,9 @@ def main():
         },
         "period": {
             "trainStart": str(TRAIN_START.date()),
-            "trainEnd": str((SPLIT - pd.Timedelta(days=1)).date()),
-            "trainDays": int(((days >= TRAIN_START) & (days < SPLIT)).sum()),
+            "trainEnd": str((test_days[-1] - pd.Timedelta(days=1)).date()),
+            "trainDays": max(f[4] for f in fits),
+            "window": WINDOW,
             "testStart": str(test_days[0].date()),
             "testEnd": str(test_days[-1].date()),
             "days": len(test_days),
@@ -307,18 +283,18 @@ def main():
         },
         "runtime": {
             "inputAndFeatureSeconds": feature_seconds,
-            "fitSeconds": fit_seconds,
+            "fitSeconds": float(np.median(fit_seconds)),
             "medianForecastSeconds": float(np.median(durations)),
             "p95ForecastSeconds": float(np.quantile(durations, 0.95)),
             "allForecastSeconds": float(sum(durations)),
             "cpuThreadLimit": 2,
             "platform": platform.machine(),
             "python": platform.python_version(),
-            "scope": "Offline timing on this machine. Each one-day call constructs its recent context, runs MLForecast prediction and aggregates all 24 clock estimates. Download time is excluded.",
+            "scope": "Offline timing on this machine. fitSeconds is the median time to re-estimate the model before one delivery day. Each one-day forecast call constructs its recent context, runs MLForecast prediction and aggregates all 24 clock estimates. Download time is excluded.",
         },
         "type": "Historical replay",
         "informationSet": "10.00 Europe/Oslo one day before delivery. Previous cleared daily curves, known calendar and 72-hour fixed-lead archived ICON-EU forecasts for Kristiansand and Tonstad.",
-        "interpretation": "Negative MAE reduction means the challenger made larger errors. The challenger specification was fixed for this replay after the original four-model holdout results had been seen. It is exploratory.",
+        "interpretation": "Negative MAE reduction means the challenger made larger errors. Like the four models, the challenger is re-estimated before every delivery day, on the 728-day window and the three days that start its lags. Its specification was set after the four-model holdout results had been seen, so the replay is exploratory.",
         "intervalMethod": "Paired block bootstrap of comparator minus challenger absolute error. 4,000 draws, blocks of seven consecutive observed days, seed 171. Blocks respect the April weather gap.",
         "sources": {
             "mlforecast": "https://github.com/Nixtla/mlforecast",

@@ -2,20 +2,20 @@
   "origin": "https://teralab.no",
   "pages": {
     "/about/": {
-      "sha256": "042a7502e27b73b0837bb6c417028a3ba670a5637f8a06791b391a50e83d40f0",
-      "modified": "2026-12-15T18:20:53+00:00"
+      "sha256": "a88ff5882962463f027d0dc169bbeeb5d8f0261f3e6c9fee0d0722e16ccda6e4",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/data/": {
-      "sha256": "ca1b9ef90858f7d5ae3b1398c96e32db032cf38321b3314dc07823abd2f25faf",
-      "modified": "2026-12-18T06:19:44+00:00"
+      "sha256": "b4d391824836b6e39de9b6ac172d8c8f4be79ace657fb38d868d337df938f9e0",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/forecasts/": {
       "sha256": "e660bca3d2447b577ee98c5931c2de7ac9ec7a71238c8d673a9c59ae21b7e0b5",
       "modified": "2026-12-18T06:19:44+00:00"
     },
     "/forecasts/model-portfolios/": {
-      "sha256": "656de17e2a25209a330bd9c7b9d7cdf449766147e67ed577e271bdd90e749b88",
-      "modified": "2026-12-18T06:19:44+00:00"
+      "sha256": "4fff6e51fe1855f011b78f7992d2826542babe8d31baeca3dc7c85192e9fd12a",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "3829a2cd553a93e6d1a313f164ff7ba317198fa21f1c376355649f21a5f24b41",
@@ -74,8 +74,8 @@
       "modified": "2026-12-18T06:19:44+00:00"
     },
     "/forecasts/no2/": {
-      "sha256": "55901e57e92d4a60ecb5821e7cc447117aef15917f9b00bbcaf48090a24c6ca6",
-      "modified": "2026-12-18T06:19:44+00:00"
+      "sha256": "ab11f117ad46a965d9713dd1543336e730448381cd57465089334dfa4190ef85",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/forecasts/no3/": {
       "sha256": "5392d7820d22131bfa8a2932a89c4df7b58a014cf3a039612d8ac94ccb3dc6fe",
@@ -202,8 +202,8 @@
       "modified": "2026-12-18T06:19:44+00:00"
     },
     "/models/": {
-      "sha256": "81484e0be2beaf5e33308caf169b9dd1ffb6ea67c4685dc26141798f3e910911",
-      "modified": "2026-12-12T18:20:33+00:00"
+      "sha256": "c1aa68d0e44f33c73f0c26da23e47af1abda1722a7c0f45a7515f06da17fe732",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/notes/fredagsgrafen-eksport/": {
       "sha256": "a33b8f6ad811e85ad950b1b70bc5a733a28e74302b86da2c12b85ade7135bead",
@@ -238,24 +238,24 @@
       "modified": "2026-12-12T18:20:33+00:00"
     },
     "/products/": {
-      "sha256": "96c56daa07818c3e5ede5a56bb637c75e95bc83710055d742a92247171963892",
-      "modified": "2026-12-12T18:20:33+00:00"
+      "sha256": "1a44211c26c8b734a6e0e0e342069a60c55c90892d55a4faf0e143a9c072be20",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/research/flexible-demand/": {
-      "sha256": "d325beb9eba41beaf98b0174b322588c5a9ec136ffc2c938e4b5edf943d11676",
-      "modified": "2026-12-15T18:20:53+00:00"
+      "sha256": "a9e4dfdb885c6bb95e17ee841d59f8959c97e6660f57a33d6c4c90082350e356",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/research/": {
-      "sha256": "5fd2b1e752348a4f62bcbd6685d2e4b58f0a34d8c296d107262986bd88f1d501",
-      "modified": "2026-12-18T06:19:44+00:00"
+      "sha256": "aa05ec8af112f83edb3693457f1ec6fb930cf61476f4d5a642d27e7f2d2720aa",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/research/literature/": {
       "sha256": "edc8760e505e6adfabcbde04b5bf27e94898448ce8fcbc900b6816d0110f889a",
       "modified": "2026-12-12T18:20:33+00:00"
     },
     "/research/open-models/": {
-      "sha256": "83c3f5b83d1e940bbb8bd45377d77d5e08a6be4819ce050657958816235cba02",
-      "modified": "2026-12-12T18:20:33+00:00"
+      "sha256": "73e0d6cad689b5e71bd604f5d96ada2d7f981cb149a37ec962ec85dd841f801a",
+      "modified": "2026-12-18T10:07:43+00:00"
     },
     "/tools/": {
       "sha256": "455c35693346f28c8856416af05ef5753f392a094b92aee82f9d44071ea5c331",

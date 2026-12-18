@@ -1,8 +1,6 @@
 # Norwegian area price forecasts
 
-> Version 1. From delivery on 20 December 2026 the regional models are re-estimated at every issue with newer prices. See [version 2 in MODEL-LAB.md](MODEL-LAB.md#version-2-settings-from-the-forecasting-literature).
-
-This is the original four-component research release. The national forecast tracker now shows [all seven models](https://teralab.no/forecasts/) and [the later combination test](https://teralab.no/forecasts/model-portfolios/#combinations).
+This is the four-component regional study. The national forecast tracker now shows [all seven models](https://teralab.no/forecasts/) and [the later combination test](https://teralab.no/forecasts/model-portfolios/#combinations).
 
 TeraLab by Mohammad Allahdadi publishes a separate daily wholesale forecast for each of Norway's five bidding areas. Each number predicts the time-weighted mean day-ahead price for one local delivery day, in EUR/MWh before taxes, network tariffs and retail charges.
 
@@ -20,17 +18,17 @@ The forecast receipt was created at 12.22.47 UTC on 6 December 2026, ahead of th
 
 ## Historical performance
 
-The model weights were fitted once on 1,351 daily targets from 1 March 2022 through 10 November 2025. Every prediction in the historical table was made using the input cutoffs specified below. The fitted parameters were frozen as the information set advanced from day to day. The five areas share 370 test dates from 1 December 2025 through 5 December 2026, for 1,850 area-days.
+Before each delivery day the four models were re-estimated on up to 1,456 earlier days, with settings chosen on the validation year from 1 December 2024 to 30 November 2025. [MODEL-LAB.md](MODEL-LAB.md#settings-and-their-sources) lists each setting and its source. Every prediction in the historical table used the input cutoffs specified below. The five areas share 370 test dates from 1 December 2025 through 5 December 2026, for 1,850 area-days.
 
-| Area | Regional ensemble MAE | Benchmark available at issue | Last eligible eSett level MAE | Previous-day area market price MAE |
-| --- | ---: | ---: | ---: | ---: |
-| NO1 | 21.1362 | 23.2513 | 27.5293 | 15.6583 |
-| NO2 | 18.2917 | 23.2371 | 27.0363 | 16.6356 |
-| NO3 | 27.6616 | 29.2241 | 30.3436 | 16.4272 |
-| NO4 | 23.1010 | 25.5321 | 26.0110 | 14.2791 |
-| NO5 | 22.5167 | 23.1652 | 27.6758 | 12.3800 |
+| Area | Regional ensemble MAE | Newest area price at issue | Previous-day area market price MAE |
+| --- | ---: | ---: | ---: |
+| NO1 | 14.8672 | 24.5963 | 15.6583 |
+| NO2 | 14.6221 | 25.6553 | 16.6356 |
+| NO3 | 19.4265 | 25.8368 | 16.4272 |
+| NO4 | 16.2675 | 20.8362 | 14.2791 |
+| NO5 | 13.5347 | 19.6028 | 12.3800 |
 
-The ensemble lowered mean absolute error against the contemporaneous model benchmark in all five areas. Paired 95% intervals for the reduction in EUR/MWh were 0.23 to 4.29 in NO1, 3.41 to 6.82 in NO2, −1.87 to 5.10 in NO3, 0.72 to 4.23 in NO4 and −1.50 to 3.04 in NO5. The estimates use seven consecutive days per bootstrap block and 2,500 draws. An additional comparison uses the previous delivery day's area-specific market price, recovered after delivery for this study. That more recent area price had lower mean absolute error than the regional ensemble in every zone. Market participants with timely area auction data may have access to that stronger benchmark.
+The ensemble lowered mean absolute error against the newest area price at issue in all five areas. Paired 95% intervals for the reduction in EUR/MWh were 7.26 to 12.79 in NO1, 8.35 to 14.39 in NO2, 3.80 to 9.17 in NO3, 2.42 to 6.94 in NO4 and 3.68 to 8.71 in NO5. The estimates use seven consecutive days per bootstrap block and 2,500 draws. An additional comparison uses the previous delivery day's area-specific market price, recovered after delivery for this study. That more recent area price had a lower mean absolute error than the regional ensemble in NO3, NO4 and NO5, and a higher one in NO1 and NO2. Market participants with timely area auction data may have access to that stronger benchmark.
 
 The established NO2 hourly ensemble runs under a different protocol with more recent local curves, forecast weather and a different eligible sample. It retains its original forecasts, results and prospective record. This regional study uses calendar and price inputs.
 
@@ -40,17 +38,17 @@ For each settlement interval, eSett's imbalance sales price minus its reported i
 
 An independent NO2 comparison matched Energy-Charts on all 44,664 hourly means exactly. An additional cross-check compared 263 physical hours in each of the five areas with a separate public price display. All differences were at most 0.005 EUR/MWh, consistent with the independent series' rounding. The validation report retains its audit results. [Energy-Charts](https://api.energy-charts.info/) · [Independent hourly price display](https://www.hvakosterstrommen.no/strompris-api)
 
-For delivery day D, the historical decision time is 13.00 in Oslo on D minus two. The newest eSett delivery date available to the regional features is D minus 21. The independent NO2 auction anchor may use up to D minus two. That anchor was originally cleared in the preceding delivery-day auction on D minus three. The live operational window opens at 13.00 two days before the target and closes at noon the day before delivery. Although the operator can issue later within that window, the source-date cutoffs do not change.
+For delivery day D, the historical decision time is 13.00 in Oslo on D minus two. The newest eSett delivery date available to the regional features is D minus 3. The independent NO2 auction anchor may use up to D minus one, which cleared in the auction on D minus two. The live operational window opens at 13.00 two days before the target and closes at noon the day before delivery. Although the operator can issue later within that window, the source-date cutoffs do not change.
 
-The time on an eSett interval denotes delivery. It does not establish when an original portal record first became public. Section 5.4.5.3 of the eSett handbook permits final day-ahead prices to be delivered to eSett by noon on the 13th day after the delivery date. The 21-day feature delay provides room for those changes and the following reporting process. This is a conservative historical availability rule. The earlier archive does not include independently collected original vintages; later corrections may persist. The prospective receipt records the times the public source responses were actually obtained. For 8 December the newest regional observation was 17 November and the newest NO2 anchor was 6 December. [eSett handbook, chapter 5](https://www.esett.com/handbook/) · [Handbook version 5.6, table 15](https://www.esett.com/app/uploads/2026/11/NBS-Handbook-v5.6.pdf#page=63) · [Nord Pool day-ahead timetable](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/)
+The time on an eSett interval denotes delivery. It does not establish when an original portal record first became public. Section 5.4.5.3 of the eSett handbook permits final day-ahead prices to be delivered to eSett by noon on the 13th day after the delivery date, so a price three days old can still be revised. The live issuer reads the price eSett has published at issue and binds it to the receipt's file digest. The earlier archive does not include independently collected original vintages; later corrections may persist in the replay. The prospective receipt records the times the public source responses were actually obtained. The 8 December receipt above was issued with the earlier cutoffs: its newest regional observation was 17 November and its newest NO2 anchor 6 December. [eSett handbook, chapter 5](https://www.esett.com/handbook/) · [Handbook version 5.6, table 15](https://www.esett.com/app/uploads/2026/11/NBS-Handbook-v5.6.pdf#page=63) · [Nord Pool day-ahead timetable](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/)
 
 ## Model specifications
 
-The current-information benchmark responds to the recent movement of the separately licensed NO2 auction anchor. For area A, it equals the seven-day mean area price at the eSett cutoff plus beta times the difference between the recent NO2 anchor and the corresponding seven-day NO2 mean. Beta uses 28 contiguous eSett days ending at the same cutoff. It is the covariance of area and NO2 prices divided by the NO2 variance plus 25, constrained to 0 through 1.25. For NO2, beta is one by definition. The other baselines in the CSV are the last allowable settlement area price, the previous area's market day and the same market weekday one week ago.
+The benchmark available at issue is the newest area price, three days before delivery (Lago et al. 2021, section 5.4). The other baselines in the CSV are the previous area market day and the same market weekday one week ago.
 
-LASSO, XGBoost and LightGBM fit separate coefficients or tree ensembles for each bidding area. They estimate the residual around the available benchmark. Inputs include local lagged prices, cross-area levels and averages available by the eSett cutoff, the cleared NO2 anchor history, Norwegian public holidays, weekday indicators and seasonal terms. Standardization for the LASSO is fitted on training dates only. The original 24-hour LEAR specification is a separate model.
+LASSO, XGBoost and LightGBM fit separate coefficients or tree ensembles for each bidding area. Each forecast is a change from the newest area price on the area hyperbolic sine scale (Uniejewski, Weron and Ziel 2018). Inputs include local lagged prices, cross-area levels, the cleared NO2 auction history through D minus one, Norwegian public holidays, weekday indicators and seasonal terms. The LASSO penalty is chosen by AIC at every fit, and its standardization uses training dates only. The original 24-hour LEAR specification is a separate model.
 
-The fourth component uses Nixtla's upstream NBEATSx class under a pinned PyTorch release. A pooled network sees a 28-day regional price window ending D minus 21, explicit area identity and exogenous calendar and anchor features already knowable at the issue. Its 21-step output grid spans the unobserved gap. The training objective uses only the last output, the actual target date, and no intermediate delivery outcomes as conditioning information. Scaling of external features uses the training dates only. All four component weights are one quarter, fixed for the study. In the published run, fitting and computing all calibration and holdout predictions took approximately 7.6 seconds on two CPU threads. Data transfers and package startup are separate.
+The fourth component uses Nixtla's upstream NBEATSx class under a pinned PyTorch release. A pooled network sees a 56-day window of each area's prices on the same scale, explicit area identity and the calendar and NO2 features already knowable at the issue. It is the mean of four members, each stopped early on the newest fifth of the calibration days (Olivares et al. 2023). All four component weights are one quarter. Data transfers and package startup are separate from the fit time recorded in `regional-study.json`.
 
 ## Reproduce and operate
 
@@ -61,19 +59,20 @@ python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
-python regional_study.py --output replay
-python regional_ledger.py replay 2026-12-08 --archive regional
-python verify_regional.py
+python regional_study.py --daily regional-daily-latest.csv --spot spot-daily.csv --output replay --jobs 4
+python regional_ledger.py replay YYYY-MM-DD --archive regional --daily regional-daily-latest.csv --spot spot-daily.csv
 ```
 
-Keep the two frozen training files beside the model code. The issuer checks their hashes and independently fetches its recent eSett and NO2 windows. This means that the general public data archive may evolve without changing the training sample for existing receipts.
+A receipt replays only with the code and price archives of the commit that published it. The 8 December receipt above was issued by the code of the first release and is included as an example of the receipt and CSV format. The two price archives in this package are the exact files behind `regional-study.json`, whose `inputSha256` field names them.
+
+The issuer reads the published area and NO2 archives, keeps only what was public at issue and records a hash of the training rows in each receipt, so a later revision of the archive cannot change what an existing receipt was trained on.
 
 ```sh
 python regional_ledger.py issue YYYY-MM-DD --archive dist/data/regional
 python regional_ledger.py score YYYY-MM-DD --archive dist/data/regional
 ```
 
-For a live issue, the service downloads all five eSett prices and the recent eight-day NO2 curve over public HTTPS without an API key. If a required interval is missing, a provider is unreachable or the cutoff has passed, the command does not publish a partial issue. The same command can be retried while its input window is open. Each prospective filename is created atomically and retained across repeated invocations. The receipt is named `YYYY-MM-DD.regional.forecast.json`. Its source inputs are embedded. The public site can use `zones.NO1.forecast`, `zones.NO1.availableBaseline` and `zones.NO1.models`, with the same fields for each area.
+For a live issue, the daily job first refreshes the published eSett area prices and the NO2 auction archive over public HTTPS without an API key, and the issuer reads them. The NO2 auction comes from Energy-Charts, or from SMARD when Energy-Charts is unavailable. If the newest area price is not yet published, the issuer waits. On the last run before the gate it repeats the newest published price for up to four days and records that in the receipt. If the cutoff has passed, the command does not publish. The same command can be retried while its input window is open. Each prospective filename is created atomically and retained across repeated invocations. The receipt is named `YYYY-MM-DD.regional.forecast.json`. Its source inputs are embedded. The public site can use `zones.NO1.forecast`, `zones.NO1.availableBaseline` and `zones.NO1.models`, with the same fields for each area.
 
 The scorer can first run after the entire local target delivery day has ended, from midnight Oslo time on D plus one. It requires every settlement interval in every area. Its file `YYYY-MM-DD.regional.score.json` links to the original `forecastSha256` and stores the dated source hashes, the five area prices and every absolute error. It records the first complete set of references captured by the scorer. Later eSett revisions are possible. For 8 December the first potential scoring day is 9 December.
 

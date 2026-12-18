@@ -1,4 +1,4 @@
-"""Matched, chronologically held-out LEAR comparison with as-of reservoir features."""
+"""Matched, chronologically held-out LEAR comparison with as-of reservoir features, re-estimated before every delivery day."""
 
 import argparse
 import hashlib
@@ -10,15 +10,17 @@ from run_price_models import (
     AREA,
     LAST,
     SPLIT,
+    WINDOW,
     build_windows,
     daily_average,
+    lear,
     market_days,
+    scaled_prices,
 )
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import Lasso
-from sklearn.preprocessing import StandardScaler
+from joblib import Parallel, delayed
 
 HERE = Path(__file__).resolve().parent
 FEATURE_NAMES = ["fill_percent", "one_week_change_pp", "four_week_change_pp"]
@@ -73,22 +75,16 @@ def storage_features(target_dates, file):
     return selected
 
 
-def fit_lear(features, outcomes, weights, centers, fit_rows):
-    forecast = np.empty(outcomes.shape)
-    residuals = outcomes - centers[:, None]
-    for hour in range(24):
-        valid = fit_rows & (weights[:, hour] > 0)
-        scaler = StandardScaler().fit(features[valid, hour, :])
-        model = Lasso(alpha=0.32, max_iter=5000, tol=0.0002)
-        model.fit(
-            scaler.transform(features[valid, hour, :]),
-            residuals[valid, hour],
-            sample_weight=weights[valid, hour],
-        )
-        forecast[:, hour] = (
-            model.predict(scaler.transform(features[:, hour, :])) + centers
-        )
-    return daily_average(forecast, weights)
+def replay(dates, rows, prices, weather, weights, truth, storage, target):
+    """The live NO2 LEAR on the WINDOW days before the target, without and with the reservoir inputs."""
+    use = rows[(dates[rows] >= dates[target] - pd.Timedelta(days=WINDOW)) & (dates[rows] <= dates[target])]
+    train = dates[use] < dates[target]
+    scaled, level, back = scaled_prices(prices, weights, truth, prices[use[train]])
+    x, _, _, centers, _ = build_windows(dates, use, scaled, weather, weights, level, train, True)
+    extra = storage[np.searchsorted(rows, use)]
+    with_storage = np.concatenate([x, np.broadcast_to(extra[:, None, :], (len(use), 24, extra.shape[1]))], axis=2)
+    gap, q = scaled[use] - centers[:, None], weights[use]
+    return [float(daily_average(back(lear(f, gap, centers, q, train))[-1:], q[-1:])[0]) for f in (x, with_storage)], int(train.sum())
 
 
 def measure(y, prediction):
@@ -119,6 +115,7 @@ def main():
         "--reservoir", type=Path, default=HERE / "no2-reservoir-input.csv"
     )
     parser.add_argument("--output", type=Path, default=HERE)
+    parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     dates, prices, weather, weights, truth, coverage = market_days(args.inputs)
@@ -137,20 +134,13 @@ def main():
     selected_dates = dates[rows]
     train = selected_dates < pd.Timestamp(SPLIT)
     test = ~train
-    x, _, _, centers, _ = build_windows(
-        dates, rows, prices, weather, weights, truth, train, True
-    )
     storage = storage_features(selected_dates, args.reservoir)
     values = storage[FEATURE_NAMES].to_numpy(dtype="float32")
-    expanded = np.broadcast_to(values[:, None, :], (len(rows), 24, values.shape[1]))
-    baseline = fit_lear(x, prices[rows], weights[rows], centers, train)[test]
-    plus = fit_lear(
-        np.concatenate([x, expanded], axis=2),
-        prices[rows],
-        weights[rows],
-        centers,
-        train,
-    )[test]
+    fits = Parallel(n_jobs=args.jobs, verbose=5)(
+        delayed(replay)(dates, rows, prices, weather, weights, truth, values, t) for t in rows[test]
+    )
+    baseline = np.array([f[0][0] for f in fits])
+    plus = np.array([f[0][1] for f in fits])
     y = truth[rows[test]]
     test_dates = selected_dates[test]
     base_score, plus_score = measure(y, baseline), measure(y, plus)
@@ -192,9 +182,10 @@ def main():
         "researcher": "Mohammad Allahdadi",
         "features": FEATURE_NAMES,
         "period": {
-            "trainStart": str(selected_dates[train][0].date()),
-            "trainEnd": str(selected_dates[train][-1].date()),
-            "trainDays": int(train.sum()),
+            "trainStart": str(selected_dates[0].date()),
+            "trainEnd": str((test_dates[-1] - pd.Timedelta(days=1)).date()),
+            "trainDays": max(f[1] for f in fits),
+            "window": WINDOW,
             "testStart": str(test_dates[0].date()),
             "testEnd": str(test_dates[-1].date()),
             "days": len(test_dates),

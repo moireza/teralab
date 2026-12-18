@@ -1,4 +1,4 @@
-"""Reproduce the frozen NO2 hourly models and day-ahead delivery-day evaluation."""
+"""Reproduce the NO2 hourly models, re-estimated before every delivery day, and their delivery-day evaluation."""
 
 import argparse
 import datetime as dt
@@ -12,9 +12,10 @@ for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMEX
 import numpy as np
 import pandas as pd
 import torch
+from joblib import Parallel, delayed
 from lightgbm import LGBMRegressor
 from neuralforecast.models import NBEATSx
-from sklearn.linear_model import Lasso
+from sklearn.linear_model import Lasso, LassoLarsIC
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
@@ -23,6 +24,7 @@ AREA = "Europe/Oslo"
 SPLIT = "2025-12-01"
 LAST = "2026-12-05"
 FORWARD = "2026-12-07"
+WINDOW = 728  # calibration days before each delivery day (Marcjasz, Serafin and Weron 2018)
 IDS = ["lear", "xgboost", "lightgbm", "nbeatsx"]
 NAMES = {
     "lear": "LEAR",
@@ -210,62 +212,56 @@ def fit_network(hists, exog, prices, centers, scales, weights, train):
     return vals * scales[:, None] + centers[:, None]
 
 
-def train_models(dates, rows, prices, weather, weights, truth, train, include_weather):
-    xs, hists, exog, centers, scales = build_windows(
-        dates, rows, prices, weather, weights, truth, train, include_weather
-    )
-    outcomes = prices[rows]
-    q = weights[rows]
-    residual = outcomes - centers[:, None]
-    forecast = np.empty(outcomes.shape)
-    # One LASSO per local delivery hour, using four lagged daily price curves.
+def scaled_prices(prices, weights, truth, seen):
+    """Area hyperbolic sine of prices scaled by the median and the median absolute deviation of the calibration prices
+    seen, its daily level and the inverse transform (Lago et al. 2021, section 4.2)."""
+    middle = float(np.nanmedian(seen))
+    spread = float(1.4826 * np.nanmedian(np.abs(seen - middle))) or 1.0
+    scaled = np.arcsinh((prices - middle) / spread)
+    level = np.where(weights > 0, scaled, 0).sum(axis=1) / weights.sum(axis=1)
+    level[~np.isfinite(truth)] = np.nan
+    return scaled, level, lambda v: np.sinh(v) * spread + middle
+
+
+def lear(x, gap, centers, q, train):
+    """One LASSO per clock hour with the penalty chosen by AIC at every fit (Lago et al. 2021, section 4.2.2)."""
+    out = np.empty(q.shape)
     for h in range(24):
         use = train & (q[:, h] > 0)
-        scaler = StandardScaler().fit(xs[use, h, :])
-        m = Lasso(alpha=0.32, max_iter=5000, tol=0.0002)
-        m.fit(scaler.transform(xs[use, h, :]), residual[use, h], sample_weight=q[use, h])
-        forecast[:, h] = m.predict(scaler.transform(xs[:, h, :])) + centers
-    output = {"lear": forecast}
-    models = {
-        "xgboost": XGBRegressor(
-            objective="reg:squarederror",
-            n_estimators=210,
-            max_depth=4,
-            learning_rate=0.045,
-            min_child_weight=24,
-            reg_lambda=10,
-            subsample=0.86,
-            colsample_bytree=0.70,
-            random_state=SEED,
-            n_jobs=2,
-            tree_method="hist",
-        ),
-        "lightgbm": LGBMRegressor(
-            n_estimators=220,
-            num_leaves=21,
-            max_depth=6,
-            learning_rate=0.04,
-            min_child_samples=65,
-            reg_lambda=8,
-            subsample=0.90,
-            subsample_freq=1,
-            colsample_bytree=0.70,
-            random_state=SEED,
-            n_jobs=2,
-            verbosity=-1,
-            force_col_wise=True,
-        ),
-    }
-    flat_x = xs.reshape(-1, xs.shape[-1])
+        scaler = StandardScaler().fit(x[use, h, :])
+        keep = scaler.scale_ > 1e-9
+        z = scaler.transform(x[:, h, :])[:, keep]
+        try:
+            penalty = LassoLarsIC(criterion="aic", max_iter=2500).fit(z[use], gap[use, h]).alpha_
+        except ValueError:  # LARS can break on a degenerate step in float32; the same fit in float64 does not
+            penalty = LassoLarsIC(criterion="aic", max_iter=2500).fit(z[use].astype("float64"), gap[use, h]).alpha_
+        out[:, h] = Lasso(alpha=max(penalty, 1e-6), max_iter=5000).fit(z[use], gap[use, h]).predict(z) + centers
+    return out
+
+
+def train_models(dates, rows, prices, weather, weights, truth, train, include_weather):
+    """Fit on the training rows and forecast every row. LEAR and LightGBM work on the area hyperbolic sine of prices scaled by
+    the median and the median absolute deviation of the calibration window (Lago et al. 2021, section 4.2), and LEAR
+    picks its penalty by AIC for each clock hour. XGBoost and NBEATSx keep the price scale, which fitted better on the
+    validation period from March to November 2025."""
+    scaled, level, back = scaled_prices(prices, weights, truth, prices[rows[train]])
+    xs, hists, exog, centers, scales = build_windows(dates, rows, prices, weather, weights, truth, train, include_weather)
+    xt, _, _, ct, _ = build_windows(dates, rows, scaled, weather, weights, level, train, include_weather)
+    q = weights[rows]
+    gap = scaled[rows] - ct[:, None]
+    output = {"lear": back(lear(xt, gap, ct, q, train))}
     eligible = np.repeat(train, 24) & (q.ravel() > 0)
-    for token, m in models.items():
-        m.fit(flat_x[eligible], residual.ravel()[eligible], sample_weight=q.ravel()[eligible])
-        if token == "lightgbm":
-            pred = m.booster_.predict(flat_x, num_threads=2)
-        else:
-            pred = m.predict(flat_x)
-        output[token] = pred.reshape(-1, 24) + centers[:, None]
-    output["nbeatsx"] = fit_network(hists, exog, outcomes, centers, scales, q, train)
+    flat, flat_t = xs.reshape(-1, xs.shape[-1]), xt.reshape(-1, xt.shape[-1])
+    tree = LGBMRegressor(n_estimators=220, num_leaves=21, max_depth=6, learning_rate=0.04, min_child_samples=65, reg_lambda=8,
+                         subsample=0.90, subsample_freq=1, colsample_bytree=0.70, random_state=SEED, n_jobs=2, verbosity=-1,
+                         force_col_wise=True).fit(flat_t[eligible], gap.ravel()[eligible], sample_weight=q.ravel()[eligible])
+    output["lightgbm"] = back(tree.booster_.predict(flat_t, num_threads=2).reshape(-1, 24) + ct[:, None])
+    boost = XGBRegressor(objective="reg:squarederror", n_estimators=210, max_depth=4, learning_rate=0.045, min_child_weight=24,
+                         reg_lambda=10, subsample=0.86, colsample_bytree=0.70, random_state=SEED, n_jobs=2, tree_method="hist")
+    residual = prices[rows] - centers[:, None]
+    boost.fit(flat[eligible], residual.ravel()[eligible], sample_weight=q.ravel()[eligible])
+    output["xgboost"] = boost.predict(flat).reshape(-1, 24) + centers[:, None]
+    output["nbeatsx"] = fit_network(hists, exog, prices[rows], centers, scales, q, train)
     output["ensemble"] = np.mean([output[n] for n in IDS], axis=0)
     return {n: daily_average(f, q) for n, f in output.items()}, output
 
@@ -325,43 +321,43 @@ def mscores(idx, name, fore, actual, base, pers):
     }
 
 
+def replay(dates, prices, weather, weights, truth, rows, target, include_weather):
+    """Re-estimate on the WINDOW delivery days before the target, as the live issuer does, and forecast the target."""
+    use = rows[(dates[rows] >= dates[target] - pd.Timedelta(days=WINDOW)) & (dates[rows] <= dates[target])]
+    daily, hourly = train_models(dates, use, prices, weather, weights, truth, dates[use] < dates[target], include_weather)
+    j = int(np.flatnonzero(use == target)[0])
+    return {n: v[j] for n, v in daily.items()}, {n: v[j] for n, v in hourly.items()}, int((dates[use] < dates[target]).sum())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inputs", type=Path, default=Path("delivery_inputs.csv.gz"))
     ap.add_argument("--output", type=Path, default=Path("results"))
-    ap.add_argument(
-        "--frozen-at",
-        default=None,
-        help="True retrieval/run timestamp when creating the first archive; set original value when replicating.",
-    )
+    ap.add_argument("--record", type=Path, default=Path("results/price-forecast-2026-12-07.json"),
+                    help="The archived prospective forecast for 7 December 2026, published as issued.")
+    ap.add_argument("--jobs", type=int, default=1)
     args = ap.parse_args()
+    record = json.loads(args.record.read_text())
     dates, prices, weather, weights, truth, coverage = market_days(args.inputs)
     ok = np.isfinite(truth)
-    rows = np.array(
+    eligible = np.array(
         [
             i
             for i in range(7, len(dates))
-            if dates[i] >= pd.Timestamp("2024-02-01")
-            and ok[i - 7 : i].all()
-            and coverage[i] >= 0.90
-            and (ok[i] or str(dates[i].date()) == FORWARD)
+            if dates[i] >= pd.Timestamp("2024-02-01") and ok[i - 7 : i].all() and coverage[i] >= 0.90 and ok[i]
         ]
     )
-    train = (dates[rows] < pd.Timestamp(SPLIT)) & ok[rows]
-    holdout = (dates[rows] >= pd.Timestamp(SPLIT)) & (dates[rows] <= pd.Timestamp(LAST)) & ok[rows]
-    print(
-        "Training eligible",
-        int(train.sum()),
-        "holdout",
-        int(holdout.sum()),
-        "forward",
-        FORWARD in dates[rows].strftime("%Y-%m-%d").values,
-        flush=True,
+    rows = eligible[(dates[eligible] >= pd.Timestamp(SPLIT)) & (dates[eligible] <= pd.Timestamp(LAST))]
+    holdout = np.ones(len(rows), dtype=bool)
+    print("Test days", len(rows), flush=True)
+    fits = Parallel(n_jobs=args.jobs, verbose=5)(
+        delayed(replay)(dates, prices, weather, weights, truth, eligible, t, w) for w in (True, False) for t in rows
     )
-    predictions, hourly_preds = train_models(dates, rows, prices, weather, weights, truth, train, True)
-    print("Fitted all four price models with forecast weather.", flush=True)
-    ablation, _ = train_models(dates, rows, prices, weather, weights, truth, train, False)
-    print("Fitted all four matched calendar/price ablations.", flush=True)
+    fitted, matched = fits[: len(rows)], fits[len(rows) :]
+    predictions = {n: np.array([f[0][n] for f in fitted]) for n in fitted[0][0]}
+    hourly_preds = {n: np.array([f[1][n] for f in fitted]) for n in fitted[0][1]}
+    ablation = {n: np.array([f[0][n] for f in matched]) for n in matched[0][0]}
+    first_window = eligible[dates[eligible] >= dates[rows[0]] - pd.Timedelta(days=WINDOW)]
     actual = truth[rows]
     baseline = truth[rows - 7]
     pers = truth[rows - 1]
@@ -390,31 +386,8 @@ def main():
         )
         rec["hours"] = int(weights[rows[j]].sum())
         ld.append(rec)
-    fa = next((j for j, i in enumerate(rows) if str(dates[i].date()) == FORWARD), None)
-    if fa is None:
-        raise ValueError("The prospective delivery date lacks the required inputs.")
     price_hash = hashlib.sha256(args.inputs.read_bytes()).hexdigest()
-    stamp = args.frozen_at or dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
-    forecast_origin = pd.Timestamp(stamp)
-    if not pd.Timestamp("2026-12-05T13:00Z") <= forecast_origin < pd.Timestamp("2026-12-06T11:00Z"):
-        raise ValueError(
-            "Pass the archived --frozen-at timestamp when reproducing this fixed historical release."
-        )
-    record = {
-        "origin": stamp,
-        "target": FORWARD,
-        "retrospective": False,
-        "unit": "EUR/MWh",
-        "models": {k: round(float(v[fa]), 4) for k, v in predictions.items()},
-        "lastPublishedDeliveryDate": "2026-12-06",
-        "lastPriceAuctionDate": "2026-12-05",
-        "weatherRunUpperBoundUTC": (
-            local_hours(FORWARD)[-1].tz_convert("UTC") - pd.Timedelta(hours=72)
-        ).isoformat(),
-        "method": "Frozen before the 6 December auction. The 6 December price curve was already published in full on 5 December; no 7 December price was retrieved. Forecast weather is drawn from 72-hour fixed-lead archives.",
-        "actual": None,
-        "sourceInputSHA256": price_hash,
-    }
+    stamp = dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     rank = sorted(ld, key=lambda r: abs(r["baseline"] - r["actual"]) - abs(r["ensemble"] - r["actual"]))
     prior_rank = sorted(
         ld, key=lambda r: abs(r["persistence"] - r["actual"]) - abs(r["ensemble"] - r["actual"])
@@ -435,14 +408,6 @@ def main():
             row["lower90"] = None
             row["upper90"] = None
         absolute_errors.append(abs(row["actual"] - row["ensemble"]))
-    prospective_radius = sorted(absolute_errors[-90:])[81]
-    record["empiricalInterval90"] = {
-        "lower": round(record["models"]["ensemble"] - prospective_radius, 4),
-        "upper": round(record["models"]["ensemble"] + prospective_radius, 4),
-        "calibrationDays": 90,
-        "calibrationStart": ld[-90]["date"],
-        "calibrationEnd": ld[-1]["date"],
-    }
     added = [
         {
             "id": on["id"],
@@ -492,9 +457,10 @@ def main():
             "leadHours": 72,
         },
         "period": {
-            "trainStart": str(dates[rows[train][0]].date()),
-            "trainEnd": str(dates[rows[train][-1]].date()),
-            "trainingDays": int(train.sum()),
+            "trainStart": str(dates[first_window[0]].date()),
+            "trainEnd": str((dates[rows[-1]] - pd.Timedelta(days=1)).date()),
+            "trainingDays": max(f[2] for f in fitted),
+            "window": WINDOW,
             "testStart": SPLIT,
             "testEnd": LAST,
             "days": len(ld),
@@ -510,8 +476,8 @@ def main():
             "Historical decision cutoff is 10:00 Europe/Oslo on the day before delivery. Lagged prices are day-ahead auction results for yesterday or older delivery dates, cleared before this cutoff. The archived publisher does not provide original receipt timestamps or every revision.",
             "The predicted quantity is the mean day-ahead wholesale price for the full NO2 delivery day, excluding VAT. Every complete hour has equal duration. After 1 October 2025 each hour requires all four auction intervals. Missing price days are excluded.",
             "All four models produce 24 local-clock estimates and score against the true duration-weighted day. Spring days exclude the nonexistent hour. In autumn, the two repeated observations are averaged for that clock slot and receive weight two.",
-            "Frozen weights were fit before 1 December 2025. All eligible test days from then to 5 December 2026 are scored with the same fixed parameters. Earlier realized auction curves are revealed chronologically for later forecasts.",
-            "The LEAR adaptation uses one regularised linear LASSO per delivery hour, daily curve lags of 1, 2, 3 and 7 days, calendar terms and archived weather. XGBoost and LightGBM are pooled hourly gradient-boosted tree regressors. NBEATSx directly uses the upstream Nixtla residual network with an exogenous basis and a seven-day lookback.",
+            "Every model is re-estimated before each test day on up to 728 preceding delivery days (Marcjasz, Serafin and Weron 2018), as the live issuer does. All eligible test days from 1 December 2025 to 5 December 2026 are scored, and each forecast only uses auction curves cleared before its cutoff.",
+            "The LEAR adaptation uses one LASSO per delivery hour on the area hyperbolic sine of prices scaled by the median and median absolute deviation of the calibration window, with the penalty chosen by AIC at each re-estimation (Uniejewski, Weron and Ziel 2018; Lago et al. 2021). Inputs are daily curve lags of 1, 2, 3 and 7 days, calendar terms and archived weather. XGBoost and LightGBM are pooled hourly gradient-boosted tree regressors, LightGBM on the same transformed scale. NBEATSx directly uses the upstream Nixtla residual network with an exogenous basis and a seven-day lookback.",
             "The ensemble is a pre-specified arithmetic mean of the four models. MAE measures absolute error in daily mean price. A win means lower daily absolute error than the named baseline. Direction compares the change from the prior delivery day. Ties are reported separately.",
             "Weather ablation separately refits each model without the six station weather variables, preserving calendar, price-lag features, dates, random seed and model settings. Missing weather cells use training-period medians. At least 90% hourly coverage per station variable is required for target weather.",
             "The 95% interval for the mean absolute-error advantage resamples 1,500 sets of contiguous seven-day blocks, conditional on the available test history.",
@@ -543,6 +509,7 @@ def main():
             "A score against cleared NO2 spot prices does not establish executable futures profits, mispricing, or performance in other bidding zones.",
             "Two forecast grid points proxy local weather. Reservoirs, congestion and generation are displayed elsewhere and do not enter this first price model.",
             "Fixed-lead weather is an archive reconstructed by the provider. Training-day receipt times and possible upstream revisions were not logged independently.",
+            "The settings were chosen on the validation period from March to November 2025, but the test period was public when they were chosen. The forecasts issued with these settings, from delivery on 19 December 2026, are the independent test.",
         ],
         "builtAt": stamp,
         "inputsSha256": price_hash,
@@ -559,9 +526,6 @@ def main():
         json.dumps(public, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     )
     frame.to_csv(out / "price-ledger.csv", index=False)
-    (out / "price-forecast-2026-12-07.json").write_text(
-        json.dumps(record, indent=2, ensure_ascii=False) + "\n"
-    )
     frames = []
     for j in in_test:
         i = rows[j]

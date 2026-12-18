@@ -510,7 +510,7 @@
   "intervalMethod": "Paired absolute-error differences with 2,500 moving-block bootstrap draws, each made of seven-day calendar blocks. Positive means the ensemble's absolute error was lower.",
   "limitations": [
     "The historical eSett and Energy-Charts archives lack per-record original receipt or revision histories. The three-day eSett lag matches the dated live issues, whose inputs are bound to a file digest.",
-    "The test period was public when these settings were chosen. They were chosen on the validation year before it, and the dated forward record is the independent test.",
+    "The test period was public when these settings were chosen. They were chosen on the validation year before it, and the forecasts issued with them, from delivery on 20 December 2026, are the independent test.",
     "Price and calendar inputs only. The five-zone study has its own features, forecast horizon and test dates. Its NO2 result is separate from the established hourly NO2 ensemble.",
     "Performance scores measure mean day-ahead wholesale prices and exclude trading returns, household charges and VAT."
   ],

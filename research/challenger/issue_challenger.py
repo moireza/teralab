@@ -16,13 +16,10 @@ from run_challenger import (
     AREA,
     HERE,
     ID,
-    SPLIT,
-    START,
-    TRAIN_START,
     PARAMETERS,
     fit,
     predict_day,
-    tabular_frame,
+    window_frame,
 )
 from price_windows import local_hours, market_days
 from prepare_price_data import recent_inputs
@@ -35,7 +32,6 @@ from no2_prices import CREDIT, report as no2_report
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
 TRAINING_FILE_SHA = "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5"
 VERSION = "mlforecast-catboost-v2"
-WINDOW = 728  # calibration days, re-estimated at every issue like the four NO2 models
 ARCHIVE_END = dt.date(2026, 12, 1)
 
 
@@ -162,16 +158,7 @@ def prepare(frozen_path, recent, target, has_weather=True):
     dates, p, w, q, y, c = market_days(pd.concat([frozen, recent]).sort_index())
     if dates[-1].date() != target or np.isfinite(y[-1]):
         raise ValueError("Future price present or the target is missing")
-    if not has_weather:
-        w = np.full_like(w, np.nan)  # CatBoost ignores a constant column, so the fit uses prices and the calendar only
-    rows = np.flatnonzero(dates >= max(START, pd.Timestamp(target - dt.timedelta(days=WINDOW + 3))))
-    if not np.isfinite(y[rows[0] - 7 : -1]).all():
-        raise ValueError("A settled daily curve is missing")
-    train = (dates[rows].date < target) & ((c[rows] >= 0.90) | (not has_weather))
-    combined, centers = tabular_frame(dates, rows, p, w, q, y, train)
-    # A day without enough weather stays in the series for the lags but has no weight in the fit.
-    combined.loc[np.repeat(~train, 24) & (combined.ds < pd.Timestamp(target)), "delivery_weight"] = 0
-    return combined, centers, q[rows], float(y[-2]), int(train.sum())
+    return window_frame(dates, p, w, q, y, c, target, has_weather)
 
 
 def issue(args):

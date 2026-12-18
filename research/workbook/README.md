@@ -29,7 +29,7 @@ The verifier recalculates the scorecard from all daily forecasts, checks its win
 | Price backtest | Compare LEAR, XGBoost, LightGBM, NBEATSx, an equal-weight ensemble and two benchmarks. The 365 matched NO2 delivery dates cover 1 December 2025 through 5 December 2026. Five dates lacked the required inputs. A separate 7 December forecast and its interval were recorded before the day-ahead auction. |
 | Price ledger | Inspect each actual NO2 wholesale daily mean, each matched forecast, its absolute error and its advantage over the same weekday one week earlier, all in EUR/MWh. |
 
-The price experiment fixed model parameters before the test window and used price lags and archived fixed-lead weather forecasts. The reservoir series is displayed independently and was not used to fit these four models. Historical price skill is measured against auction outcomes. The futures and portfolio examples use illustrative quotes and simulate execution.
+The price experiment chose its settings on the validation period before the test window, when the test period was already public, re-estimated the four models before each delivery day on up to 728 earlier days and used price lags and archived fixed-lead weather forecasts. The reservoir series is displayed independently and was not used to fit these four models. Historical price skill is measured against auction outcomes. The futures and portfolio examples use illustrative quotes and simulate execution.
 
 ## Check the simulated fill in Excel
 

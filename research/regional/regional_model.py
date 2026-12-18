@@ -1,9 +1,8 @@
 """Five-area daily price models, re-estimated at every issue on a rolling window.
 
-Version 2 follows the best practice in Lago, Marcjasz, De Schutter and Weron (2021): daily recalibration, an area
-hyperbolic sine transform and settings chosen on a validation year before the test period. Version 1 was fitted once
-on data through November 2025, saw area prices 21 days old and worked in EUR/MWh, which gave negative NO4 forecasts
-that the market never had. MODEL-LAB.md lists the source of every setting.
+The models follow the best practice in Lago, Marcjasz, De Schutter and Weron (2021): daily recalibration, an area
+hyperbolic sine transform and settings chosen on a validation year before the test period. MODEL-LAB.md lists the
+source of every setting.
 """
 
 import os

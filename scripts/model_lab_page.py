@@ -263,8 +263,8 @@ def live_results(individual, lab):
          href("Avregning", r["scorePath"]) if r["scorePath"] else "Venter"] for r in reversed(records[-12:])], safe=True) + linkrow(links))
     if individual["missedAfterCutoff"]:
         body += "<p>Mistet etter fristen · " + e(", ".join(individual["missedAfterCutoff"])) + "</p>"
-    body += ('<p class="hint">Modellene fikk nye innstillinger fra versjon 2: ny trening hver dag, ferskere priser og asinh-skala. '
-             'Tellingen over starter derfor med de første prognosene fra versjon 2. Eldre prognoser står i dagsloggen.</p>')
+    body += ('<p class="hint">Tellingen over starter med prognosene med dagens innstillinger: ny trening hver dag, de nyeste prisene '
+             'og asinh-skala. Eldre prognoser står i dagsloggen.</p>')
     count = individual["completeDays"]
     caption = f'{count} {"komplett utgivelse" if count == 1 else "komplette utgivelser"} · {individual["settledDays"]} avregnet'
     return card("Løpende resultater", body, caption, anchor="live-results")

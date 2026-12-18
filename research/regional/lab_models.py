@@ -1,6 +1,6 @@
 """Three further daily models for the five areas, on the same inputs and calibration window as the regional models.
 
-Version 2 re-estimates the network and the forest at every issue and works on the area hyperbolic sine scale. The
+The network and the forest are re-estimated at every issue and work on the area hyperbolic sine scale. The
 pretrained transformer reads 1 024 days of prices. MODEL-LAB.md lists the source of every setting."""
 from hashlib import sha256
 from importlib.metadata import version

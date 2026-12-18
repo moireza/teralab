@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from prepare_price_data import recent_inputs
-from run_price_models import AREA, IDS, local_hours, market_days, train_models_v2
+from run_price_models import AREA, IDS, WINDOW, local_hours, market_days, train_models
 
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent))
@@ -23,7 +23,6 @@ from no2_prices import report as no2_report
 
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
 VERSION = "no2-four-model-2026-12-v2"
-WINDOW = 728  # calibration days, re-estimated at every issue (Marcjasz, Serafin and Weron 2018)
 ARCHIVE_END = dt.date(2026, 12, 1)  # the frozen hourly file is used before this day and fetched from it
 
 
@@ -132,7 +131,7 @@ def issue(target, args):
     future = np.flatnonzero(dates[selected].date == target)
     if len(future) != 1 or valid[selected[future[0]]] or (has_weather and coverage[selected[future[0]]] < 0.9):
         raise ValueError("Target has insufficient data or is already part of the price archive.")
-    estimates, hourly = train_models_v2(dates, selected, prices, w, weights, truth, train, has_weather)
+    estimates, hourly = train_models(dates, selected, prices, w, weights, truth, train, has_weather)
     j = future[0]
     origin = pd.Timestamp.now(tz="UTC")
     cutoff = checked_deadline(target, origin)

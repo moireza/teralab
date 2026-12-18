@@ -12,8 +12,9 @@
   ],
   "period": {
     "trainStart": "2024-02-01",
-    "trainEnd": "2025-11-30",
-    "trainDays": 669,
+    "trainEnd": "2026-12-04",
+    "trainDays": 728,
+    "window": 728,
     "testStart": "2025-12-01",
     "testEnd": "2026-12-05",
     "days": 365,
@@ -21,27 +22,27 @@
   },
   "baseline": {
     "name": "LEAR with price, calendar and weather",
-    "mae": 11.772663,
-    "rmse": 17.703388,
-    "meanError": -1.570785,
-    "medianAbsoluteError": 8.320753
+    "mae": 11.491217,
+    "rmse": 16.769608,
+    "meanError": -3.338362,
+    "medianAbsoluteError": 8.143649
   },
   "withReservoir": {
     "name": "Same LEAR plus NO2 reservoir level and changes",
-    "mae": 11.688648,
-    "rmse": 17.606093,
-    "meanError": -0.686888,
-    "medianAbsoluteError": 8.054979
+    "mae": 11.531644,
+    "rmse": 16.770379,
+    "meanError": -3.236605,
+    "medianAbsoluteError": 8.337665
   },
-  "deltaMae": 0.084015,
-  "changePct": 0.713646,
+  "deltaMae": -0.040427,
+  "changePct": -0.351806,
   "gainDefinition": "Baseline absolute error minus reservoir-model absolute error. A positive number means lower error with storage.",
-  "wins": 191,
-  "losses": 174,
+  "wins": 181,
+  "losses": 184,
   "ties": 0,
   "meanGainCI95": [
-    -0.096985,
-    0.256187
+    -0.158268,
+    0.039529
   ],
   "intervalMethod": "Percentile bootstrap of the paired absolute-error difference, 4,000 resamples with seven-day consecutive blocks, seed 171. Blocks do not bridge the five missing dates.",
   "availabilityRule": "At 10.00 Europe/Oslo on D minus one, use the latest NO2 weekly Sunday close whose 14 full subsequent calendar days have elapsed. If the preceding bulletin scheduled its release later, honor that date. The fill changes use the published level one and four weeks earlier.",
@@ -60,19 +61,19 @@
   "examples": [
     {
       "label": "Largest error reduction",
-      "date": "2026-06-30",
-      "actual": 131.698958,
-      "withoutReservoir": 109.615211,
-      "withReservoir": 114.220651,
-      "errorReduction": 4.60544
+      "date": "2026-06-01",
+      "actual": 121.5625,
+      "withoutReservoir": 111.120895,
+      "withReservoir": 115.623368,
+      "errorReduction": 4.502473
     },
     {
       "label": "Largest error increase",
-      "date": "2026-06-28",
-      "actual": 80.130729,
-      "withoutReservoir": 86.819051,
-      "withReservoir": 91.197343,
-      "errorReduction": -4.378292
+      "date": "2026-10-28",
+      "actual": 165.338854,
+      "withoutReservoir": 153.679357,
+      "withReservoir": 148.159263,
+      "errorReduction": -5.520094
     }
   ],
   "limitations": [

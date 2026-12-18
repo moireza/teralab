@@ -28,8 +28,9 @@
   },
   "period": {
     "trainStart": "2024-02-01",
-    "trainEnd": "2025-11-30",
-    "trainDays": 669,
+    "trainEnd": "2026-12-04",
+    "trainDays": 731,
+    "window": 728,
     "testStart": "2025-12-01",
     "testEnd": "2026-12-05",
     "days": 365,
@@ -38,22 +39,22 @@
   },
   "metrics": {
     "challenger": {
-      "mae": 12.336075546442569,
-      "rmse": 18.09614102619842,
-      "bias": -0.19020584628126205,
-      "medianAbsoluteError": 8.932215141294904
+      "mae": 12.256714048686419,
+      "rmse": 18.155881742675092,
+      "bias": -0.6762856489611551,
+      "medianAbsoluteError": 8.330225602736846
     },
     "ensemble": {
-      "mae": 11.103940038217193,
-      "rmse": 16.863197621447398,
-      "bias": -0.6560848704586071,
-      "medianAbsoluteError": 7.79921250000001
+      "mae": 10.999655814472902,
+      "rmse": 16.360469008586133,
+      "bias": -1.0260054184038125,
+      "medianAbsoluteError": 7.488254166666664
     },
     "lear": {
-      "mae": 11.772661978856464,
-      "rmse": 17.703386324823246,
-      "bias": -1.5707807608695663,
-      "medianAbsoluteError": 8.320766666666685
+      "mae": 11.49121684187016,
+      "rmse": 16.769608441084866,
+      "bias": -3.3383632266229903,
+      "medianAbsoluteError": 8.143641666666653
     },
     "persistence": {
       "mae": 16.612048329859043,
@@ -70,64 +71,64 @@
   },
   "comparisons": {
     "ensemble": {
-      "maeReduction": -1.2321355082253769,
-      "percentReduction": -11.09638114024978,
-      "wins": 154,
-      "losses": 211,
+      "maeReduction": -1.2570582342135177,
+      "percentReduction": -11.428159711684172,
+      "wins": 143,
+      "losses": 222,
       "ties": 0,
       "meanGainCI95": [
-        -1.861135223263386,
-        -0.7343758278761691
+        -1.764144700878965,
+        -0.6264037754419002
       ]
     },
     "lear": {
-      "maeReduction": -0.5634135675861071,
-      "percentReduction": -4.785778854417038,
+      "maeReduction": -0.7654972068162584,
+      "percentReduction": -6.661585255506118,
       "wins": 167,
       "losses": 198,
       "ties": 0,
       "meanGainCI95": [
-        -1.4103188582539385,
-        -0.028511091424307505
+        -1.533730810434741,
+        0.001445327693385693
       ]
     },
     "persistence": {
-      "maeReduction": 4.2759727834164725,
-      "percentReduction": 25.74018988212729,
-      "wins": 233,
-      "losses": 132,
+      "maeReduction": 4.355334281172623,
+      "percentReduction": 26.217924452725086,
+      "wins": 235,
+      "losses": 130,
       "ties": 0,
       "meanGainCI95": [
-        2.624859996718466,
-        5.206013355396279
+        2.9973814458905608,
+        5.162736069154118
       ]
     },
     "weekly": {
-      "maeReduction": 13.59118106314647,
-      "percentReduction": 52.42043640714327,
+      "maeReduction": 13.670542560902621,
+      "percentReduction": 52.72652933070696,
       "wins": 265,
       "losses": 100,
       "ties": 0,
       "meanGainCI95": [
-        10.05097158222254,
-        17.160132080105527
+        10.1469473217299,
+        17.520067312860682
       ]
     }
   },
   "runtime": {
-    "inputAndFeatureSeconds": 1.4829857949989673,
-    "fitSeconds": 5.26678317599908,
-    "medianForecastSeconds": 0.009358254999824567,
-    "p95ForecastSeconds": 0.010534719400675387,
-    "allForecastSeconds": 3.631388144000084,
+    "inputAndFeatureSeconds": 5.646124200080521,
+    "fitSeconds": 43.15925239992794,
+    "medianForecastSeconds": 0.14519020006991923,
+    "p95ForecastSeconds": 0.27739307996816936,
+    "allForecastSeconds": 56.814261399558745,
     "cpuThreadLimit": 2,
-    "platform": "x86_64",
-    "python": "3.12.16",
-    "scope": "Offline timing on this machine. Each one-day call constructs its recent context, runs MLForecast prediction and aggregates all 24 clock estimates. Download time is excluded."
+    "platform": "AMD64",
+    "python": "3.12.13",
+    "scope": "Offline timing on this machine. fitSeconds is the median time to re-estimate the model before one delivery day. Each one-day forecast call constructs its recent context, runs MLForecast prediction and aggregates all 24 clock estimates. Download time is excluded."
   },
   "type": "Historical replay",
   "informationSet": "10.00 Europe/Oslo one day before delivery. Previous cleared daily curves, known calendar and 72-hour fixed-lead archived ICON-EU forecasts for Kristiansand and Tonstad.",
-  "interpretation": "Negative MAE reduction means the challenger made larger errors. The challenger specification was fixed for this replay after the original four-model holdout results had been seen. It is exploratory.",
+  "interpretation": "Negative MAE reduction means the challenger made larger errors. Like the four models, the challenger is re-estimated before every delivery day, on the 728-day window and the three days that start its lags. Its specification was set after the four-model holdout results had been seen, so the replay is exploratory.",
   "intervalMethod": "Paired block bootstrap of comparator minus challenger absolute error. 4,000 draws, blocks of seven consecutive observed days, seed 171. Blocks respect the April weather gap.",
   "sources": {
     "mlforecast": "https://github.com/Nixtla/mlforecast",
@@ -142,6 +143,6 @@
   },
   "inputSha256": {
     "delivery_inputs.csv.gz": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
-    "incumbent-ledger.csv": "be665c0b93595f67fa4bd6226ce0124d509e52b99abe2357a381e8c99dbd75ce"
+    "incumbent-ledger.csv": "898ea437ec16944497665be4222631a647af5ea6d5f45faf6bdcf53629cb502c"
   }
 }
