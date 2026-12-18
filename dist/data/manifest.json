@@ -393,8 +393,8 @@
     },
     {
       "path": "/data/combination-policy-v2.json",
-      "bytes": 705,
-      "sha256": "e361d0f4c5b8da5766e61308128320d75023423979898c7999da198c88999019"
+      "bytes": 678,
+      "sha256": "2deb9f15f40ed45230e395fa2d07ef9b1149a4e24909cc97b6d9bb9f5b4d9b53"
     },
     {
       "path": "/data/combination-scorecard.json",
@@ -838,8 +838,8 @@
     },
     {
       "path": "/data/individual-months.json",
-      "bytes": 11950,
-      "sha256": "96e6e47628d7b2d90d1dc71ffbed6ca5235d0fd3119aed0d12896644580e0657"
+      "bytes": 11244,
+      "sha256": "04fb8e0e33baee6a6ecfec3d5e824e560cc0b33ab5ea06258734f463286627d4"
     },
     {
       "path": "/data/individual-price-forecasts.csv",
@@ -893,8 +893,8 @@
     },
     {
       "path": "/data/model-combinations.json",
-      "bytes": 18214,
-      "sha256": "5f23bc214e7743d35bf57389f18ce3e30d018b0f661d7814670476b567cfcf7e"
+      "bytes": 17408,
+      "sha256": "741e5fc9111574a43b8f615661c73e329f8ce425c39a4a7a257201de8c2415aa"
     },
     {
       "path": "/data/model-comparison-method.md",
@@ -1088,8 +1088,8 @@
     },
     {
       "path": "/data/model-lab-months.json",
-      "bytes": 7022,
-      "sha256": "9dc0a57ac35ee86c2099247a44534660c3211a06026d8e18fd64b26a1eaf1be0"
+      "bytes": 6604,
+      "sha256": "d066596465e0382ec6f86985d94e534e5ca9a31513d65725518e159256b4a0a4"
     },
     {
       "path": "/data/model-lab-procurement-v1.csv.gz",
@@ -1123,8 +1123,8 @@
     },
     {
       "path": "/data/model-lab-study.json",
-      "bytes": 22450,
-      "sha256": "cb0a3a1b52137c4b25b452e049145acba9ccb01d504dff482d1a49c53f24d1d1"
+      "bytes": 21498,
+      "sha256": "a5d2ba7292cf57ecd57ecfc684cbbc474869653dda8135a61f188522d26db958"
     },
     {
       "path": "/data/nordic-generation.csv",
@@ -1313,8 +1313,8 @@
     },
     {
       "path": "/data/regional-backtest.csv",
-      "bytes": 347576,
-      "sha256": "d4e1bc87d92c916badcf02a6e3da55163d04fad49d6dc3228d5d3dbbb7118013"
+      "bytes": 345725,
+      "sha256": "dce30b3e8194caa0f61cb6f17b111d5b10ce4098fe70f1edac1286ed5dcfcd7c"
     },
     {
       "path": "/data/regional-daily-latest.csv",
@@ -1363,8 +1363,8 @@
     },
     {
       "path": "/data/regional-study.json",
-      "bytes": 13950,
-      "sha256": "58b338991d8af00b0bc2c9da182078ad0c24778843e75f72d5c9ea77297a4d0a"
+      "bytes": 13419,
+      "sha256": "b5594d94291927e4b0cc878689611fbd47237a1b553d75af263edbc999783ecd"
     },
     {
       "path": "/data/regional-validation.json",
