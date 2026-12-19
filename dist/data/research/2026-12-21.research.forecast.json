@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "type": "research_forecast",
+  "modelVersion": "research-models-v1",
+  "retrospective": false,
+  "origin": "2026-12-19T18:24:22.358776+00:00",
+  "target": "2026-12-21",
+  "auctionCutoff": "2026-12-20T12:00:00+01:00",
+  "unit": "EUR/MWh",
+  "zones": {
+    "NO1": {
+      "lear": 194.3592,
+      "scar": 233.356,
+      "factor": 201.9145,
+      "gam": 193.3692,
+      "qra_p10": 182.3435,
+      "qra_p50": 201.0322,
+      "qra_p90": 238.1466
+    },
+    "NO2": {
+      "lear": 195.9974,
+      "scar": 239.6165,
+      "factor": 202.0513,
+      "gam": 205.755,
+      "qra_p10": 186.654,
+      "qra_p50": 207.4171,
+      "qra_p90": 243.9542
+    },
+    "NO3": {
+      "lear": 140.7123,
+      "scar": 186.8902,
+      "factor": 183.9782,
+      "gam": 127.2698,
+      "qra_p10": 132.7808,
+      "qra_p50": 158.694,
+      "qra_p90": 237.2797
+    },
+    "NO4": {
+      "lear": 32.3568,
+      "scar": 40.8358,
+      "factor": 72.0326,
+      "gam": 32.7221,
+      "qra_p10": 18.9742,
+      "qra_p50": 30.3108,
+      "qra_p90": 51.9385
+    },
+    "NO5": {
+      "lear": 188.7313,
+      "scar": 219.3501,
+      "factor": 200.0251,
+      "gam": 187.4869,
+      "qra_p10": 167.6595,
+      "qra_p50": 199.768,
+      "qra_p90": 227.2151
+    }
+  },
+  "actual": null,
+  "inputs": {
+    "localPricesThrough": "2026-12-18",
+    "repeatedDays": 0,
+    "no2AuctionThrough": "2026-12-20",
+    "sha256": {
+      "regional-daily-latest.csv": "4502a9482d45c9724fa35c56cdd42c4529e8fd62b0ddc1c1133df287514679cb",
+      "spot-intervals.csv.gz": "cd2b5a4334a28cba8f134702a309eaf5b4d7d140a9ed8725610d4db4b2ef450d",
+      "research-backtest.csv": "10c3d6dbb46f177c14ad6c4b9d57e88769ca9889b39a4f0267c796389e312ad4"
+    }
+  },
+  "codeSha256": {
+    "research_models.py": "bbbabce499cfc306f8c5b0039ed78b663edf9a43ae7c3f83b2cd304d6fb5beb1",
+    "research_ledger.py": "8c428a399df4d029cd1eb832b65f1d226883240971d199fdfebdb7d22ddf9681"
+  }
+}
