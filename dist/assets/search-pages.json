@@ -7,7 +7,7 @@
     },
     "/data/": {
       "sha256": "ac54bbe2aebbae39e3d981b87a917d5cc454b939bb748ccf9e1631248da1ae9c",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/forecasts/": {
       "sha256": "245be22b7df8b77016344def6a42fe3cd88948d5cd6b98579ed2857dd4e8c2f7",
@@ -151,7 +151,7 @@
     },
     "/": {
       "sha256": "12c0c7a806d8569ca1935c4114d8ec7580214cab458fc6041e58bdad8d3620f5",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/market/balancing/": {
       "sha256": "e42120649b5a76dbcbe510924519016f678de031cb05dee199143889fcedc955",
@@ -215,31 +215,31 @@
     },
     "/notes/fredagsgrafen-eksport/": {
       "sha256": "4e5ae31acf533e5e3dbe7d69609f6ac8ce1056560ea584bc504a2d1f6ba008a9",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/": {
       "sha256": "a9f20a175dca0e09c2b541a130714da06b0a78c6a6285dce391dc872debeec70",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "065e632c62d1ded491f6585de3dfedfa6ceb852058b9a7947f6afeb307d386a7",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/no2-dyrere-enn-tyskland-uke51/": {
       "sha256": "d8851667967089000d20cc75efa507c026f7d84b81f912238f276336079762ec",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/rekordforbruk-tredje-kvartal/": {
       "sha256": "00bcbb781a130c3afb2fcaf9e14544f6fdea61b5286a50f963bdf9c567228331",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/samme-land-fredag/": {
       "sha256": "9aa4f2b1955a53cb6f4b39a31fdc9afbbdc41cc0f0bdd48a46370e487af9c013",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/notes/sju-modeller-en-torsdag/": {
       "sha256": "b867285dc1c0e1ff8a68aadb43f3f92aea35ea7f44620e9ac08aacb35c2f6114",
-      "modified": "2026-12-19T10:20:15+00:00"
+      "modified": "2026-12-19T10:37:16+00:00"
     },
     "/open-source/": {
       "sha256": "2bdc78a45da8bedfa5b8fe79c8f04d72f08d2b8041e40478fee143bbfaa37438",
