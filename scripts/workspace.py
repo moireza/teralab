@@ -210,7 +210,7 @@ def chrome(path):
     short_stamp = full_stamp.split(' · ')[0] if stamp else 'Venter'
     check = ('<a class="top-freshness" href="/updates/" title="Se oppdateringsloggen" aria-label="Siste kontroll '+escape(full_stamp)+' · '+state_label+' · Åpne oppdateringsloggen" data-top-check="' + escape(stamp) +
              '" data-run-state="' + state + '"><i class="health-light" aria-hidden="true"></i>'
-             '<span class="update-word">Siste kontroll </span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
+             '<span class="update-word">' + {"complete": "Siste kontroll ", "partial": "Delvis kontroll ", "pending": ""}[state] + '</span><time datetime="' + escape(stamp) + '"><span class="check-long">' + escape(full_stamp) + '</span><span class="check-short">' + escape(short_stamp) + '</span></time></a>')
     channels = [("Markeder", "/market/", "Markeder"), ("Prognoser", "/forecasts/", "Prognoser"),
                 ("Forskning", "/research/", "Forskning"), ("Nyheter", "/notes/", "Nyheter"), ("Verktøy", "/tools/", "Verktøy")]
     active = "Prognoser" if key == "forecast" else PAGES[key][3]

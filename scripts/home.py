@@ -28,8 +28,8 @@ def hero(latest, country):
     return ('<section class="brief-hero" aria-labelledby="brief-title"><div class="wrap hero-inner"><div class="hero-copy">'
             '<h1 id="brief-title">Norsk<br>kraft i<br><span>grafer.</span></h1>'
             '<p class="hero-deck">Vi lager prognoser for kraftmarkedet og viser hvor godt de treffer.</p>'
-            '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Sammenlign prognosene">'
-            '<span class="flight-label"><span>Sammenlign prognosene</span><span aria-hidden="true">Finn din prognose</span></span>'
+            '<div class="hero-controls"><a class="flight-cta" href="/forecasts/" aria-label="Sammenlign dagens prognoser">'
+            '<span class="flight-label"><span>Sammenlign dagens prognoser</span><span aria-hidden="true">Finn din prognose</span></span>'
             '<span class="flight-icon">' + glyph("plane") + '</span></a>'
             f'<a class="hero-secondary" href="{repository_url()}">{"Se koden på GitHub" if repository_url() == GITHUB else "Se koden"} <span aria-hidden="true">↗</span></a></div></div>'
             '<div class="hero-field">'+instrument(latest, country)+'</div></div></section>')

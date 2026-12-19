@@ -125,6 +125,7 @@
       const request = ++revision;
       if (spec.archive && count > spec.rows.length) {
         report.textContent = 'Laster historikk …';
+        plot.classList.add('tl-loading');
         try {
           loading ??= fetch('/assets/chart-data/' + spec.archive + '.json').then(async response => {
             if (!response.ok) throw Error();
@@ -135,6 +136,7 @@
           spec.rows = await loading;
         } catch {
           loading = undefined;
+          plot.classList.remove('tl-loading');
           if (request === revision) report.textContent = 'Historikk er ikke tilgjengelig. Prøv igjen eller last ned dataene.';
           return;
         }
@@ -142,9 +144,13 @@
       if (request !== revision) return;
       report.textContent = '';
       current = count;
+      // Skeleton handoff: the chart that replaces the skeleton fades in once (motion.css).
+      const handoff = plot.classList.contains('tl-loading');
+      plot.classList.remove('tl-loading', 'tl-handoff');
       if (redraw) {
         for (const button of buttons) button.setAttribute('aria-pressed', String(Number(button.dataset.last) === count));
         query('.chart-wrap', plot).replaceChildren(draw(spec, spec.rows.slice(-current)));
+        if (handoff) plot.classList.add('tl-handoff');
       }
       showTable();
     }

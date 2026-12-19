@@ -1,15 +1,36 @@
-/* Discreet interaction effects. States work without motion; everything that moves sits behind no-preference. */
-:root {--ease:cubic-bezier(.2,.7,.2,1)}
+/* Discreet interaction effects. States work without motion; everything that moves sits behind no-preference.
+   Timing: everyday feedback stays under 300 ms, exits are shorter than entrances, moves ease in and out,
+   and nothing on everyday controls bounces. */
+:root {--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in:cubic-bezier(.55,0,1,.45);--ease-move:cubic-bezier(.65,0,.35,1)}
+
+/* Reading: headings balance their lines, paragraphs avoid a lone last word, quote marks hang in the margin. */
+h1,h2,h3 {text-wrap:balance}
+p,li,dd,figcaption {text-wrap:pretty}
+p,li,blockquote {hanging-punctuation:first}
+/* Code shows a slashed zero, so 0 and O never mix. */
+code,kbd,pre,samp {font-family:var(--mono);font-variant-numeric:slashed-zero}
+/* Nothing scrolls sideways: the page never does, and on a phone a table too wide for its box
+   turns into one card per row (motion.js labels each value with its column). */
+html,body {overflow-x:clip}
+.tl-stack table,.tl-stack tbody,.tl-stack tr {display:block;width:100%}
+.tl-stack thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tl-stack tr {padding:.45rem 0;border-bottom:1px solid var(--line)}
+.tl-stack tbody :is(td,th) {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%;padding:.18rem 0;border:0;text-align:right}
+.tl-stack tbody :is(td,th)::before {content:attr(data-label);color:var(--dim);font-size:.82rem;font-weight:400;text-align:left}
+.tl-stack tbody :is(td,th):first-child {justify-content:flex-start;font-weight:550;text-align:left}
+.tl-stack tbody :is(td,th):first-child::before {content:none}
 
 /* Gooey plus: two bars that melt into a minus. The state itself needs no motion. */
 .read-more>summary::after {content:"";background:linear-gradient(#bbb,#bbb) center/100% 2px no-repeat,linear-gradient(#bbb,#bbb) center/2px 100% no-repeat}
 .read-more[open]>summary::after {content:"";background-size:100% 2px,2px 0}
 
-/* Like button: an outline heart that fills. */
+/* Like button: an outline heart that fills like liquid. The hit area reaches past the icon (Fitts). */
 .like {position:relative;z-index:2;display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.like svg {width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.like::before {content:"";position:absolute;inset:-.65rem -.55rem}
+.like svg {width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;overflow:visible}
+.like .liquid {fill:currentColor;stroke:none;transform:translate(0,10px)}
 .like[aria-pressed=true] {color:var(--salmon)}
-.like[aria-pressed=true] svg {fill:currentColor}
+.like[aria-pressed=true] .liquid {transform:translate(-12px,-7px)}
 .like:focus-visible {outline:2px solid var(--salmon);outline-offset:3px}
 
 /* Toast */
@@ -19,87 +40,166 @@
 /* Success check, drawn inside the button that finished. */
 .tl-check {width:1em;height:1em;margin-left:.4em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-/* Skeleton while a provider answers. The text stays for screen readers. */
-.live-result.tl-loading::after {content:"";display:block;height:4.2rem;margin-top:.6rem;border-radius:.18rem;
+/* Skeleton while a provider or a chart history answers. The text stays for screen readers. */
+.live-result.tl-loading::after,.plot.tl-loading .chart-wrap::after {content:"";display:block;height:4.2rem;margin-top:.6rem;border-radius:.18rem;
   background:linear-gradient(#ffffff14,#ffffff14) 0 0/72% .8rem no-repeat,linear-gradient(#ffffff14,#ffffff14) 0 1.7rem/100% .8rem no-repeat,linear-gradient(#ffffff14,#ffffff14) 0 3.4rem/88% .8rem no-repeat}
+.plot.tl-loading .chart-wrap::after {position:absolute;inset:0;height:auto;margin:0;background-color:#212121e6;background-size:100% .8rem;background-position:0 20%,0 50%,0 80%}
+
+/* Long text folds to three lines behind one button, so a page can be scanned first and read second. */
+.tl-clamp {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tl-more {display:inline-flex;align-items:center;margin-top:.4rem;padding:.3rem .62rem;min-height:2rem;border:1px solid #646464;border-radius:.15rem;background:transparent;color:#f2f2f2;font:500 .82rem/1.2 var(--type);cursor:pointer}
+.tl-more:hover {background:#2e2e2e;border-color:#8c8c8c}
+
+/* Hold to confirm: a large download fills while it is held and starts only when full. */
+.tl-hold {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background-image:linear-gradient(#f65c4f59,#f65c4f59);background-repeat:no-repeat;background-size:0 100%;transition:background-size .15s var(--ease-in)}
+.tl-hold.tl-holding {background-size:100% 100%;transition:background-size .7s linear}
+
+/* Origin-aware menu: on a phone the menu opens from the side of the button that opened it. */
+.drawer.from-right {inset:0 0 0 auto}
+
+/* Pill glide: one pill travels to the chosen option instead of two pills blinking. */
+.tl-gliding {position:relative}
+.tl-gliding>:not(.tl-glide) {position:relative;z-index:1}
+.tl-glide {position:absolute;z-index:0;left:0;pointer-events:none;transform-origin:0 50%;border-radius:.15rem;background:#dadada}
+.tl-glide-bar {background:var(--salmon);border-radius:0}
+.tl-gliding :is([aria-pressed=true],[aria-current=page]) {background:transparent!important;border-color:transparent!important;color:inherit!important}
+.tl-gliding [aria-selected=true]::after {opacity:0}
 
 @media (hover:hover) and (pointer:fine) {
   /* Learn more: the arrow waits beside a standalone link and steps forward on hover. */
-  .card>a.textlink::after,.research-result>a.textlink::after,.primary-product>a::after {content:"→";display:inline-block;margin-left:.35em;opacity:0;transform:translateX(-.35em)}
-  .card>a.textlink:hover::after,.research-result>a.textlink:hover::after,.primary-product>a:hover::after {opacity:1;transform:none}
+  :is(.card,.research-result)>a.textlink:not([target])::after,.primary-product>a:not([target])::after {content:"→";display:inline-block;margin-left:.4em;transform:translateX(-.15em)}
+  :is(.card,.research-result)>a.textlink:not([target]):hover::after,.primary-product>a:not([target]):hover::after {transform:translateX(.15em)}
   /* Card stack: two more cards show under the one you point at. */
   .product-card:hover,.note-card:hover {box-shadow:0 7px 0 -3px #2b2b2b,0 14px 0 -7px #242424,0 22px 40px #0005}
+  /* Magnetic button: the main action leans toward the pointer; its label follows a beat later. */
+  .flight-cta,.button:not(.outline) {translate:var(--mx,0px) var(--my,0px);rotate:var(--mr,0deg)}
+  .flight-label {translate:calc(var(--mx,0px) * .45) calc(var(--my,0px) * .45)}
 }
 
 @media (prefers-reduced-motion:no-preference) {
   :root {interpolate-size:allow-keywords}
 
-  /* Text reveal on page titles */
-  .pagehead h1,.pagehead .lede,.hero-copy h1 {animation:tl-rise .55s var(--ease) backwards}
-  .pagehead .lede {animation-delay:.07s}
-  @keyframes tl-rise {from {opacity:0;transform:translateY(.45rem);clip-path:inset(0 0 100% 0)} to {clip-path:inset(-10% -5% -25% -5%)}}
+  /* Front page: the logo appears, winds up and expands into the page, once per visit. One layer, so it fades as a group. */
+  .tl-intro body::after {content:"";position:fixed;inset:-15vmax;z-index:80;pointer-events:none;background:#1c1c1c url(/assets/teralab-mark.svg) center/5.4rem no-repeat;animation:tl-intro .85s linear .12s forwards}
+  @keyframes tl-intro {
+    0% {transform:none;animation-timing-function:var(--ease-out)}
+    24% {transform:scale(.95,.9);animation-timing-function:var(--ease-in)}
+    62% {transform:scale(2.6);opacity:1;animation-timing-function:var(--ease-out)}
+    100% {transform:scale(7);opacity:0;visibility:hidden}
+  }
+  .tl-intro .hero-copy>*,.tl-intro .hero-field {animation:tl-rise .4s var(--ease-out) backwards}
+  .tl-intro .hero-copy>:nth-child(1) {animation-delay:.6s}
+  .tl-intro .hero-copy>:nth-child(2) {animation-delay:.66s}
+  .tl-intro .hero-copy>:nth-child(3) {animation-delay:.72s}
+  .tl-intro .hero-field {animation-delay:.7s}
+
+  /* Text reveal on page titles. Seen on every page, so it is short. */
+  .pagehead h1,.pagehead .lede,.hero-copy h1 {animation:tl-rise .3s var(--ease-out) backwards}
+  .pagehead .lede {animation-delay:.05s}
+  @keyframes tl-rise {from {opacity:0;transform:translateY(.45rem)}}
 
   /* Number pop-in, set by motion.js when the figure scrolls into view */
-  .tl-pop {animation:tl-pop .5s var(--ease) both}
+  .tl-pop {animation:tl-pop .3s var(--ease-out) both}
   @keyframes tl-pop {from {opacity:0;transform:translateY(.25em) scale(.94);filter:blur(4px)}}
 
+  /* Stagger: rows and cards that scroll into view arrive one after another. Rows seen on arrival do not move. */
+  .tl-wait {opacity:0}
+  .tl-in {animation:tl-row .26s var(--ease-out) calc(var(--tl-i,0) * 40ms) backwards}
+  @keyframes tl-row {from {opacity:0;transform:translateY(.4rem)}}
+
   /* Text state swap on buttons and status words whose label changes */
-  .tl-swap {animation:tl-swap .3s var(--ease)}
+  .tl-swap {animation:tl-swap .25s var(--ease-out)}
   @keyframes tl-swap {from {opacity:0;transform:translateY(.45em);filter:blur(2px)}}
 
-  /* Gooey plus and reveal */
-  .read-more>summary::after {transition:background-size .3s var(--ease),transform .3s var(--ease)}
+  /* Press: buttons squash a little on impact, and a soft light grows from the exact point that was pressed. */
+  .button,.flight-cta,.toolnav a,.command-trigger,.icon-btn,.mobile-toggle,.rail-toggle,.minor-btn,.tl-more,[data-feed] button,.analytics-consent button,
+  :is(.footlinks,.source-note,.inline-tabs,.primary-product,.chart-foot) a,:is(.card,.research-result)>a.textlink,td:not(:first-child)>a.textlink,.more-links>summary,#hero-link {
+    transition:transform .16s var(--ease-out),translate .3s var(--ease-move),rotate .3s var(--ease-move),background-color .15s,border-color .15s,box-shadow .2s,color .15s}
+  :is(.button,.flight-cta,.toolnav a,.command-trigger,.icon-btn,.mobile-toggle,.rail-toggle,.minor-btn,.tl-more,[data-feed] button,.analytics-consent button,
+  :is(.footlinks,.source-note,.inline-tabs,.primary-product,.chart-foot) a,:is(.card,.research-result)>a.textlink,td:not(:first-child)>a.textlink,.more-links>summary,#hero-link):active {transform:scale(.97,.93)}
+  .flight-label {transition:translate .45s var(--ease-out)}
+  @property --tl-r {syntax:"<length>";inherits:false;initial-value:0px}
+  @property --tl-a {syntax:"<number>";inherits:false;initial-value:0}
+  .tl-press {background-image:radial-gradient(circle at var(--tl-x,50%) var(--tl-y,50%),rgb(255 255 255/var(--tl-a)) var(--tl-r),transparent calc(var(--tl-r) + 1px));animation:tl-press .3s var(--ease-out)}
+  @keyframes tl-press {from {--tl-r:0px;--tl-a:.22} to {--tl-r:12rem;--tl-a:0}}
+  /* Anticipation: arrows pull back before they go; the paper plane winds up, then flies off along an arc. */
+  :is(.card,.research-result)>a.textlink:not([target])::after,.primary-product>a:not([target])::after {transition:transform .2s var(--ease-out)}
+  :is(.card,.research-result)>a.textlink:not([target]):active::after,.primary-product>a:not([target]):active::after {transform:translateX(-.3em)}
+  .flight-icon {overflow:visible}
+  .flight-cta:active .flight-icon .glyph {animation:none;transform:translate(-3px,3px)}
+  .flight-cta.tl-launch .flight-icon .glyph {animation:tl-launch .42s var(--ease-in) forwards}
+  @keyframes tl-launch {from {transform:translate(-3px,3px)} 45% {transform:translate(7px,-3px) rotate(-6deg)} to {transform:translate(30px,-26px) rotate(-18deg);opacity:0}}
+
+  /* Toggle squash: segmented controls and tabs squish when pressed. */
+  .seg button,.tabs button,.zones a,.figure-tabs button,.rail-zones a {transition:transform .16s var(--ease-out),background-color .15s,color .15s}
+  :is(.seg button,.tabs button,.zones a,.figure-tabs button,.rail-zones a):active {transform:scale(1.05,.88)}
+
+  /* Button to progress: a button that starts slow work fills while the work runs. */
+  @property --tl-p {syntax:"<percentage>";inherits:false;initial-value:0%}
+  .tl-going,[data-feed] button:disabled {background-image:linear-gradient(#ffffff24,#ffffff24);background-repeat:no-repeat;background-size:var(--tl-p) 100%;animation:tl-going 2.4s var(--ease-out) forwards}
+  [data-feed] button:disabled {animation-duration:6s}
+  @keyframes tl-going {from {--tl-p:6%} to {--tl-p:92%}}
+
+  /* Gooey plus and reveal. Dropdowns open in 250 ms and close faster. */
+  .read-more>summary::after {transition:background-size .25s var(--ease-out),transform .25s var(--ease-out)}
   .read-more[open]>summary::after {transform:rotate(180deg)}
   .tl-goo .read-more>summary::after {filter:url(#tl-goo)}
-  .read-more::details-content {block-size:0;overflow:clip;transition:block-size .32s var(--ease),content-visibility .32s allow-discrete}
-  .read-more[open]::details-content {block-size:auto}
-  .read-more[open]>.read-body,.live-result:not(.tl-loading)>* {animation:tl-reveal .34s var(--ease)}
+  :is(.read-more,.details,.chart-table,.inline-note)::details-content {block-size:0;overflow:clip;transition:block-size .15s var(--ease-in),content-visibility .15s allow-discrete}
+  :is(.read-more,.details,.chart-table,.inline-note)[open]::details-content {block-size:auto;transition-duration:.25s;transition-timing-function:var(--ease-out)}
+  .read-more[open]>.read-body,.live-result:not(.tl-loading)>*,.plot.tl-handoff .chart-wrap>* {animation:tl-reveal .25s var(--ease-out)}
   @keyframes tl-reveal {from {opacity:0;transform:translateY(-.3rem);filter:blur(3px)}}
 
-  /* Learn more and card stack */
-  .card>a.textlink::after,.research-result>a.textlink::after,.primary-product>a::after {transition:opacity .2s,transform .25s var(--ease)}
-  .product-card,.note-card {transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .2s}
+  /* Card stack */
+  .product-card,.note-card {transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),border-color .2s}
   @media (hover:hover) and (pointer:fine) {
     .product-card:hover,.note-card:hover {transform:translateY(-3px)}
-    /* 3D tilt: motion.js sets the two angles from the pointer */
-    .forecast-instrument {transform:perspective(60rem) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .25s var(--ease)}
+    /* Velocity tilt: motion.js tilts the front-page panel by how fast the pointer moves, then it settles. */
+    .forecast-instrument {transform:perspective(60rem) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .3s var(--ease-out)}
   }
 
-  /* Dropdown morph: the search grows out of its trigger, the menu slides from its edge */
-  .command-palette,.drawer {transition:opacity .18s,transform .24s var(--ease),overlay .24s allow-discrete,display .24s allow-discrete}
-  .command-palette {transform-origin:85% 0;opacity:0;transform:translateY(-.6rem) scale(.95)}
+  /* Dropdown morph: the search grows out of its button (motion.js), the menu slides from its edge.
+     Popovers start at 95 %, never from nothing, and leave faster than they arrive. */
+  .command-palette,.drawer {transition:opacity .15s var(--ease-in),transform .15s var(--ease-in),overlay .15s allow-discrete,display .15s allow-discrete}
+  .command-palette {opacity:0;transform:scale(.95)}
   .drawer {opacity:0;transform:translateX(-1.5rem)}
-  .command-palette[open],.drawer[open] {opacity:1;transform:none}
+  .drawer.from-right {transform:translateX(1.5rem)}
+  .command-palette[open],.drawer[open] {opacity:1;transform:none;transition-duration:.25s;transition-timing-function:var(--ease-out)}
+  .command-palette[open] {transition-property:opacity,overlay,display}
   @starting-style {
-    .command-palette[open] {opacity:0;transform:translateY(-.6rem) scale(.95)}
+    .command-palette[open] {opacity:0}
     .drawer[open] {opacity:0;transform:translateX(-1.5rem)}
+    .drawer.from-right[open] {transform:translateX(1.5rem)}
   }
 
   /* Input clear with dissolve: the old query drifts off as a ghost */
-  .tl-ghost {position:absolute;pointer-events:none;white-space:pre;animation:tl-dissolve .42s var(--ease) forwards}
+  .tl-ghost {position:absolute;pointer-events:none;white-space:pre;animation:tl-dissolve .3s var(--ease-out) forwards}
   @keyframes tl-dissolve {to {opacity:0;filter:blur(6px);letter-spacing:.12em;transform:translateY(-.2rem)}}
 
   /* Shimmer text and organic shimmer while loading */
   .live-result.tl-loading {color:transparent;background:linear-gradient(100deg,#8a8a8a 35%,#f4f4f4 50%,#8a8a8a 65%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:tl-shimmer 1.5s linear infinite}
   @keyframes tl-shimmer {to {background-position:-220% 0}}
-  .live-result.tl-loading::after {-webkit-mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);animation:tl-organic 2.6s ease-in-out infinite alternate}
+  .live-result.tl-loading::after,.plot.tl-loading .chart-wrap::after {-webkit-mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);mask:radial-gradient(60% 140% at var(--glow,20%) 40%,#000 20%,#0006 60%,#0003);animation:tl-organic 2.6s ease-in-out infinite alternate}
   @property --glow {syntax:"<percentage>";inherits:false;initial-value:20%}
   @keyframes tl-organic {40% {--glow:95%} 70% {--glow:45%} to {--glow:80%}}
 
   /* Error shake */
-  .tl-shake {animation:tl-shake .36s cubic-bezier(.36,.07,.19,.97)}
+  .tl-shake {animation:tl-shake .3s cubic-bezier(.36,.07,.19,.97)}
   @keyframes tl-shake {20% {transform:translateX(-5px)} 40% {transform:translateX(4px)} 60% {transform:translateX(-3px)} 80% {transform:translateX(2px)}}
 
-  /* Success check, like and toast */
-  .tl-check path {stroke-dasharray:24;stroke-dashoffset:24;animation:tl-draw .4s var(--ease) .05s forwards}
+  /* Success check, liquid heart and toast. The like is the one place feedback is exaggerated. */
+  .tl-check path {stroke-dasharray:24;stroke-dashoffset:24;animation:tl-draw .3s var(--ease-out) .05s forwards}
   @keyframes tl-draw {to {stroke-dashoffset:0}}
-  .like svg {transition:transform .2s var(--ease)}
-  .like:active svg {transform:scale(.82)}
-  .like.tl-liked svg {animation:tl-like .45s var(--ease)}
-  @keyframes tl-like {35% {transform:scale(1.35)} 60% {transform:scale(.92)}}
-  .tl-toast {animation:tl-toast-in .3s var(--ease)}
-  .tl-toast.tl-out {animation:tl-toast-out .25s ease-in forwards}
-  @keyframes tl-toast-in {from {opacity:0;transform:translateY(.8rem) scale(.94);filter:blur(4px)}}
+  .like svg {transition:transform .2s var(--ease-out)}
+  .like:active svg {transform:scale(.82,.74)}
+  .like .liquid {transition:transform .18s var(--ease-in)}
+  .like[aria-pressed=true] .liquid {transition:transform .45s var(--ease-out)}
+  .like.tl-liked svg {animation:tl-like .35s var(--ease-out)}
+  @keyframes tl-like {35% {transform:scale(1.35)} 65% {transform:scale(.94)}}
+  .like span {transition:opacity .2s .08s}
+  .tl-toast {animation:tl-toast-in .25s var(--ease-out)}
+  .tl-toast.tl-out {animation:tl-toast-out .15s var(--ease-in) forwards}
+  @keyframes tl-toast-in {from {opacity:0;transform:translateY(.8rem) scale(.95);filter:blur(4px)}}
   @keyframes tl-toast-out {to {opacity:0;transform:translateY(.5rem) scale(.96);filter:blur(3px)}}
   .tl-bit {position:fixed;z-index:41;width:6px;height:6px;border-radius:1px;pointer-events:none}
 }
+@media print {.tl-wait {opacity:1}}

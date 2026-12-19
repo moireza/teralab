@@ -873,8 +873,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 83070,
-      "sha256": "9c8b8683a4f954357d293738de4a09362dbce59f4613b6c60aaebd3a4d77673d"
+      "bytes": 83139,
+      "sha256": "3556cd2b4527e6cf67b13e7209e1ee608bb3db85b5de2f269cf9509f232ce3c2"
     },
     {
       "path": "/data/individual-months.json",

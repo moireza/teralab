@@ -19,6 +19,7 @@ CONTENT = ROOT / "content/notes"
 FOLDER = re.compile(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)")
 FIELDS = {"date", "slug", "title", "text", "image", "alt", "sources", "linkedin_url", "tags"}
 PNG = b"\x89PNG\r\n\x1a\n"
+HEART = "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"
 
 
 
@@ -127,7 +128,9 @@ def note_card(note, heading=None):
                      f'data-slug="{note["slug"]}" data-target="{target}">Se på LinkedIn</a>')
     # The like is kept in the reader's own browser (motion.js); the button sits above the stretched card link.
     links.append(f'<button type="button" class="like" data-like="{note["slug"]}" aria-pressed="false" aria-label="Lik innlegget">'
-                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><span>Lik</span></button>')
+                 f'<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="heart-{note["slug"]}"><path d="{HEART}"/></clipPath>'
+                 f'<g clip-path="url(#heart-{note["slug"]})"><path class="liquid" d="M-12 13q3-2 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V32H-12Z"/></g>'
+                 f'<path d="{HEART}"/></svg><span>Lik</span></button>')
     return (f'<article class="card note-card"><header class="note-head"><img class="note-avatar" src="/assets/teralab-mark.svg" alt="" width="40" height="40">'
             f'<div><strong>TeraLab</strong><span class="note-date"><time datetime="{note["date"].isoformat()}">{day(note["date"])}</time></span></div></header>'
             + (f'<{heading} class="sr-only" lang="nb">{e(note["title"])}</{heading}>' if heading else "")

@@ -145,13 +145,19 @@ def page_schema(path, title, desc, modified, article=None):
     return {"@context": "https://schema.org", "@graph": graph}
 
 
-def share_image(image=None):
+def share_image(image=None, alt=""):
     """Open Graph and Twitter image tags. A page's own image (a note's chart) replaces the logo card."""
     if image:
-        return f'<meta property="og:image" content="{e(image)}"><meta name="twitter:image" content="{e(image)}">'
+        return (f'<meta property="og:image" content="{e(image)}"><meta property="og:image:alt" content="{e(alt)}">'
+                f'<meta name="twitter:image" content="{e(image)}"><meta name="twitter:image:alt" content="{e(alt)}">')
     card = HOST + "/assets/og-card.png"
     return (f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta property="og:image:alt" content="{BRAND}-logo: {e(TAGLINE)}"><meta name="twitter:image" content="{card}">')
+
+
+# The front page opens with the logo once per visit (motion.css). It runs before the first paint, so nothing flashes.
+INTRO = ("<script>try{if(!sessionStorage.getItem('tl-intro')&&matchMedia('(prefers-reduced-motion: no-preference)').matches)"
+         "{document.documentElement.classList.add('tl-intro');sessionStorage.setItem('tl-intro','1')}}catch(e){}</script>")
 
 
 def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,article=None):
@@ -168,10 +174,10 @@ def layout(path,title,desc,body,active="",payload=None,modified=None,image=None,
     return f'''<!doctype html>
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(prefix)} | {BRAND}</title>
 <meta name="description" content="{e(desc)}"><meta name="author" content="{OWNER}"><meta name="theme-color" content="#1c1c1c"><link rel="canonical" href="{HOST+path}">
-<meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image)}
+<meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(prefix)} | {BRAND}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{HOST+path}"><meta property="og:type" content="{"article" if article else "website"}">{share_image(image, prefix)}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/workspace.css"><link rel="stylesheet" href="/assets/motion.css">
 <link rel="preload" href="/assets/geist.woff" as="font" type="font/woff" crossorigin><script type="application/ld+json">{embedded(schema)}</script>
-{features}{integrations}</head>
+{features}{integrations}{INTRO if path == "/" else ""}</head>
 <body class="{'front-page' if path=='/' else 'desk-page'}"><a class="skip" href="#main">Hopp til innhold</a>{top}{rail}<div class="workspace-body"><noscript><nav class="fallback-nav"><a href="/">Oversikt</a><a href="/forecasts/">Prognoseoversikt</a><a href="/products/">Produkter</a><a href="/data/">Databibliotek</a><a href="/updates/">Oppdateringslogg</a></nav></noscript>
 <main id="main" tabindex="-1">{body}</main>{footer("posthog" in settings)}</div>{drawer}{command_palette()}
 <script id="page-data" type="application/json">{embedded(payload or {})}</script></body></html>'''
@@ -203,7 +209,12 @@ def disclosure(label, body, anchor=None, opened=False):
 def cite(text,url):
     return '<p class="source-note rule">'+href(text,url,"textlink",url.startswith("http"))+'</p>'
 def linkrow(links):
-    return '<p class="footlinks rule">'+''.join(href(t,u,"textlink",u.startswith('http')) for t,u in links)+'</p>'
+    buttons=[href(t,u,"textlink",u.startswith('http')) for t,u in links]
+    if len(buttons)<=6:
+        return '<p class="footlinks rule">'+''.join(buttons)+'</p>'
+    # Hick's law: a long row shows the first four and folds the rest behind one choice.
+    return ('<div class="footlinks rule">'+''.join(buttons[:4])+f'<details class="more-links"><summary>{len(buttons)-4} flere</summary>'
+            +''.join(buttons[4:])+'</details></div>')
 def legend(series):
     return '<div class="plot-legend">'+''.join('<span><i aria-hidden="true" class="linekey '+('dash' if i>0 else '')+'" style="--color:'+e(color)+'"></i>'+e(label)+'</span>' for i,(label,color) in enumerate(series))+'</div>'
 def downsample(points,limit):
