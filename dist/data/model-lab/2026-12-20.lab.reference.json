@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "type": "previous_day_market_reference",
+  "target": "2026-12-20",
+  "referenceDay": "2026-12-19",
+  "observedAt": "2026-12-21T18:18:27.235033+00:00",
+  "forecastSha256": "2b76263456b9f8b76c58d87fa2775665889e164238e05e84a3c8b8ef9c72aff7",
+  "settlementSha256": "7895b344e46cea9e339e4fa7b340f3552c41566f79bf5c463e802192beebd5e3",
+  "prices": {
+    "NO1": 151.586875,
+    "NO2": 147.156979,
+    "NO3": 121.29,
+    "NO4": 25.090833,
+    "NO5": 157.841667
+  },
+  "source": {
+    "path": "/data/regional/2026-12-19.regional.score.json",
+    "sha256": "52dee8ed89afee0b65e4ee251841ea38ac928896102cc2bd51bbf1ca1cf52b59",
+    "licence": "CC0 1.0"
+  }
+}

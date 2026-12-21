@@ -1,0 +1,15 @@
+{
+  "type": "combination_score",
+  "target": "2026-12-20",
+  "forecastSha256": "8842d15aa89334e86cc00251eb8a8f8fa737725c61f5851b94d9ba021e44e10e",
+  "settlementSha256": "7895b344e46cea9e339e4fa7b340f3552c41566f79bf5c463e802192beebd5e3",
+  "firstSettlementAt": "2026-12-21T18:17:08.858874+00:00",
+  "actuals": {
+    "NO1": 173.17875,
+    "NO2": 174.171875,
+    "NO3": 156.953854,
+    "NO4": 32.276979,
+    "NO5": 172.368438
+  },
+  "scoredAt": "2026-12-21T18:18:33.034745+00:00"
+}
