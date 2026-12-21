@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-21",
+ "slug": "eia-kjernekraft-oppgradering-uke52",
+ "title": "USA får 1 049 MW mer kjernekraft uten å bygge nye kraftverk",
+ "text": "1 049 MW mer kjernekraft i USA innen 2034\n\nUten å bygge et eneste nytt kraftverk ..\n\nHaldenreaktoren stengte i 2018\n(Kilde: EIA, NND)",
+ "image": "chart.png",
+ "alt": "EIA-graf over planlagte effektøkninger i amerikanske kjernekraftverk 2028 til 2034 i megawatt, fordelt på Mid-Atlantic (PJM), Northwest (BPA) og Southeast (Duke). Størst er 2031 med Perry, Columbia og Catawba 1.",
+ "sources": [
+  {
+   "name": "EIA Today in Energy, Operators plan to increase nuclear capacity by 1 gigawatt by 2034 from planned uprates (18.12.2026)",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=68644",
+   "retrieved": "2026-12-21"
+  },
+  {
+   "name": "Norsk nukleær dekommisjonering, Haldenreaktoren",
+   "url": "https://www.nnd.no/anleggene/",
+   "retrieved": "2026-12-21"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "kjernekraft",
+  "usa",
+  "eia"
+ ]
+}

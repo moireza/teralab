@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-21",
+ "slug": "iea-kull-rekord-uke52",
+ "title": "Kull på vei mot ny verdensrekord fordi gassen ble for dyr",
+ "text": "Kull på vei mot ny verdensrekord i år: 8,9 milliarder tonn\n\nGassen ble for dyr ..\n\n(Merk: den selger vi)\n(Kilde: IEA, Coal 2026)",
+ "image": "chart.png",
+ "alt": "IEA-graf over globalt kullforbruk 2000 til 2031 i millioner tonn, fordelt på Kina, India, ASEAN, USA, EU og resten av verden. Forbruket når rundt 8 900 millioner tonn i 2026 og ventes å flate ut og falle litt mot 2031.",
+ "sources": [
+  {
+   "name": "IEA, Coal 2026: Demand",
+   "url": "https://www.iea.org/reports/coal-2026/demand",
+   "retrieved": "2026-12-21"
+  },
+  {
+   "name": "IEA, Global coal demand rises in 2026 as Hormuz crisis pushes up natural gas prices (17.12.2026)",
+   "url": "https://www.iea.org/news/global-coal-demand-rises-in-2026-as-hormuz-crisis-pushes-up-natural-gas-prices",
+   "retrieved": "2026-12-21"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "kull",
+  "gass",
+  "iea"
+ ]
+}

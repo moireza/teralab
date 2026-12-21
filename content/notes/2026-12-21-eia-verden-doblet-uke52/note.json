@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-21",
+ "slug": "eia-verden-doblet-uke52",
+ "title": "Verden doblet strømproduksjonen siden 2000, Norge økte 13 prosent",
+ "text": "Verden: dobbelt så mye strøm som i 2000\n\nNorge: 13% mer\n\nVi var visst ferdige\n(Kilde: EIA, SSB)",
+ "image": "chart.png",
+ "alt": "EIA-graf over global kraftproduksjon etter energikilde 2000 til 2025 i billioner kilowattimer: kull, fornybart, naturgass, kjernekraft og annet. Totalen øker fra rundt 15 til rundt 32 billioner kWh.",
+ "sources": [
+  {
+   "name": "EIA Today in Energy, Global electricity generation more than doubled from 2000 to 2025 (27.11.2026)",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=68525",
+   "retrieved": "2026-12-21"
+  },
+  {
+   "name": "SSB tabell 08307, produksjon av elektrisk kraft 2000 og 2025",
+   "url": "https://www.ssb.no/statbank/table/08307",
+   "retrieved": "2026-12-21"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "produksjon",
+  "verden",
+  "eia"
+ ]
+}
