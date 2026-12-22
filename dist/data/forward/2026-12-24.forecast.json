@@ -1,0 +1,236 @@
+{
+  "origin": "2026-12-22T18:21:57.323035+00:00",
+  "target": "2026-12-24",
+  "unit": "EUR/MWh",
+  "zone": "NO2",
+  "retrospective": false,
+  "modelVersion": "no2-four-model-2026-12-v2",
+  "models": {
+    "lear": 151.5272,
+    "xgboost": 151.2421,
+    "lightgbm": 141.6719,
+    "nbeatsx": 154.4815,
+    "ensemble": 149.7307,
+    "persistence": 156.9828,
+    "baseline": 177.1949
+  },
+  "actual": null,
+  "hourly": [
+    {
+      "startUTC": "2026-12-23T23:00:00+00:00",
+      "lear": 141.9429,
+      "xgboost": 146.1004,
+      "lightgbm": 135.4765,
+      "nbeatsx": 147.56,
+      "ensemble": 142.7699
+    },
+    {
+      "startUTC": "2026-12-24T00:00:00+00:00",
+      "lear": 139.2893,
+      "xgboost": 145.4467,
+      "lightgbm": 133.4478,
+      "nbeatsx": 146.3177,
+      "ensemble": 141.1254
+    },
+    {
+      "startUTC": "2026-12-24T01:00:00+00:00",
+      "lear": 136.825,
+      "xgboost": 141.1963,
+      "lightgbm": 132.3425,
+      "nbeatsx": 142.9805,
+      "ensemble": 138.3361
+    },
+    {
+      "startUTC": "2026-12-24T02:00:00+00:00",
+      "lear": 134.4795,
+      "xgboost": 137.5421,
+      "lightgbm": 129.9089,
+      "nbeatsx": 142.9705,
+      "ensemble": 136.2253
+    },
+    {
+      "startUTC": "2026-12-24T03:00:00+00:00",
+      "lear": 133.8153,
+      "xgboost": 135.5874,
+      "lightgbm": 128.4356,
+      "nbeatsx": 140.9221,
+      "ensemble": 134.6901
+    },
+    {
+      "startUTC": "2026-12-24T04:00:00+00:00",
+      "lear": 138.387,
+      "xgboost": 137.0834,
+      "lightgbm": 130.2544,
+      "nbeatsx": 139.8127,
+      "ensemble": 136.3844
+    },
+    {
+      "startUTC": "2026-12-24T05:00:00+00:00",
+      "lear": 145.0826,
+      "xgboost": 148.1661,
+      "lightgbm": 137.9135,
+      "nbeatsx": 146.631,
+      "ensemble": 144.4483
+    },
+    {
+      "startUTC": "2026-12-24T06:00:00+00:00",
+      "lear": 157.906,
+      "xgboost": 160.7373,
+      "lightgbm": 149.559,
+      "nbeatsx": 150.8082,
+      "ensemble": 154.7526
+    },
+    {
+      "startUTC": "2026-12-24T07:00:00+00:00",
+      "lear": 163.486,
+      "xgboost": 165.4195,
+      "lightgbm": 154.6783,
+      "nbeatsx": 155.5321,
+      "ensemble": 159.779
+    },
+    {
+      "startUTC": "2026-12-24T08:00:00+00:00",
+      "lear": 159.9839,
+      "xgboost": 164.9814,
+      "lightgbm": 153.268,
+      "nbeatsx": 151.855,
+      "ensemble": 157.5221
+    },
+    {
+      "startUTC": "2026-12-24T09:00:00+00:00",
+      "lear": 158.5774,
+      "xgboost": 159.637,
+      "lightgbm": 146.8185,
+      "nbeatsx": 151.8627,
+      "ensemble": 154.2239
+    },
+    {
+      "startUTC": "2026-12-24T10:00:00+00:00",
+      "lear": 151.5895,
+      "xgboost": 155.3298,
+      "lightgbm": 141.0391,
+      "nbeatsx": 154.7725,
+      "ensemble": 150.6827
+    },
+    {
+      "startUTC": "2026-12-24T11:00:00+00:00",
+      "lear": 150.0699,
+      "xgboost": 151.6274,
+      "lightgbm": 137.228,
+      "nbeatsx": 152.9003,
+      "ensemble": 147.9564
+    },
+    {
+      "startUTC": "2026-12-24T12:00:00+00:00",
+      "lear": 148.1094,
+      "xgboost": 146.9968,
+      "lightgbm": 136.0558,
+      "nbeatsx": 155.1323,
+      "ensemble": 146.5736
+    },
+    {
+      "startUTC": "2026-12-24T13:00:00+00:00",
+      "lear": 150.835,
+      "xgboost": 146.785,
+      "lightgbm": 136.6531,
+      "nbeatsx": 159.5927,
+      "ensemble": 148.4665
+    },
+    {
+      "startUTC": "2026-12-24T14:00:00+00:00",
+      "lear": 154.1231,
+      "xgboost": 148.2639,
+      "lightgbm": 142.4911,
+      "nbeatsx": 164.0315,
+      "ensemble": 152.2274
+    },
+    {
+      "startUTC": "2026-12-24T15:00:00+00:00",
+      "lear": 162.3506,
+      "xgboost": 156.608,
+      "lightgbm": 147.0313,
+      "nbeatsx": 165.5727,
+      "ensemble": 157.8906
+    },
+    {
+      "startUTC": "2026-12-24T16:00:00+00:00",
+      "lear": 173.1076,
+      "xgboost": 164.2514,
+      "lightgbm": 158.9146,
+      "nbeatsx": 172.2193,
+      "ensemble": 167.1232
+    },
+    {
+      "startUTC": "2026-12-24T17:00:00+00:00",
+      "lear": 175.2304,
+      "xgboost": 163.8379,
+      "lightgbm": 156.4554,
+      "nbeatsx": 169.2806,
+      "ensemble": 166.2011
+    },
+    {
+      "startUTC": "2026-12-24T18:00:00+00:00",
+      "lear": 164.0543,
+      "xgboost": 159.02,
+      "lightgbm": 150.3823,
+      "nbeatsx": 161.5016,
+      "ensemble": 158.7395
+    },
+    {
+      "startUTC": "2026-12-24T19:00:00+00:00",
+      "lear": 154.8783,
+      "xgboost": 153.0291,
+      "lightgbm": 142.9221,
+      "nbeatsx": 163.5515,
+      "ensemble": 153.5952
+    },
+    {
+      "startUTC": "2026-12-24T20:00:00+00:00",
+      "lear": 149.5995,
+      "xgboost": 149.808,
+      "lightgbm": 140.3317,
+      "nbeatsx": 160.0648,
+      "ensemble": 149.951
+    },
+    {
+      "startUTC": "2026-12-24T21:00:00+00:00",
+      "lear": 149.4259,
+      "xgboost": 147.1413,
+      "lightgbm": 139.7093,
+      "nbeatsx": 156.0267,
+      "ensemble": 148.0758
+    },
+    {
+      "startUTC": "2026-12-24T22:00:00+00:00",
+      "lear": 143.5049,
+      "xgboost": 145.2152,
+      "lightgbm": 138.809,
+      "nbeatsx": 155.6573,
+      "ensemble": 145.7966
+    }
+  ],
+  "empiricalInterval90": {
+    "lower": 119.7067,
+    "upper": 179.7547,
+    "calibrationDays": 90,
+    "forwardDays": 17,
+    "calibrationStart": "2026-09-24",
+    "calibrationEnd": "2026-12-23"
+  },
+  "auctionCutoff": "2026-12-23T12:00:00+01:00",
+  "trainingStart": "2024-12-26",
+  "trainingEnd": "2026-12-23",
+  "trainingInputSHA256": "9f3ea941b0ef01ed40f45659a140ca29d04e4b1d753a5f70ac3726a79d215bb5",
+  "trainingDays": 728,
+  "recentWindowSHA256": "2f0809893b2fb2934e0bf001a0b898e44b9b3cacbdf0547d60f498f0a0829bcc",
+  "priceSource": {
+    "provider": "TeraLab NO2 archive",
+    "url": "/data/spot-intervals.csv.gz",
+    "license": "CC BY 4.0 from Bundesnetzagentur | SMARD.de",
+    "sourceGeneratedAt": null,
+    "firstDelivery": "2026-12-01",
+    "lastDeliveryDate": "2026-12-23"
+  },
+  "weatherSource": null,
+  "weatherRunUpperBoundUTC": "2026-12-21T22:00:00+00:00"
+}

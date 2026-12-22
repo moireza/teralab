@@ -1,11 +1,11 @@
 {
-  "snapshot": "2026-12-21",
+  "snapshot": "2026-12-22",
   "note": "API revisions can change future re-downloads. Original PDF publications remain linked.",
   "files": [
     {
       "id": "reservoir",
       "url": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligData",
-      "sha256": "28e292a78f60699bd5dafa1f685220f3a5916114d28fbd4ccc6011f39eaea65e"
+      "sha256": "9fcd5cd40b7bc2efa808ad913dd823345efe061fc36a7d7e6ba5fdeff3114ea6"
     },
     {
       "id": "seasonalReferences",
@@ -14,58 +14,58 @@
     },
     {
       "id": "power",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-21&endDate=2026-12-21",
-      "sha256": "f9614a0092fedea3725ad924d76a4f557030bb2cce5a817032265bf81c0e27bb"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=PRODUCTION_PER_GROUP_MBA_HOUR&startDate=2026-11-22&endDate=2026-12-22",
+      "sha256": "9ea4455b2bca6c9eb2cc632e2221e9bbd7dd0c364589b0658e4334864067a419"
     },
     {
       "id": "demand",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-21&endDate=2026-12-21",
-      "sha256": "d28ccd4ce37dd8affd20179a4faeebaa887a3900bba51d23f7810dbb7ee84d0a"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate=2026-11-22&endDate=2026-12-22",
+      "sha256": "40106d6b215192bd6442d6265dd08584226ff1353d264ec6b0b8d9901a18f1a4"
     },
     {
       "id": "exchange",
-      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-21&endDate=2026-12-21",
-      "sha256": "548c3b3be2eb651bdd4555e4abdaf3aa8dec3b810371e1658dc2d222a842b710"
+      "url": "https://api.elhub.no/energy-data/v0/price-areas?dataset=EXCHANGE_PER_MBA_HOUR&startDate=2026-11-22&endDate=2026-12-22",
+      "sha256": "456699b8f8e704c2a87a85a1d958ea7472acf19442157d0dea1720d1662bd817"
     },
     {
       "id": "norgespris",
       "url": "https://data.elhub.no/download/norgespris_count_per_mba_consumption_group/norgespris_count_per_mba_consumption_group-all-en-0000-00-00.csv",
-      "sha256": "55d4626e5ffc6e78e5be6c0982cadfbf19c765f71ac8d5715ec6f3d5205263c8"
+      "sha256": "82b9ca994c408060091a978d7865115f2a1ca34942d41e9f98a1d014d52e857b"
     },
     {
       "id": "datacentre",
       "url": "https://data.elhub.no/download/consumption_datacenter_per_mba_day/consumption_datacenter_per_mba_day-all-en-0000-00-00.csv",
-      "sha256": "a724919d205f020b85ac78fd302556443c80b3fd27d65a8721ca51eba24061cb"
+      "sha256": "4ced207bcdacdca146187db5f6939b1d8ec7034b2f10af4673b39a4e5b712126"
     },
     {
       "id": "gridloss",
       "url": "https://data.elhub.no/download/gridloss_per_hour_mba/gridloss_per_hour_mba-all-en-0000-00-00.csv",
-      "sha256": "c661c9a453dbf552c856a473e4ee6b094e9c3a60de2c86866b86541072068c53"
+      "sha256": "8a680eff4335cdca0fee27e37479828acd3dbebc520f1270e73110c9eadd1558"
     },
     {
       "id": "eurostat_NO",
       "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=NO&sinceTimePeriod=2025-01&lang=EN",
-      "sha256": "0302b054f77df6f0318b7816bd0ce86309ece105e8f9b296eb0c0ba0b798d641"
+      "sha256": "c07410cf124f5118e1d2952148a767cde7b0ffde1dc915a13b25bcc1775f0a34"
     },
     {
       "id": "eurostat_SE",
       "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=SE&sinceTimePeriod=2025-01&lang=EN",
-      "sha256": "3902cb9781476f91c27ac5dce9be188c7c3c295673e5c01fddb3cb274ffb6604"
+      "sha256": "41dec885aa01946265efa9ed3696a7fce07023d9319c510b02caeb27f284852d"
     },
     {
       "id": "eurostat_FI",
       "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=FI&sinceTimePeriod=2025-01&lang=EN",
-      "sha256": "23f6a74ab49b09bd1a47a738713ed2142aca5c845a6220bfc597cc38dedc40f7"
+      "sha256": "115b851f9076ec04759f9f0e2198b149583c8ce61d2f402fc9ea909589923d8a"
     },
     {
       "id": "eurostat_DK",
       "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_pem?geo=DK&sinceTimePeriod=2025-01&lang=EN",
-      "sha256": "1a9feea20f2949fcd88e7888093ec96c602003183dfe43c42b3bbc7623d28665"
+      "sha256": "6e57512a29631df61d38e4a813a00a497dda225ee9b295ee88d9fb3c5adef80c"
     },
     {
       "id": "physicalFlow",
       "url": "https://api.energy-charts.info/v2/cbpf?country=no&start=2026-12-07&end=2026-12-13",
-      "sha256": "f417930c47df3b279ac9a110b2dd6ffab392ba7f6a0f9cdc28823cad3a330dbc"
+      "sha256": "069a01e33b68b794c168a4a97e19f31977bcccc34d1390e9dc16c41361d405dc"
     }
   ],
   "reports": [
@@ -157,13 +157,13 @@
   "outputs": [
     {
       "file": "energy-by-sector.csv",
-      "bytes": 70636,
-      "sha256": "a7ba60c336c4887c4ffa170a266b4a5d6598032e50e5df21c198b9d76f4e97bd"
+      "bytes": 70618,
+      "sha256": "727881513dbf80dbc379d2e0f80f4c710c9619b3196094953a69e43540226694"
     },
     {
       "file": "energy-daily.csv",
-      "bytes": 14159,
-      "sha256": "e2f1816f4436efd844ec0d57541564d5d195e1539b9e3b2d0d13f8c1cdabb3a8"
+      "bytes": 14102,
+      "sha256": "3afceac57e6c011001d258cfeec90bd662151e821146f8ee8727f5608657c400"
     },
     {
       "file": "hydrology-evaluation.csv",
@@ -177,8 +177,8 @@
     },
     {
       "file": "market.json",
-      "bytes": 148190,
-      "sha256": "0d03891ce7b2fefc7110cb1655e26a42c0b138d575cd973fee91450ebbac98f3"
+      "bytes": 148141,
+      "sha256": "d7277639fb51f4ed263cd2791a21a23df4f6a59d0b710d52d48a6c4154bee3dc"
     },
     {
       "file": "metered-exchange.csv",
@@ -193,17 +193,17 @@
     {
       "file": "norgespris.csv",
       "bytes": 161954,
-      "sha256": "731f1683ce23be1cb29c2d4c62888b83e6e00c162fc29d034cc0ccd0784aaff3"
+      "sha256": "ece53a4af652567dd6663a862821b103a2c35d3fab3fb629aa9ad0a2836d94bb"
     },
     {
       "file": "physical-exchange.csv",
       "bytes": 398,
-      "sha256": "52dd4d098795c4e28ceeef9f959b16ac881dd9317572223931a935da5c9896dd"
+      "sha256": "58380a0db97056d17077de1baf55ea9995295064c91cc63dc46595985f3ce05c"
     },
     {
       "file": "reservoirs.csv",
       "bytes": 807711,
-      "sha256": "8f0a6748e50b290e8a3a9efbd9a3107d9e6ee40e3ab92a483ee1b9892805903c"
+      "sha256": "c3bbb92dabb36449da52609f36cc1148c0ef203dc0a17149e7f974f3663f5f5c"
     }
   ]
 }
