@@ -1,13 +1,13 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
   "status": "current",
-  "checkedAt": "2026-12-23T18:17:02Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-23T18:17:04Z",
-  "lastCompleteVerificationAt": "2026-12-23T18:17:02Z",
-  "requestedThrough": "2026-12-22",
+  "checkedAt": "2026-12-24T18:17:27Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-24T18:17:29Z",
+  "lastCompleteVerificationAt": "2026-12-24T18:17:27Z",
+  "requestedThrough": "2026-12-23",
   "firstCompleteDay": "2021-11-01",
-  "lastCompleteDay": "2026-12-22",
-  "completeDays": 1878,
+  "lastCompleteDay": "2026-12-23",
+  "completeDays": 1879,
   "unit": "EUR/MWh",
   "zoneOrder": [
     "NO1",
@@ -20,7 +20,7 @@
   "revisionDays": 15,
   "verifiedDaysThisRun": 15,
   "addedDates": [
-    "2026-12-22"
+    "2026-12-23"
   ],
   "revisedDates": [],
   "incompleteSourceDays": [],
@@ -28,11 +28,11 @@
   "providerErrors": [],
   "requests": [
     {
-      "from": "2026-12-08",
-      "stopExclusive": "2026-12-23",
-      "observedAt": "2026-12-23T18:17:04Z",
-      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-07T23%3A00%3A00.000Z&end=2026-12-22T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
-      "sourceSha256": "934dbc52ef4d01a21bc4d8ca653faeca915382df54f37bf146ab66782830dd58",
+      "from": "2026-12-09",
+      "stopExclusive": "2026-12-24",
+      "observedAt": "2026-12-24T18:17:29Z",
+      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-08T23%3A00%3A00.000Z&end=2026-12-23T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+      "sourceSha256": "a148595217a87681aa136de15ebde16f26c369a17ed1b66e702d927698d71f72",
       "sourceAreaRows": 7200,
       "usableAreaRows": 7200,
       "expectedAreaRows": 7200,
@@ -47,7 +47,7 @@
     "lastDate": "2026-12-05"
   },
   "output": "regional-daily-latest.csv",
-  "outputSha256": "11b43c7d59c751d649714472088ead3650eed4d5dd3806eedff23ae6071014bc",
+  "outputSha256": "208243d3717933f46beeb11010d78215a1229254e0f9c7e8b03bc8e39e7b46e4",
   "reconciledPriorHashMismatch": false,
   "rowObservationLog": [
     {
@@ -252,6 +252,18 @@
         "160.961562",
         "57.526979",
         "174.455000"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "seenAt": "2026-12-24T18:17:29Z",
+      "event": "first tracked complete daily row",
+      "valuesEurMWh": [
+        "154.681667",
+        "156.982812",
+        "111.897292",
+        "29.727292",
+        "152.297188"
       ]
     }
   ],

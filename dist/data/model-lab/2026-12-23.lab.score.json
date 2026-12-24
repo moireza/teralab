@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "type": "model_lab_score",
+  "target": "2026-12-23",
+  "scoredAt": "2026-12-24T18:19:04.671500+00:00",
+  "forecastSha256": "d6edbb8145cb5b1e0e170fff5064d829e754a7de2238eaf94d40ea9914d9f3a0",
+  "settlementSha256": "d8cab7392ebcaa492f72a35bd58e765beceb2d52b91c89a93b0302fdc64a66f3",
+  "settlementPath": "/data/regional/2026-12-23.regional.score.json",
+  "actuals": {
+    "NO1": 154.681667,
+    "NO2": 156.982812,
+    "NO3": 111.897292,
+    "NO4": 29.727292,
+    "NO5": 152.297188
+  }
+}

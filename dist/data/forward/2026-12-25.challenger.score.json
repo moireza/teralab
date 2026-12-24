@@ -1,0 +1,25 @@
+{
+  "type": "shadow_score",
+  "target": "2026-12-25",
+  "zone": "NO2",
+  "unit": "EUR/MWh",
+  "scoredAt": "2026-12-24T18:26:08.345533+00:00",
+  "forecastSHA256": "56d6a0dbe671304375c7fbc3dce1b79bfffa9254daa1d7faab4584a5e9559663",
+  "actual": 142.9467,
+  "source": {
+    "sharedOutcomeFile": "2026-12-25.score.json",
+    "sharedOutcomeSHA256": "75a323efb7c64bdc8d9eaef0bb6e25c23f3c19789772e96746b1ed1f793158e4",
+    "priceSource": {
+      "provider": "SMARD",
+      "url": "https://www.smard.de/app/chart_data/4997/DE/index_quarterhour.json",
+      "sourceGeneratedAt": "2026-12-24T12:03:08.530000+00:00",
+      "license": "CC BY 4.0 from Bundesnetzagentur | SMARD.de",
+      "quarters": 96,
+      "lastDeliveryDate": "2026-12-25",
+      "sha256": "1238c736e4d7d9457a9e294c375d19739324410b08a88bdb8ca05d8baa85926c"
+    }
+  },
+  "absoluteErrors": {
+    "mlforecast_catboost": 6.4174
+  }
+}
