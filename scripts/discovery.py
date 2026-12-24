@@ -42,7 +42,11 @@ def write_discovery(dist, origin):
     manifest.write_text(json.dumps({"origin": origin, "pages": pages}, indent=2) + "\n")
     # Chart archives are content-hashed and replaced on every build. A crawler that keeps an old address
     # reports it as "Not found (404)", so no crawler is sent there. Pages load them only when a reader asks.
-    (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /assets/chart-data/\nSitemap: {origin}/sitemap.xml\n")
+    # The folders under data/ hold one raw file per day, area or run. Search Console listed them as "Crawled -
+    # currently not indexed", and JSON took a third of Google's crawl. The files directly in data/ stay open.
+    archives = sorted(path.name for path in (dist / "data").glob("*/"))
+    blocked = "".join(f"Disallow: {path}\n" for path in ("/assets/chart-data/", *(f"/data/{name}/" for name in archives)))
+    (dist / "robots.txt").write_text(f"User-agent: *\n{blocked}Sitemap: {origin}/sitemap.xml\n")
     key = (ROOT / "scripts/indexnow-key.txt").read_text().strip()
     if not re.fullmatch(r"[a-f0-9]{32}", key):
         raise ValueError("Invalid public IndexNow key")

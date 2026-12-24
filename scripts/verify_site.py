@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from statistics import mean
 from urllib.parse import unquote, urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 from zipfile import ZipFile
 from ui import DATA, DIST, HOST
 
@@ -185,6 +186,12 @@ def verify():
     assert urls == expected_urls
     # Search Console reported replaced chart archives and removed files as "Not found (404)".
     assert "Disallow: /assets/chart-data/" in (DIST / "robots.txt").read_text().splitlines()
+    robots = RobotFileParser(); robots.parse((DIST / "robots.txt").read_text().splitlines())
+    assert not [url for url in urls if not robots.can_fetch("Googlebot", url)]
+    assert not robots.can_fetch("Googlebot", HOST + "/data/runs/x.json") and robots.can_fetch("Googlebot", HOST + "/data/reservoirs.csv")
+    # Google reads the search result icon from the home page and asks for a raster image larger than 48 px.
+    assert '<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">' in (DIST / "index.html").read_text()
+    assert (DIST / "assets/icon-192.png").is_file() and robots.can_fetch("Googlebot-Image", HOST + "/assets/icon-192.png")
     assert not [p for p in DIST.rglob("*.html") if "/assets/chart-data/" in p.read_text()]
     assert '<meta name="robots" content="noindex">' in (DIST / "404.html").read_text()
     from discovery import MANIFEST, signature

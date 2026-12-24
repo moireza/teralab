@@ -1,4 +1,13 @@
 User-agent: *
-Allow: /
 Disallow: /assets/chart-data/
+Disallow: /data/balancing-archive/
+Disallow: /data/combinations/
+Disallow: /data/forward/
+Disallow: /data/model-lab/
+Disallow: /data/reference/
+Disallow: /data/regional/
+Disallow: /data/research/
+Disallow: /data/runs/
+Disallow: /data/source-checks/
+Disallow: /data/weather-forward/
 Sitemap: https://teralab.no/sitemap.xml
