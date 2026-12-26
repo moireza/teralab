@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-26",
+ "slug": "eia-gasslager-2012-uke52",
+ "title": "EUs gasslager er de laveste for årstiden siden 2012",
+ "text": "EUs gasslager: lavest for årstiden siden 2012\nHeldigvis har Sør-Norge ingen kabler dit\n(Kilde: EIA, Gas Infrastructure Europe)",
+ "image": "chart.png",
+ "alt": "EIA-graf over daglige gasslagre i EU 2011 til 2026, i milliarder kubikkfot. Punktene markerer 14. desember hvert år. Nivået 14. desember 2026 er rundt 2 230 og det laveste for datoen siden 2012.",
+ "sources": [
+  {
+   "name": "EIA, Today in Energy: EU natural gas storage levels are the lowest since 2012 (21.12.2026)",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=68645",
+   "retrieved": "2026-12-26"
+  },
+  {
+   "name": "Gas Infrastructure Europe, Aggregated Gas Storage Inventory (AGSI)",
+   "url": "https://agsi.gie.eu/data-overview/eu",
+   "retrieved": "2026-12-26"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "gass",
+  "europa",
+  "eia"
+ ]
+}
