@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-26",
+ "slug": "ember-elektrifisering-uke52",
+ "title": "Ember: over halvparten av energibruken i Norge går på strøm",
+ "text": "Over halvparten av energibruken i Norge går allerede på strøm\nPlanen er å elektrifisere resten ..\n(Kilde: Ember, anslag for 2025)",
+ "image": "chart.png",
+ "alt": "Utklipp fra Embers Europe Electrification Data Explorer: elektrifiseringsgrad som andel av sluttbruk av energi 2000 til 2025, med EU-snittet på anslagsvis 23,6 prosent i 2025 og en rangering der Norge ligger øverst med 54,0 prosent, foran Sverige med 33,1 og Finland med 30,2 prosent.",
+ "sources": [
+  {
+   "name": "Ember, Europe Electrification Data Explorer (oppdatert 3. november 2026)",
+   "url": "https://ember-energy.org/data/europe-electrification-data-explorer",
+   "retrieved": "2026-12-26"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "elektrifisering",
+  "europa",
+  "ember"
+ ]
+}
