@@ -9,7 +9,7 @@ import json
 import os
 import tempfile
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from urllib.error import URLError
@@ -30,7 +30,9 @@ from build_regional_inputs import (
     day_prices,
     decode_response,
     fetch,
+    iso,
     json_bytes,
+    midnight,
     oslo_today,
     physical_hours,
     query,
@@ -41,6 +43,7 @@ from build_regional_inputs import (
 LATEST = "regional-daily-latest.csv"
 STATUS = "regional-daily-status.json"
 SEED = "regional-daily.csv"
+MAX_ABSENT = 4  # an hour of quarters: the mean of the rest was 0.8 EUR/MWh off on average, repeating the day before 16
 
 
 @contextmanager
@@ -104,6 +107,13 @@ def request_windows(existing, first, through):
         else:
             windows.append((d, d + DAY))
     return windows
+
+
+def published_mean(day, values):
+    """Mean of the intervals eSett has published for an incomplete day. A model input only, never an outcome."""
+    keys = {iso(midnight(day) + timedelta(minutes=m)) for m in range(0, 60 * physical_hours(day), 15)}
+    found = {z: [values[k][z] for k in keys if z in values.get(k, {})] for z in ZONES}
+    return {z: float(round(sum(v) / len(v), 6)) for z, v in found.items()}
 
 
 def changed_zones(old, new):
@@ -175,6 +185,13 @@ def update(out, seed=None, through=None, retrieve=fetch, today=None, checked_at=
                         "error": f"{type(error).__name__} {str(error)[:260]}",
                     }
                 )
+                # The source did not answer, so what it published earlier for a missing day still stands.
+                incomplete += [
+                    r
+                    for r in previous.get("incompleteSourceDays", [])
+                    if str(start) <= r["date"] < str(stop)
+                    and date.fromisoformat(r["date"]) not in base
+                ]
                 continue
             requests.append(source)
             for d in dates(start, stop):
@@ -185,6 +202,11 @@ def update(out, seed=None, through=None, retrieve=fetch, today=None, checked_at=
                             "date": str(d),
                             "retainedPrior": d in base,
                             "absentNativeIntervalsByArea": missing,
+                            **(
+                                {"publishedMeanEurMWh": published_mean(d, values)}
+                                if max(missing.values()) <= MAX_ABSENT
+                                else {}
+                            ),
                         }
                     )
                     continue

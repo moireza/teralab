@@ -28,6 +28,7 @@ from regional_model import (
 )
 from regional_study import HERE, OSLO, digest
 from build_regional_inputs import build
+from reference_model import published_means, stand_in
 import numpy as np
 import pandas as pd
 
@@ -36,7 +37,6 @@ from no2_prices import report as no2_report
 
 DATA = HERE.parents[1] / "dist/data"
 SCORED = ("regional-v1.0", VERSION)  # an issue from the first version is still scored when it settles
-MAX_STALE = 4  # days an old area price may stand in for a missing one before the gate closes
 DEPENDENCIES = {
     "torch": "2.6.0",
     "neuralforecast": "3.1.2",
@@ -172,18 +172,18 @@ def last_chance(target, now=None):
     return (now or dt.datetime.now(UTC)) >= clock(target - DAY, 0)
 
 
-def current_data(daily, spot, target):
-    """(prices, anchor, days the newest area price stands in for missing ones), cut at the issue-time limits."""
+def current_data(daily, spot, target, repeat=None):
+    """(prices, anchor, {missing day: how it was filled}), cut at the issue-time limits."""
     prices, anchor = cut(*read_data(daily, spot), pd.Timestamp(target))
-    want = pd.Timestamp(target) - pd.Timedelta(days=SETTLEMENT_LAG)
-    stale = (want - prices.index[-1]).days
-    if stale and not (last_chance(target) and stale <= MAX_STALE):
-        raise ValueError(f"The area price archive ends {prices.index[-1].date()} and the forecast needs {want.date()}")
-    if stale:
-        prices = prices.reindex(pd.date_range(prices.index[0], want)).ffill(limit=stale)
     if anchor.index[-1] != pd.Timestamp(target) - pd.Timedelta(days=ANCHOR_LAG):
         raise ValueError(f"The NO2 auction archive ends {anchor.index[-1].date()}")
-    return prices, anchor, stale
+    table = {d.date(): row for d, row in prices.to_dict("index").items()}
+    auction = {d.date(): v for d, v in anchor[ANCHOR[0]].items()}
+    filled = stand_in(table, auction, published_means(daily), target - SETTLEMENT_LAG * DAY,
+                      last_chance(target) if repeat is None else repeat)
+    prices = pd.DataFrame.from_dict(table, orient="index")[ZONES].sort_index()
+    prices.index = pd.to_datetime(prices.index)
+    return prices, anchor, filled
 
 
 def rows(frame):
@@ -198,7 +198,7 @@ def snapshot(prices, anchor):
 
 def restore(daily, spot, target, snap):
     """The archive with the recent rows exactly as they were issued, since eSett can revise them later."""
-    prices, anchor = cut(*read_data(daily, spot), pd.Timestamp(target))
+    prices, anchor, _ = current_data(daily, spot, target, repeat=True)
     local = pd.DataFrame(snap["regional"]).set_index("date")[ZONES]
     market = pd.DataFrame(snap["anchor"]).set_index("date").rename(columns={"NO2": ANCHOR[0]})[ANCHOR]
     local.index, market.index = pd.to_datetime(local.index), pd.to_datetime(market.index)
@@ -241,12 +241,13 @@ def issue(args):
         return
     issue_window(t, dt.datetime.now(UTC))
     loaded = timestamp()
-    prices, anchor, stale = current_data(args.daily, args.spot, t)
+    prices, anchor, filled = current_data(args.daily, args.spot, t)
     data = snapshot(prices, anchor)
     zones, fitted = calculate(prices, anchor, t)
     status = json.loads((args.daily.parent / "spot.json").read_text(encoding="utf-8"))
     sources = {
-        "eSett": {"through": data["regional"][-1]["date"], "repeatedDays": stale, "retrievedAt": loaded, "licence": "CC0 1.0",
+        "eSett": {"through": data["regional"][-1]["date"], "repeatedDays": list(filled.values()).count("repeated"),
+                  "filledDays": filled, "retrievedAt": loaded, "licence": "CC0 1.0",
                   "source": "/data/" + args.daily.name, "sha256": digest(args.daily)},
         "no2Anchor": {"through": data["anchor"][-1]["date"], "retrievedAt": loaded, "licence": status["license"],
                       "provider": status["requests"][-1]["url"], "source": "/data/" + args.spot.name, "sha256": digest(args.spot)},

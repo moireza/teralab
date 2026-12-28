@@ -6,6 +6,7 @@ outcome was known at issue. The freshest area price a participant with same-day 
 (lags one, two and seven) is kept as a separate retrospective reference.
 """
 from datetime import date, timedelta
+import json
 from math import ceil, isfinite
 
 ZONES = ("NO1", "NO2", "NO3", "NO4", "NO5")
@@ -72,15 +73,32 @@ def predict(prices, anchor, zone, target, spec="ols"):
     return value
 
 
-def stand_in(prices, through, limit=4):
-    """Repeat the newest area price for missing days through `through`, at most `limit` days. Returns the count."""
-    newest = max(d for d in prices if d <= through)  # the newest price on or before the day that is needed
-    missing = (through - newest).days
-    if missing > limit:
-        raise ValueError(f"The area price archive ends {newest}, more than {limit} days before {through}")
-    for k in range(1, missing + 1):
-        prices.setdefault(newest + k * DAY, dict(prices[newest]))
-    return missing
+def published_means(daily_path):
+    """{day: {zone: price}} for days where eSett lacks at most an hour, from the status file beside the archive."""
+    path = daily_path.with_name("regional-daily-status.json")
+    days = json.loads(path.read_text(encoding="utf-8"))["incompleteSourceDays"] if path.is_file() else []
+    return {date.fromisoformat(r["date"]): r["publishedMeanEurMWh"] for r in days if "publishedMeanEurMWh" in r}
+
+
+def stand_in(prices, anchor, published, through, repeat, limit=4):
+    """Fill every day missing from the archive through `through`. For model inputs only, never for an outcome.
+
+    NO2 takes the cleared auction price, which is the same number. The other areas take the mean of the published
+    quarters, or repeat the day before for at most `limit` days in a row when `repeat` allows it. Returns {day: method}.
+    """
+    filled, repeated, first = {}, 0, min(prices)
+    for k in range((through - first).days + 1):
+        day = first + k * DAY
+        if day in prices:
+            repeated = 0
+            continue
+        repeated = 0 if day in published else repeated + 1
+        if repeated and (not repeat or repeated > limit):
+            raise ValueError(f"The area price archive lacks {day}")
+        row = published[day] if day in published else prices[day - DAY]
+        prices[day] = {**{z: row[z] for z in ZONES}, "NO2": anchor.get(day, row["NO2"])}
+        filled[str(day)] = "repeated" if repeated else "publishedMean"
+    return filled
 
 
 def read_daily(rows):
@@ -116,6 +134,20 @@ def demo():
     else:
         raise AssertionError("A missing anchor must stop the forecast")
     assert conformal_margin([1, 2, 3, 4, 5, 6, 7, 8, 9], 0.8) == 8
+    row = lambda v: dict.fromkeys(ZONES, v)
+    holed = {start + i * DAY: row(float(i)) for i in range(10) if i not in (4, 7, 8)}
+    cleared, means = {start + 7 * DAY: 99.0}, {start + 4 * DAY: row(4.5)}
+    assert stand_in(dict(holed), cleared, means, start + 6 * DAY, repeat=False) == {"2024-01-05": "publishedMean"}
+    filled = stand_in(holed, cleared, means, start + 9 * DAY, repeat=True)
+    assert list(filled.values()) == ["publishedMean", "repeated", "repeated"]
+    assert holed[start + 4 * DAY]["NO1"] == 4.5 and holed[start + 7 * DAY] == {**row(6.0), "NO2": 99.0}
+    for repeat, last in ((False, 1), (True, 5)):
+        try:
+            stand_in({start: row(1.0)}, {}, {}, start + last * DAY, repeat)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("A long hole or an early run must stop the forecast")
     print("ok")
 
 

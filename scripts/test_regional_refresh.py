@@ -119,6 +119,15 @@ class ArchiveRefreshTests(unittest.TestCase):
         self.assertEqual(
             [r["retainedPrior"] for r in result["incompleteSourceDays"]], [True, False]
         )
+        # One quarter is missing, so the mean of the rest is kept as a model input, also through a later outage.
+        mean = {"NO1": -2.0, "NO2": -1.0, "NO3": 0.0, "NO4": 1.0, "NO5": 2.0}
+        self.assertEqual(result["incompleteSourceDays"][1]["publishedMeanEurMWh"], mean)
+        self.assertNotIn("2026-12-05", (self.out / live.LATEST).read_text())
+        outage = self.run_update(source_factory(fail=lambda start: True)[0])
+        self.assertEqual(
+            [(r["date"], r["publishedMeanEurMWh"]) for r in outage["incompleteSourceDays"]],
+            [("2026-12-05", mean)],
+        )
         self.assertTrue(
             all(
                 r["absentNativeIntervalsByArea"] == {"NO4": 1}

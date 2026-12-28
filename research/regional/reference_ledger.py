@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from reference_model import DAY, SPECS, VERSION, WINDOW, ZONES, features, fit, predict, read_daily, stand_in
+from reference_model import DAY, SPECS, VERSION, WINDOW, ZONES, features, fit, predict, published_means, read_daily, stand_in
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "dist/data"
@@ -19,7 +19,7 @@ def load(path):
         return read_daily(csv.DictReader(source))
 
 
-def issue(target, archive, daily):
+def issue(target, archive, daily, spot):
     out = archive / f"{target}.reference.forecast.json"
     if out.exists():
         print("Already issued", out)
@@ -28,12 +28,9 @@ def issue(target, archive, daily):
     from regional_ledger import canonical, digest, issue_window, last_chance, no2, rawhash, write_once
     issue_window(target, datetime.now(timezone.utc))
     prices = load(daily)
-    newest = max(prices)
-    stale = 0
-    if target - SPECS["ols"][2] * DAY not in prices:
-        if not last_chance(target):
-            raise ValueError(f"The eSett archive ends {newest}; the reference needs {target - SPECS['ols'][2] * DAY}")
-        stale = stand_in(prices, target - SPECS["ols"][2] * DAY)
+    with spot.open(newline="") as source:
+        auction = {date.fromisoformat(r["delivery_date_oslo"]): float(r["mean_eur_mwh"]) for r in csv.DictReader(source)}
+    filled = stand_in(prices, auction, published_means(daily), target - SPECS["ols"][2] * DAY, last_chance(target))
     cleared, source = no2(target - 2 * DAY, target - DAY)
     anchor = {d: p["NO2"] for d, p in prices.items()}
     anchor.update({date.fromisoformat(r["date"]): r["NO2"] for r in cleared})
@@ -51,7 +48,8 @@ def issue(target, archive, daily):
             "zones": zones, "actual": None,
             "specification": {"localLagsDays": SPECS["ols"][0], "no2AnchorLagsDays": SPECS["ols"][1],
                               "weekdayEffects": True, "windowDays": WINDOW, "estimation": "OLS, re-estimated at every issue"},
-            "training": {"from": window[7]["date"], "through": str(last), "repeatedDays": stale, "rowsSha256": rawhash(canonical(window)),
+            "training": {"from": window[7]["date"], "through": str(last), "repeatedDays": list(filled.values()).count("repeated"),
+                         "filledDays": filled, "rowsSha256": rawhash(canonical(window)),
                          "source": "eSett Open Data, CC0 1.0", "file": "/data/regional-daily-latest.csv"},
             "no2Anchor": {"rows": cleared, **source},
             "codeSha256": {n: digest(HERE / n) for n in ("reference_model.py", "reference_ledger.py")}}
@@ -97,11 +95,12 @@ if __name__ == "__main__":
     p.add_argument("target", type=date.fromisoformat, nargs="?")
     p.add_argument("--archive", type=Path, default=DATA / "reference")
     p.add_argument("--daily", type=Path, default=DATA / "regional-daily-latest.csv")
+    p.add_argument("--spot", type=Path, default=DATA / "spot-daily.csv")
     p.add_argument("--out", type=Path, default=DATA / "reference-backtest.csv")
     args = p.parse_args()
     if args.action == "issue":
         if args.target is None:
             p.error("issue needs a delivery date")
-        issue(args.target, args.archive, args.daily)
+        issue(args.target, args.archive, args.daily, args.spot)
     else:
         backfill(args.daily, args.out)
