@@ -136,6 +136,11 @@ def verify_research():
     assert card["historical"]["through"] <= "2026-12-05"
     live = card["prospective"]
     assert live["issuedDays"] == len(live["records"]) == len(list((DATA / "research").glob("*.research.forecast.json")))
+    with (DATA / "regional-daily-latest.csv").open(newline="") as source:
+        zones = ("NO1", "NO2", "NO3", "NO4", "NO5")
+        archive = {r["date"]: {z: float(r[z]) for z in zones} for r in csv.DictReader(source) if all(r[z] for z in zones)}
+    # Every issued day that is complete in the eSett archive is scored, also when a hole elsewhere stops the replay.
+    assert all(record["actuals"] == archive.get(record["target"], {}) for record in live["records"])
     for record in live["records"]:
         issue = json.loads((DIST / record["forecastPath"].lstrip("/")).read_bytes())
         assert issue["type"] == "research_forecast" and issue["retrospective"] is False and issue["target"] == record["target"]

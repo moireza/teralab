@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "research/regional"))
-from research_page import intervals, live_scores, pinball, replayed_days
+from research_page import intervals, live_scores, pinball, replayed_days, settlement
 
 
 class ResearchPage(unittest.TestCase):
@@ -37,6 +37,22 @@ class ResearchPage(unittest.TestCase):
         self.assertEqual((references["previousDay"]["mae"], references["naive"]["areaDays"], references["naive"]["mae"]), (3.0, 8, 2.0))
         # lear misses by 2 and 1 on the eight area-days that have the naive reference, which misses by 2.
         self.assertEqual((references["lear"]["naiveAreaDays"], references["lear"]["rmae"]), (8, 0.75))
+
+    def test_a_missing_archive_day_only_stops_the_scores_that_use_it(self):
+        zones = ("NO1", "NO2", "NO3", "NO4", "NO5")
+        # 26 December is missing. It is the outcome of one issue and the previous day of the next, nothing more.
+        archive = {d: {z: str(p) for z in zones} for d, p in (("2026-12-20", 40), ("2026-12-25", 60), ("2026-12-27", 50), ("2026-12-28", 70), ("2026-12-29", 80))}
+        naive = {("2026-12-27", z): 40.0 for z in zones} | {("2026-12-29", z): 70.0 for z in zones}
+        settled = settlement(archive, naive)
+        self.assertNotIn("2026-12-26", settled)
+        self.assertEqual(settled["2026-12-27"]["NO1"], {"actual": 50.0, "previousDay": None, "naive": 40.0})
+        self.assertEqual(settled["2026-12-29"]["NO5"], {"actual": 80.0, "previousDay": 70.0, "naive": 70.0})
+        records = [{"target": d, "zones": {z: {"lear": 75.0, "qra_p10": None} for z in zones},
+                    "actuals": {z: row["actual"] for z, row in settled.get(d, {}).items()}} for d in ("2026-12-26", "2026-12-27", "2026-12-29")]
+        scores = live_scores(records, ("lear",), settled)
+        self.assertEqual(scores["settledDays"], 2)
+        self.assertEqual(scores["mae"]["lear"], {"areaDays": 10, "mae": 15.0, "naiveAreaDays": 10, "rmae": 1.5})
+        self.assertEqual(scores["mae"]["previousDay"]["areaDays"], 5)
 
     def test_a_hole_in_a_model_column_leaves_the_day_out_for_every_model(self):
         zones = ("NO1", "NO2", "NO3", "NO4", "NO5")

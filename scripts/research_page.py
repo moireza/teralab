@@ -1,10 +1,11 @@
 """Score the research models on their replay and their dated issues, and render their page."""
 import csv
+from datetime import date, timedelta
 import json
 from statistics import fmean
 
 from ui import DATA, card, day, disclosure, e, full, head, href, linkrow, snum, table
-from reference_page import NAMES as KNOWN_NAMES, PLAIN, P_NOTE, gain_sentence, matched_rows, naive_note, naive_reference, pct, paired, results_table, span, summary
+from reference_page import NAMES as KNOWN_NAMES, PLAIN, P_NOTE, archive_rows, gain_sentence, matched_rows, naive_note, naive_reference, pct, paired, results_table, span, summary
 from research.regional.combination_rules import MODELS
 
 PATH = "/forecasts/research-models/"
@@ -42,16 +43,27 @@ def intervals(rows):
             "pinball": round(fmean(pinball(y, v, q) for y, *band in cells for v, q in zip(band, (0.1, 0.5, 0.9))), 4)}
 
 
-def prospective(replay, point, days):
-    """Dated receipts, scored against the eSett archive once the delivery day is in the replay."""
+def settlement(archive, naive):
+    """{day: {zone: row}} with the outcome and the two plain references, from the eSett archive alone.
+    The replay needs every model input, so one missing day in the archive can stop it for years. The outcome does not."""
+    out = {}
+    for delivery, row in archive.items():
+        before = archive.get(str(date.fromisoformat(delivery) - timedelta(days=1)))
+        out[delivery] = {z: {"actual": float(row[z]), "previousDay": float(before[z]) if before else None,
+                             "naive": naive.get((delivery, z))} for z in ZONES}
+    return out
+
+
+def prospective(point, settled):
+    """Dated receipts, scored once the delivery day is complete in the eSett archive."""
     records = []
     for path in sorted((DATA / "research").glob("????-??-??.research.forecast.json")):
         issue = json.loads(path.read_bytes())
         tag = issue["target"]
-        actual = {z: float(replay[tag, z]["actual"]) for z in ZONES} if (tag, "NO1") in replay else {}
+        actual = {z: row["actual"] for z, row in settled.get(tag, {}).items()}
         records.append({"target": tag, "origin": issue["origin"], "forecastPath": "/data/research/" + path.name,
                         "zones": issue["zones"], "actuals": actual})
-    return {"issuedDays": len(records), "records": records, **live_scores(records, point, days)}
+    return {"issuedDays": len(records), "records": records, **live_scores(records, point, settled)}
 
 
 def live_scores(records, point, days=None):
@@ -103,7 +115,8 @@ def research_study(individual):
     replay = {(r["delivery"], r["zone"]): r for r in rows}
     with (DATA / "reference-backtest.csv").open(newline="") as source:
         reference = {(r["delivery"], r["zone"]): r for r in csv.DictReader(source)}
-    days = replayed_days(replay, reference, naive_reference(), point)
+    naive = naive_reference()
+    days = replayed_days(replay, reference, naive, point)
     # The seven models are compared on their historical test days only. Their later days are dated forecasts.
     matched, _ = matched_rows(individual)
     dated = {r["target"] for r in individual["records"] if r["actuals"]}  # every dated day, from either version
@@ -124,7 +137,7 @@ def research_study(individual):
              "all": summary(days, own), "rolling": {str(n): summary({d: days[d] for d in ordered[-n:]}, own) for n in (30, 90)},
              "paired": [tested(paired(days, leader, r)) for r in ("previousDay", "ols", "naive")],
              "historical": summary(historical, everyone), "pairedHistorical": tested(paired(historical, leader, best)),
-             "interval": intervals(rows), "prospective": prospective(replay, point, days)}
+             "interval": intervals(rows), "prospective": prospective(point, settlement(archive_rows(), naive))}
     (DATA / "research-scorecard.json").write_text(json.dumps(study, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
     return study
 

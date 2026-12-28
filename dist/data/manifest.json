@@ -1733,8 +1733,8 @@
     },
     {
       "path": "/data/model-lab-method.md",
-      "bytes": 22533,
-      "sha256": "5fe8f46162ceedec5b36d0cb329ca6916d20baec7479f170b7de001d093cc9c8"
+      "bytes": 22645,
+      "sha256": "30ee807ffb4ccd9c1a5930f67141ea25519c090b66da9c6c4fff45a2360ff31d"
     },
     {
       "path": "/data/model-lab-months-v1.json",
@@ -2243,8 +2243,8 @@
     },
     {
       "path": "/data/research-scorecard.json",
-      "bytes": 16130,
-      "sha256": "87a4eab8fd472df9a0efdaa19df11a0c84c196be2c616db23a0e261774138aeb"
+      "bytes": 16131,
+      "sha256": "d7761e3e8bf15241e9b04c137d49b4ad1224a25e014ce32fe555c23972740c25"
     },
     {
       "path": "/data/reservoir-ablation-daily.csv",

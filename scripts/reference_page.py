@@ -49,10 +49,15 @@ def block_interval(daily, seed=171, draws=2500, block=7):
     return [round(means[int(draws * 0.025)], 4), round(means[int(draws * 0.975) - 1], 4)]
 
 
+def archive_rows():
+    """{day: row} for the days in the eSett archive that have all five area prices."""
+    with (DATA / "regional-daily-latest.csv").open(newline="") as source:
+        return {r["date"]: r for r in csv.DictReader(source) if all(r[z] for z in ZONES)}
+
+
 def naive_reference():
     """The standard naive forecast: yesterday's local price for Tuesday to Friday, the price a week earlier otherwise."""
-    with (DATA / "regional-daily-latest.csv").open(newline="") as source:
-        prices = {r["date"]: r for r in csv.DictReader(source)}
+    prices = archive_rows()
     out = {}
     for tag in prices:
         day_ = date.fromisoformat(tag)
