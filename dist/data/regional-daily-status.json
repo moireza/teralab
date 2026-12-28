@@ -1,13 +1,13 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
   "status": "partial",
-  "checkedAt": "2026-12-27T18:23:14Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-27T18:23:16Z",
+  "checkedAt": "2026-12-28T06:22:43Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-28T06:22:45Z",
   "lastCompleteVerificationAt": "2026-12-26T18:16:58Z",
-  "requestedThrough": "2026-12-26",
+  "requestedThrough": "2026-12-27",
   "firstCompleteDay": "2021-11-01",
-  "lastCompleteDay": "2026-12-25",
-  "completeDays": 1881,
+  "lastCompleteDay": "2026-12-27",
+  "completeDays": 1882,
   "unit": "EUR/MWh",
   "zoneOrder": [
     "NO1",
@@ -40,11 +40,11 @@
   "providerErrors": [],
   "requests": [
     {
-      "from": "2026-12-12",
-      "stopExclusive": "2026-12-27",
-      "observedAt": "2026-12-27T18:23:16Z",
-      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-11T23%3A00%3A00.000Z&end=2026-12-26T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
-      "sourceSha256": "a511aecaef1b913d6639fe9009a13a490dbb086a4a597e39f499b0ee4c84e5f2",
+      "from": "2026-12-13",
+      "stopExclusive": "2026-12-28",
+      "observedAt": "2026-12-28T06:22:45Z",
+      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-12T23%3A00%3A00.000Z&end=2026-12-27T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+      "sourceSha256": "f47caca93388894cd5bc87940324846931ec006a387be34fde0b977c50e7de87",
       "sourceAreaRows": 7200,
       "usableAreaRows": 7195,
       "expectedAreaRows": 7200,
@@ -61,7 +61,7 @@
     "lastDate": "2026-12-05"
   },
   "output": "regional-daily-latest.csv",
-  "outputSha256": "d1d58b64c08a37ec0d4745f24694e096a764e2417eeb72352d31abc589e2dc66",
+  "outputSha256": "10060348526e438794fb25077515d9063f5f58b9a568199306224149135662db",
   "reconciledPriorHashMismatch": false,
   "rowObservationLog": [
     {
@@ -302,6 +302,18 @@
         "93.763438",
         "23.272812",
         "140.025833"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "seenAt": "2026-12-28T06:17:12Z",
+      "event": "first tracked complete daily row",
+      "valuesEurMWh": [
+        "124.442500",
+        "111.026979",
+        "78.558646",
+        "18.810625",
+        "130.309375"
       ]
     }
   ],
