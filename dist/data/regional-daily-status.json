@@ -1,13 +1,13 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
-  "status": "partial",
-  "checkedAt": "2026-12-28T10:52:23Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-28T10:52:25Z",
-  "lastCompleteVerificationAt": "2026-12-26T18:16:58Z",
+  "status": "current",
+  "checkedAt": "2026-12-28T18:16:55Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-28T18:16:57Z",
+  "lastCompleteVerificationAt": "2026-12-28T18:16:55Z",
   "requestedThrough": "2026-12-27",
   "firstCompleteDay": "2021-11-01",
   "lastCompleteDay": "2026-12-27",
-  "completeDays": 1882,
+  "completeDays": 1883,
   "unit": "EUR/MWh",
   "zoneOrder": [
     "NO1",
@@ -18,47 +18,26 @@
   ],
   "timezone": "Europe/Oslo",
   "revisionDays": 15,
-  "verifiedDaysThisRun": 14,
-  "addedDates": [],
-  "revisedDates": [],
-  "incompleteSourceDays": [
-    {
-      "date": "2026-12-26",
-      "retainedPrior": false,
-      "absentNativeIntervalsByArea": {
-        "NO1": 1,
-        "NO2": 1,
-        "NO3": 1,
-        "NO4": 1,
-        "NO5": 1
-      },
-      "publishedMeanEurMWh": {
-        "NO1": 140.696,
-        "NO2": 101.717789,
-        "NO3": 93.267684,
-        "NO4": 27.754105,
-        "NO5": 135.772211
-      }
-    }
-  ],
-  "unpublishedDates": [
+  "verifiedDaysThisRun": 15,
+  "addedDates": [
     "2026-12-26"
   ],
+  "revisedDates": [],
+  "incompleteSourceDays": [],
+  "unpublishedDates": [],
   "providerErrors": [],
   "requests": [
     {
       "from": "2026-12-13",
       "stopExclusive": "2026-12-28",
-      "observedAt": "2026-12-28T10:52:25Z",
+      "observedAt": "2026-12-28T18:16:57Z",
       "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-12T23%3A00%3A00.000Z&end=2026-12-27T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
-      "sourceSha256": "f47caca93388894cd5bc87940324846931ec006a387be34fde0b977c50e7de87",
+      "sourceSha256": "1b36a4a34e936a4259aad0a86d6a087f026e12bbe8a573731dd43285cf929499",
       "sourceAreaRows": 7200,
-      "usableAreaRows": 7195,
+      "usableAreaRows": 7200,
       "expectedAreaRows": 7200,
-      "allExpected": false,
-      "invalid": {
-        "null input": 5
-      }
+      "allExpected": true,
+      "invalid": {}
     }
   ],
   "seed": {
@@ -68,7 +47,7 @@
     "lastDate": "2026-12-05"
   },
   "output": "regional-daily-latest.csv",
-  "outputSha256": "10060348526e438794fb25077515d9063f5f58b9a568199306224149135662db",
+  "outputSha256": "b40d185a4a3fb86c29705dc28fa4db4456af20d7f87ded32277b2a313425cf16",
   "reconciledPriorHashMismatch": false,
   "rowObservationLog": [
     {
@@ -321,6 +300,18 @@
         "78.558646",
         "18.810625",
         "130.309375"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "seenAt": "2026-12-28T18:16:57Z",
+      "event": "first tracked complete daily row",
+      "valuesEurMWh": [
+        "140.754688",
+        "101.823854",
+        "93.311979",
+        "27.790625",
+        "135.826250"
       ]
     }
   ],

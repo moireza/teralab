@@ -1,0 +1,48 @@
+{
+  "type": "combination_forecast",
+  "target": "2026-12-30",
+  "unit": "EUR/MWh",
+  "retrospective": false,
+  "cutoff": "2026-12-29T12:00:00+01:00",
+  "latestComponentAt": "2026-12-28T18:18:04.025437+00:00",
+  "regionalSha256": "7157e8f4d38915efed1ded1e69f42e17337214e5479e8355188bf36468a8efca",
+  "labSha256": "09022639606b72588ce22c5d2f84699b05cdb12f0a431d9f6029c4fad5b1414b",
+  "policyPath": "/data/combination-policy-v2.json",
+  "policySha256": "2deb9f15f40ed45230e395fa2d07ef9b1149a4e24909cc97b6d9bb9f5b4d9b53",
+  "no2Range": 74.08511,
+  "state": "high",
+  "members": {
+    "fixed": [
+      "chronos_bolt",
+      "quantile_forest",
+      "xgboost"
+    ],
+    "byRange": [
+      "chronos_bolt",
+      "lightgbm"
+    ]
+  },
+  "zones": {
+    "NO1": {
+      "fixed": 140.4698,
+      "byRange": 142.3406
+    },
+    "NO2": {
+      "fixed": 137.2028,
+      "byRange": 136.8375
+    },
+    "NO3": {
+      "fixed": 109.582,
+      "byRange": 105.4647
+    },
+    "NO4": {
+      "fixed": 24.7883,
+      "byRange": 24.7154
+    },
+    "NO5": {
+      "fixed": 143.2602,
+      "byRange": 145.9976
+    }
+  },
+  "issuedAt": "2026-12-28T18:18:09.365168+00:00"
+}

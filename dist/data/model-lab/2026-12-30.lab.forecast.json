@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "type": "model_lab_forecast",
+  "version": "no-area-challengers-v2",
+  "retrospective": false,
+  "origin": "2026-12-28T18:18:04.025437+00:00",
+  "target": "2026-12-30",
+  "auctionCutoff": "2026-12-29T12:00:00+01:00",
+  "unit": "EUR/MWh",
+  "zones": {
+    "NO1": {
+      "epf_mlp": {
+        "p50": 151.6367
+      },
+      "quantile_forest": {
+        "p10": 99.1914,
+        "p50": 127.796,
+        "p90": 164.4401
+      },
+      "chronos_bolt": {
+        "p10": 124.1404,
+        "p50": 152.1963,
+        "p90": 186.474
+      }
+    },
+    "NO2": {
+      "epf_mlp": {
+        "p50": 135.0115
+      },
+      "quantile_forest": {
+        "p10": 109.1439,
+        "p50": 134.4417,
+        "p90": 178.2596
+      },
+      "chronos_bolt": {
+        "p10": 113.4221,
+        "p50": 143.7459,
+        "p90": 181.1246
+      }
+    },
+    "NO3": {
+      "epf_mlp": {
+        "p50": 100.2129
+      },
+      "quantile_forest": {
+        "p10": 67.6626,
+        "p50": 111.9696,
+        "p90": 167.7292
+      },
+      "chronos_bolt": {
+        "p10": 76.0125,
+        "p50": 100.8137,
+        "p90": 135.4068
+      }
+    },
+    "NO4": {
+      "epf_mlp": {
+        "p50": 28.0413
+      },
+      "quantile_forest": {
+        "p10": 13.6823,
+        "p50": 24.7949,
+        "p90": 48.4009
+      },
+      "chronos_bolt": {
+        "p10": 13.8625,
+        "p50": 22.5606,
+        "p90": 35.1908
+      }
+    },
+    "NO5": {
+      "epf_mlp": {
+        "p50": 149.8248
+      },
+      "quantile_forest": {
+        "p10": 116.2163,
+        "p50": 139.0392,
+        "p90": 169.6703
+      },
+      "chronos_bolt": {
+        "p10": 126.1896,
+        "p50": 150.7654,
+        "p90": 181.6332
+      }
+    }
+  },
+  "paperShareNO1": {
+    "epf_mlp": 0.0,
+    "quantile_forest": 1.0,
+    "chronos_bolt": 0.0
+  },
+  "parentPath": "/data/regional/2026-12-30.regional.forecast.json",
+  "parentOrigin": "2026-12-28T18:17:46.077998+00:00",
+  "parentSha256": "7157e8f4d38915efed1ded1e69f42e17337214e5479e8355188bf36468a8efca",
+  "inputSha256": "3f6aa7b3e606d9b4a20b44ac76f47610c37fbada412deadd076817094b99bd88",
+  "trainingSha256": "be3a4503379d39798efe9c053a1dcd0f055dc21531cb4200d1cd9c567372003b",
+  "protocolSha256": "46c6c63e919314aa27574ac359e4e2cd26d34a17cff185b6be5724d82452439b",
+  "codeSha256": {
+    "lab_models.py": "af8c5d1083d2b3a00ace35a750eede6e7c991cf097b383a3303f6608ba18023d",
+    "lab_ledger.py": "97a590a26bb58b46cdb95424a12ef8a8e3de79e7e6710bc3a452afb3543758df",
+    "lab_records.py": "a43f4f8a2bda15c77cc52ce1a81e434602cfa66b4fbb4a79fd789b1bcabf5bed",
+    "lab_metrics.py": "e19910a19c901aa5aedf8f43f5196a1a5cdf33ed99dd343c65736eee54621460",
+    "regional_model.py": "a12d180c386309b24b849a7022c91183957554ad3ee644cb601b0fe0e400bc3a",
+    "regional_ledger.py": "98fcbe4ac94b8a07239eef50cfca6166e87f98c6d4ea2cc1e62f013359205644"
+  },
+  "modelHub": {
+    "repo": "amazon/chronos-bolt-tiny",
+    "revision": "a0e552de83495b5c28c14c71c374f3e33280b340",
+    "files": {
+      "config.json": "278f0086733031635fb1c861cb01c1bad6477420c7fcb19381a2993e335785e0",
+      "model.safetensors": "75068728d376d2bec670379eeef4bfb4d24c0cfe24d957451f8d19b447030a32"
+    }
+  },
+  "versions": {
+    "scikit-learn": "1.8.0",
+    "torch": "2.6.0+cpu",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "quantile-forest": "1.4.1",
+    "chronos-forecasting": "1.5.3",
+    "transformers": "4.52.4",
+    "accelerate": "1.10.1",
+    "safetensors": "0.6.2"
+  },
+  "trainingThrough": "2026-12-27"
+}
