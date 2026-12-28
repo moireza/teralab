@@ -469,7 +469,7 @@ def physical_panel(m):
     rows = flow["rows"]
     values = [
         [
-            r["counterparty"],
+            country(r["counterparty"]),
             fmt(r["importGwh"], 2),
             fmt(r["exportGwh"], 2),
             fmt(r["netExportGwh"], 2),

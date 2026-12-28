@@ -132,7 +132,7 @@ def model_profiles(protocol):
         ("Løpende leder", f"Lavest MAE over minst {minimum} samsvarende dager")])
     return ('<p class="hint">NO1–NO5 · Døgnmiddel for kraftpris · D er leveringsdøgnet i norsk tid</p>'
             + table(["Modell", "Arkitektur", "Spesifikasjon"],
-                    [[LABELS[m], architecture, spec] for m, (_, architecture, spec) in ARCHITECTURES.items()])
+                    [[LABELS[m], nb(architecture), nb(spec)] for m, (_, architecture, spec) in ARCHITECTURES.items()])
             + stages)
 
 
@@ -177,7 +177,7 @@ def combinations_panel(study, forward):
             raise ValueError(f"Sammenligningen {key} samsvarer ikke med feilene for {label.lower()}")
         against=titles[c["reference"]]+(" (beste enkeltmodell i utvalget)" if c["reference"]==study["bySize"][0]["members"][0] else "")
         paired.append([titles[c["model"]],against,label,num(model),num(reference),signed(c["gain"]),
-                       num(c["interval95"][0])+" to "+num(c["interval95"][1])])
+                       num(c["interval95"][0])+" til "+num(c["interval95"][1])])
     straddle=study["whyAverage"]
     body=(f'<p>Et gjennomsnitt gir hver prognose som er med, samme vekt, så for høye og for lave bom kan oppveie hverandre. De fire opprinnelige estimatene '
           f'lå på hver sin side av utfallet i {snum(straddle["straddledAreaDays"],0)} av {snum(straddle["areaDays"],0)} områdedøgn.</p>'
@@ -301,7 +301,7 @@ def model_lab_page(regional):
          "Positive verdier betyr mindre feil. Lokal pris for forrige dag hentes inn etter leveringen. MAE er i EUR/MWh.</p>"
         +linkrow([("Samsvarende prognoser og utfall","/data/combination-test-decisions.csv"),
                   ("Metode for relativ MAE","https://doi.org/10.1016/j.apenergy.2021.116983")]),
-        f'{day(later["from"])} to {day(later["through"])} · {later["days"]} samsvarende dager · Fem prisområder',
+        f'{day(later["from"])} til {day(later["through"])} · {later["days"]} samsvarende dager · Fem prisområder',
         anchor="historical-accuracy"))
     reference = reference_study(individual, later)
     parts.append(reference_card(reference))

@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from nb_text import nb
 from ui import ZONES, button, day, disclosure, e, full, head, href, linkrow, major, read
 
 
@@ -136,9 +137,9 @@ def tools_page(spot=None, settled=None):
         'gevinster, tap, uavgjort og saker som venter. Ta vare på de opprinnelige kursene og prognosekvitteringene.</li></ol>'
         '<p><code>python market_check.py my-market.csv --as-of 2026-12-05T21:00:00Z</code></p>'
         + linkrow([("Kildekode og full metode", "https://github.com/moireza/teralab/archive/refs/heads/main.zip"),
-                   ("EEX Nordic Power-kontrakter", "https://www.eex.com/en/markets/power/nordic-power-markets")])
+                   ("EEX Nordic Power-kontrakter", "https://www.eex.com/en/markets/power/nordic-power-market")])
         + '</details>')
-    series_source = spot.get("source") or "Auksjonsarkiv for NO2"
+    series_source = nb(spot.get("source")) or "Auksjonsarkiv for NO2"
     source_url = spot.get("sourceUrl") or "/data/"
     sections = [
         head("Strømkalkulatorer.",

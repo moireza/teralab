@@ -8,7 +8,7 @@ CODES={"lear":("Regularisert lineær prismodell","24 timesvise LASSO-regresjoner
 def model_table(p):
     reference = next(m["mae"] for m in p["models"] if m["id"] == "persistence")
     return table(["Prognose","Forbedring mot forrige dag","MAE","RMSE","Nærmere¹","Lenger unna¹","Uavgjort¹"],
-                 [[m["name"],skill_text(m["mae"],reference),snum(m["mae"],2),snum(m["rmse"],2),
+                 [[nb(m["name"]),skill_text(m["mae"],reference),snum(m["mae"],2),snum(m["rmse"],2),
                    m["winsPersistence"],m["lossesPersistence"],m["tiesPersistence"]] for m in p["models"]])
 def cases(p):
     cases=[("Største gevinst mot forrige dag","goodcase","bestVsPriorDay"),("Største tap mot forrige dag","misscase","worstVsPriorDay")]
@@ -31,7 +31,7 @@ def models_page(p):
         if mid not in CODES:continue
         name,details,url=CODES[mid]
         cards.append(card(model['name'],f'<p>{e(details)}</p>'+pairs([("MAE",snum(model["mae"],2)+" EUR/MWh"),("Første arkiverte prognose",snum(f["models"][mid],2)+" EUR/MWh")])+cite("Metodereferanse" if mid=="lear" else "Opprinnelig prosjekt",url),name))
-    ab=table(["Modell","Med vær","Uten vær","Reduksjon i MAE"],[[a['name'],snum(a['withWeatherMae'],2),snum(a['withoutWeatherMae'],2),snum(a['changeMae'],2)] for a in p['ablation']])
+    ab=table(["Modell","Med vær","Uten vær","Reduksjon i MAE"],[[nb(a['name']),snum(a['withWeatherMae'],2),snum(a['withoutWeatherMae'],2),snum(a['changeMae'],2)] for a in p['ablation']])
     monthplot=chart("monthly-errors","Feil per måned","Separate gjennomsnitt for de vurderte leveringsdøgnene i hver kalendermåned.",[[x['month'],x['ensemble'],x['persistence'],x['baseline']] for x in monthly],[("Ensemble",GREEN),("Forrige dag",CORAL),("Forrige uke",DARKBLUE)],"EUR/MWh",downloads="/data/price-ledger.csv")
     protocol=''.join('<li>'+e(nb(t))+'</li>' for t in p['protocol'])
     ints=p['intervalEvaluation'];ci=m['maeAdvantageVsPriorDayCI95']

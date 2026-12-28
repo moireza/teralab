@@ -78,15 +78,18 @@ def balance_pages():
          '<div class="wrap content">' + summary + '</div>', "Market")
 
 
+WEATHER = {"aifs": "ECMWF AIFS", "calibrated": "Kalibrert", "official": "Offisiell", "temperature": "Temperatur", "wind": "Vind"}
+
+
 def weather_forward_page():
     w = read("weather-forward.json")
     rows = []
     for zone, models in w["latest"].items():
         for name, f in models.items():
-            rows.append([zone,e(f["location"]),e("ECMWF AIFS" if name=="aifs" else name.title()),e(short_utc(f["target_at"])),snum(f["temperature_c"],2),
+            rows.append([zone,e(f["location"]),e(WEATHER.get(name,name)),e(short_utc(f["target_at"])),snum(f["temperature_c"],2),
                         snum(f["wind_ms"],2),href("Original","/data/weather-forward/"+f["record_path"])])
     metrics = table(["Produkt","Variabel","Verifiserte tidspunkt","MAE","Par med vedvarende prognose","MAE for vedvarende prognose, samme par"],[
-        [name.title(),k.title(),m["n"],snum(m["mae"],2),m["baseline_pairs"],snum(m["baseline_mae_paired"],2)]
+        [WEATHER.get(name,name),WEATHER.get(k,k),m["n"],snum(m["mae"],2),m["baseline_pairs"],snum(m["baseline_mae_paired"],2)]
         for name, fields in w["verification"].items() for k,m in fields.items()])
     records = table(["Prisområde","Stasjon","Prognose","Måltidspunkt i UTC","Temperatur °C","Vind m/s","Rådata"],rows,safe=True)
     recent = []

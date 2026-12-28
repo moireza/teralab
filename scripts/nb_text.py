@@ -22,6 +22,10 @@ NB = {
         "I testen uten vær estimeres hver modell på nytt uten de seks værvariablene fra stasjonene. Kalender, prisetterslep, datoer, tilfeldig frø og modellinnstillinger er de samme. Manglende værdata erstattes med medianen fra treningsperioden. Værdata for måldøgnet krever minst 90 prosent timedekning per variabel og stasjon.",
     "The 95% interval for the mean absolute-error advantage resamples 1,500 sets of contiguous seven-day blocks, conditional on the available test history.":
         "95 prosent-intervallet for fordelen i gjennomsnittlig absoluttfeil trekker 1 500 sett med sammenhengende sjudagersblokker, betinget på den tilgjengelige testhistorikken.",
+    # dist/data/price.json: models
+    "Equal-weight ensemble": "Modellensemble med lik vekt",
+    "Previous delivery day": "Forrige leveringsdøgn",
+    "Same weekday last week": "Samme ukedag forrige uke",
     # dist/data/price.json: limitations
     "Historical results are a chronological simulation using the archive available at retrieval. They are not an original, contemporaneously published forecast ledger.":
         "De historiske resultatene er en kronologisk simulering med arkivet slik det var da det ble hentet. De er ikke en logg over prognoser som ble publisert fortløpende.",
@@ -86,6 +90,24 @@ NB = {
         "Spennet i åtte daglige auksjonspriser for NO2 fra D-9 til D-2. Høyt betyr over medianen i utvalgsperioden.",
     "The range of eight daily NO2 auction prices from D-8 through D-1. High is strictly above the selection-period median.":
         "Spennet i åtte daglige auksjonspriser for NO2 fra D-8 til D-1. Høyt betyr over medianen i utvalgsperioden.",
+    # dist/data/spot.json: source
+    "Bundesnetzagentur | SMARD.de, accessed through Fraunhofer ISE Energy-Charts, or directly when it is unavailable":
+        "Bundesnetzagentur | SMARD.de, hentet via Energy-Charts fra Fraunhofer ISE, eller direkte når tjenesten er utilgjengelig",
+    # research/regional/combination_rules.py: ARCHITECTURES
+    "Sparse regression": "Regresjon med variabelutvalg",
+    "Penalty by AIC · 1 456 days": "Straff valgt med AIC · 1 456 døgn",
+    "Boosted trees": "Gradientforsterkede trær",
+    "300 trees · depth 5": "300 trær · dybde 5",
+    "Leaf-wise boosting": "Gradientforsterkede trær, bladvis vekst",
+    "150 trees · 15 leaves": "150 trær · 15 blader",
+    "Bagged trees": "Tilfeldig skog",
+    "300 trees · P10/P50/P90": "300 trær · P10/P50/P90",
+    "Residual network": "Residualnettverk",
+    "4 members · early stopping": "4 nettverk · tidlig stopp",
+    "Dense network": "Tett nevralt nettverk",
+    "64 units · 4 members": "64 noder · 4 nettverk",
+    "Pretrained transformer": "Forhåndstrent transformer",
+    "Tiny · 1 024 days · NO2 adjustment": "Tiny · 1 024 døgn · justert mot NO2",
     # research/regional/procurement_figures.py: PANELS
     "Net procurement savings": "Netto innkjøpsbesparelse",
     "Net saving": "Netto besparelse",

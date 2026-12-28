@@ -19,7 +19,12 @@ STEPS = [("Check dated model combinations", "Kontroller daterte modellkombinasjo
          ("Score NO2", "Beregn resultat NO2"), ("Score five areas", "Beregn resultat fem prisområder"), ("Score model combinations", "Beregn resultat modellkombinasjoner"),
          ("Score model portfolios", "Beregn resultat modellporteføljer"), ("Score shadow CatBoost", "Beregn resultat skygge-CatBoost"),
          ("Shadow CatBoost", "Skygge-CatBoost"), ("Update five balancing areas", "Oppdater balansemarkedet for fem prisområder"),
-         ("Update five weather stations", "Oppdater fem værstasjoner")]
+         ("Update five weather stations", "Oppdater fem værstasjoner"), ("Refresh NO2 auction archive", "Oppdater auksjonsarkivet for NO2"),
+         ("Issue OLS reference", "Utstedelse OLS-referanse"), ("Extend OLS reference replay", "Utvid tilbakeregningen av OLS-referansen"),
+         ("Issue research models", "Utstedelse forskningsmodeller"), ("Extend research model replay", "Utvid tilbakeregningen av forskningsmodellene")]
+NOTICES = [("Provider unavailable", "Leverandør utilgjengelig"), ("Provider HTTP", "Leverandør HTTP"), (" calibrated: ", " kalibrert: "),
+           (" official: ", " offisiell: "), (" aifs: ", " ECMWF AIFS: "), ("24-hour inputs due after noon UTC", "24-timersvarselet kommer etter kl. 12 UTC"),
+           ("D+1 recording window expired", "fristen for morgendagens varsel er passert")]
 SOURCES = {"NVE reservoir inventory": "NVE magasinstatistikk", "Elhub generation and end-use demand": "Elhub produksjon og sluttforbruk",
            "MET Norway point forecasts": "Meteorologisk institutt punktvarsler", "NO2 day-ahead auction archive": "Auksjonsarkiv for døgnmarkedet i NO2",
            "eSett settlement-implied area references": "eSett områdereferanser utledet av avregningen",
@@ -43,7 +48,9 @@ def step_label(name):
 
 
 def notice_label(text):
-    return text.replace("Provider unavailable", "Leverandør utilgjengelig").replace("Provider HTTP", "Leverandør HTTP")
+    for en, nb in NOTICES:
+        text = text.replace(en, nb)
+    return text
 
 
 def chip(status):
