@@ -90,6 +90,33 @@ class LedgerTests(unittest.TestCase):
                 live.http("https://example.invalid/")
         wait.assert_not_called()
 
+    def test_product_option_issues_only_that_product(self):
+        raw=b'{}'
+        before=datetime(2030,1,1,6,tzinfo=timezone.utc)
+        sample={"temperature_c":1,"wind_ms":2,"input_sha256":live.sha(raw),"raw":None}
+        with tempfile.TemporaryDirectory() as temp:
+            state,params=Path(temp)/"state",Path(temp)/"params.json"
+            params.write_bytes(raw)
+            argv=["live_weather.py","issue","--product","aifs","--state-dir",str(state),"--parameters",str(params)]
+            with patch("sys.argv",argv), patch.object(live,"PARAM_SHA",live.sha(raw)), patch.object(live,"now",return_value=before), \
+                 patch.object(live,"Measurements",return_value=Measures({})), patch.object(live,"aifs_fields",return_value=(sample,raw)), \
+                 patch.object(live,"met_fields") as official, patch.object(live,"calibrated_fields") as calibrated:
+                live.main()
+            official.assert_not_called()
+            calibrated.assert_not_called()
+            self.assertEqual([z+"-aifs.json" for z in live.CITIES],sorted(p.name for p in state.glob("issues/2030-01-02/*")))
+            # The evening run still fails when no official forecast arrives, although the morning's AIFS files exist.
+            evening=["live_weather.py","run","--state-dir",str(state),"--parameters",str(params)]
+            with patch("sys.argv",evening), patch.object(live,"PARAM_SHA",live.sha(raw)), patch.object(live,"now",return_value=before.replace(hour=18)), \
+                 patch.object(live,"Measurements",return_value=Measures({})), patch.object(live,"aifs_fields") as aifs, \
+                 patch.object(live,"calibrated_fields",side_effect=RuntimeError("Provider HTTP 429")):
+                with patch.object(live,"met_fields",side_effect=RuntimeError("Provider HTTP 503")), self.assertRaises(SystemExit) as failed:
+                    live.main()
+                self.assertEqual(2,failed.exception.code)
+                with patch.object(live,"met_fields",return_value=(sample,raw)):
+                    live.main()
+            aifs.assert_not_called()
+
     def test_unavailable_station_stays_pending(self):
         utc=timezone.utc
         target=datetime(2030,1,2,12,tzinfo=utc)

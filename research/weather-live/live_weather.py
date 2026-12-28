@@ -430,6 +430,7 @@ def render(state, output, notices):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode",choices=("run","issue","settle","render"),nargs="?",default="run")
+    parser.add_argument("--product",choices=tuple(METHOD),help="issue this product only")
     parser.add_argument("--state-dir",type=Path,default=BASE/"state")
     parser.add_argument("--parameters",type=Path,default=BASE/"weather-parameters.json")
     parser.add_argument("--output",type=Path)
@@ -448,15 +449,16 @@ def main():
                 raise ValueError("Frozen coefficients differ from the evaluated weather model")
             coef=json.loads(params)
             with ThreadPoolExecutor(max_workers=3) as pool:
-                jobs=[pool.submit(issue_one,args.state_dir,z,p,valid,coef,measurements) for z in CITIES for p in METHOD]
+                jobs=[pool.submit(issue_one,args.state_dir,z,p,valid,coef,measurements) for z in CITIES for p in ([args.product] if args.product else METHOD)]
                 notices.extend(n for job in jobs if (n:=job.result()))
         if args.mode in ("run","settle"):
             notices.extend(settle(args.state_dir,measurements))
         summary=render(args.state_dir,output,notices)
     print(json.dumps({"status":summary["status"],"totals":summary["totals"],"notices":notices},ensure_ascii=False))
     # Partial missing inputs affect the affected records only. An attempted issue with no
-    # product for its target is an operational failure and should be retried.
-    if args.mode in ("run","issue") and not any((args.state_dir/"issues"/valid.date().isoformat()).glob("*.json")):
+    # official forecast for its target is an operational failure and should be retried. The morning's
+    # AIFS files must not hide it. A run limited to one product needs that product instead.
+    if args.mode in ("run","issue") and not any((args.state_dir/"issues"/valid.date().isoformat()).glob(f"*-{args.product or 'official'}.json")):
         raise SystemExit(2)
 
 

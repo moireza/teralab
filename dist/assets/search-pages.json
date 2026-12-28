@@ -7,7 +7,7 @@
     },
     "/data/": {
       "sha256": "25c895d0b98baf15a190ada0e5fcfc26a73f06a023f5853ff622aa56e32b372b",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/forecasts/": {
       "sha256": "2829b8b1d0f35912fc95deb60c35cb05ba0411b8b41261b61cbeb12760c21ad4",
@@ -15,7 +15,7 @@
     },
     "/forecasts/model-portfolios/": {
       "sha256": "8bd06e6bb81abf0895e32a985d947997d4b0ca4840456250561789ce90135dae",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/forecasts/no1/": {
       "sha256": "8bc4befc9e145f8566969233ef3a4e9dc2416f3b8cc5116af173a8325b87ac7c",
@@ -119,7 +119,7 @@
     },
     "/forecasts/no2/": {
       "sha256": "870db6b005fc0d2a517ba8a3dd0f9497417a8c0aec6ff1d2c90a761657b762ed",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/forecasts/no3/": {
       "sha256": "0a97e8d659c0220ead5666ba147b25112a334babf7de9cb208b0115ff6831194",
@@ -287,11 +287,11 @@
     },
     "/market/system/": {
       "sha256": "25394b2388b615abfb52644e02c5341654343834cc7ab9165307a3c346138128",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/models/": {
       "sha256": "4d838de1d5390f2a996887f6dc96159c8515a22565195aa0e7028048d32c056d",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/notes/eia-gasslager-2012-uke52/": {
       "sha256": "5e03b9b409825a775906e04febd8125533aa669b2d05a848ec4ac8a895f59fbe",
@@ -299,7 +299,7 @@
     },
     "/notes/eia-kjernekraft-oppgradering-uke52/": {
       "sha256": "ee066758cb0543dba718296e117ca47137393f85541bb9a6c43f3ba9ca06a381",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/notes/eia-verden-doblet-uke52/": {
       "sha256": "246e420f0d2a4a8ffbf8e6f3a0192b17bd76b0e1edfe5f4bf6bc7ba6333f4361",
@@ -319,7 +319,7 @@
     },
     "/notes/": {
       "sha256": "373be4b58c536fe6e21b0b17816a5b4d847f2c09d03cbd7038811690f6eb144e",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "065e632c62d1ded491f6585de3dfedfa6ceb852058b9a7947f6afeb307d386a7",
@@ -371,15 +371,15 @@
     },
     "/tools/": {
       "sha256": "7059b873b3311124297bb1b691c4b802fd69b51211c5c38c1fc82e229bc1aeed",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/updates/": {
       "sha256": "512ab07faf40385a31f3a056f7408b420ec53853105957ff5a932e501c9819cb",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/weather/forward/": {
       "sha256": "d8a911b31cf18687a06d74904956283e9994afbc6dbae9ce0d199655f55257bd",
-      "modified": "2026-12-28T18:40:52+00:00"
+      "modified": "2026-12-28T19:07:52+00:00"
     },
     "/weather/": {
       "sha256": "1a2e62cf3510f22ad5420bd84b49d276fe29a6a40a8d15160c9fc63fc5f2142a",
