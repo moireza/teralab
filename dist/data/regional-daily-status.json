@@ -1,8 +1,8 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
   "status": "partial",
-  "checkedAt": "2026-12-28T06:22:43Z",
-  "lastSuccessfulSourceCheckAt": "2026-12-28T06:22:45Z",
+  "checkedAt": "2026-12-28T10:52:23Z",
+  "lastSuccessfulSourceCheckAt": "2026-12-28T10:52:25Z",
   "lastCompleteVerificationAt": "2026-12-26T18:16:58Z",
   "requestedThrough": "2026-12-27",
   "firstCompleteDay": "2021-11-01",
@@ -31,6 +31,13 @@
         "NO3": 1,
         "NO4": 1,
         "NO5": 1
+      },
+      "publishedMeanEurMWh": {
+        "NO1": 140.696,
+        "NO2": 101.717789,
+        "NO3": 93.267684,
+        "NO4": 27.754105,
+        "NO5": 135.772211
       }
     }
   ],
@@ -42,7 +49,7 @@
     {
       "from": "2026-12-13",
       "stopExclusive": "2026-12-28",
-      "observedAt": "2026-12-28T06:22:45Z",
+      "observedAt": "2026-12-28T10:52:25Z",
       "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-12T23%3A00%3A00.000Z&end=2026-12-27T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
       "sourceSha256": "f47caca93388894cd5bc87940324846931ec006a387be34fde0b977c50e7de87",
       "sourceAreaRows": 7200,

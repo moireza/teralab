@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-28",
+ "slug": "smard-romjul-tyskland-no2-uke53",
+ "title": "Romjul: Tyskland 32,85 euro per MWh, Sørvest-Norge 102,84",
+ "text": "Mandag i romjula\nTyskland: 32,85 euro per MWh\nSørvest-Norge: 102,84\nEuropas grønne batteri tar seg godt betalt\n(Kilde: SMARD, Bundesnetzagentur)",
+ "image": "chart.png",
+ "alt": "Skjermbilde fra SMARD (Bundesnetzagentur): døgnpriser i day-ahead-markedet for Tyskland/Luxemburg og Norge 2 fra 18. til 28. desember 2026, i EUR/MWh. Prisene følger hverandre fram til jul, så faller den tyske prisen til rundt 35 og 33 euro 27. og 28. desember, mens Norge 2 ligger rundt 100 til 110 euro.",
+ "sources": [
+  {
+   "name": "SMARD, Bundesnetzagentur: day-ahead-priser Tyskland/Luxemburg og Norge 2, døgnoppløsning",
+   "url": "https://www.smard.de/page/en/marktdaten/78?marketDataAttributes=%7B%22resolution%22:%22day%22,%22from%22:1797202800000,%22to%22:1798498799999,%22moduleIds%22:%5B8004169,8004997%5D,%22selectedCategory%22:null,%22activeChart%22:true,%22style%22:%22color%22,%22categoriesModuleOrder%22:%7B%7D,%22region%22:%22DE%22%7D&visualizationDates=true",
+   "retrieved": "2026-12-28"
+  },
+  {
+   "name": "SMARD dataserie 4169 (DE/LU), døgnpris",
+   "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_day_1767222000000.json",
+   "retrieved": "2026-12-28"
+  },
+  {
+   "name": "SMARD dataserie 4997 (NO2), døgnpris",
+   "url": "https://www.smard.de/app/chart_data/4997/DE/4997_DE_day_1767222000000.json",
+   "retrieved": "2026-12-28"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "strompris",
+  "tyskland",
+  "romjul"
+ ]
+}
