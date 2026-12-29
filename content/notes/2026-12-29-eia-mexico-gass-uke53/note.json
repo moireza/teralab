@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-29",
+ "slug": "eia-mexico-gass-uke53",
+ "title": "Mexico fikk 71% av gassen fra naboen i fjor. Europa kjenner opplegget",
+ "text": "Mexico fikk 71% av gassen sin i rør fra naboen i fjor\nEuropa kjenner opplegget\nDer heter naboen Norge\n(Kilde: EIA)",
+ "image": "chart.png",
+ "alt": "EIA-graf: kvartalsvis amerikansk eksport av naturgass i rør til Mexico fra første kvartal 2015 til tredje kvartal 2026, i milliarder kubikkfot per dag. Søylene stiger fra rundt 2,3 til rekordhøye 7,6 i tredje kvartal 2026.",
+ "sources": [
+  {
+   "name": "EIA, Today in Energy 29.12.2026: U.S. natural gas pipeline exports to Mexico hit record high in 3rd quarter 2026",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=68664",
+   "retrieved": "2026-12-29"
+  },
+  {
+   "name": "EIA, U.S. Natural Gas Exports to Mexico (dataserie)",
+   "url": "https://www.eia.gov/dnav/ng/ng_move_poe2_dcu_nus-nmx_m.htm",
+   "retrieved": "2026-12-29"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "gass",
+  "mexico",
+  "eksport"
+ ]
+}
