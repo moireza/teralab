@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-30",
+ "slug": "eia-hormuz-ror-uke53",
+ "title": "5,5 millioner fat olje om dagen tar omveien rundt Hormuz",
+ "text": "5,5 millioner fat olje om dagen har tatt omveien rundt Hormuz siden mars ..\nOljefondet følger spent med\n(Kilde: EIA, Vortexa)",
+ "image": "chart.png",
+ "alt": "EIA-graf: utskipning av råolje fra havnene Yanbu, Fujairah og Ceyhan via rør som går utenom Hormuzstredet, millioner fat per dag fra januar 2025 til november 2026. Rundt 2 til 3 millioner fat i 2025, over 5 millioner fra mars 2026 da Hormuz ble begrenset.",
+ "sources": [
+  {
+   "name": "EIA, Today in Energy 30.12.2026: Pipelines bypassing Strait of Hormuz provide critical outlets for Middle East crude oil (data: Vortexa Analytics)",
+   "url": "https://www.eia.gov/todayinenergy/detail.php?id=68684",
+   "retrieved": "2026-12-30"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "olje",
+  "hormuz",
+  "eia"
+ ]
+}
