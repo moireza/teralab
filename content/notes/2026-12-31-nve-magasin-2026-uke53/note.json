@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-31",
+ "slug": "nve-magasin-2026-uke53",
+ "title": "Magasinene lå under median 48 av 52 uker i 2026",
+ "text": "Fredagsgrafen!\nMagasinene lå under median 48 av 52 uker i 2026\nNyttårsforsettet får bli mer regn ..\n(Kilde: NVE)",
+ "image": "chart.png",
+ "alt": "NVEs magasinstatistikk: fyllingsgrad i prosent for Norge i 2026 uke for uke (svart linje) mot median, minimum og maksimum for de siste 20 årene. Uke 52 viser 57,3 prosent, under medianen nesten hele året.",
+ "sources": [
+  {
+   "name": "NVE, magasinstatistikk: fyllingsgrad Norge 2026, uke 52",
+   "url": "https://www.nve.no/energi/analyser-og-statistikk/magasinstatistikk/",
+   "retrieved": "2026-12-31"
+  },
+  {
+   "name": "NVE magasinstatistikk API: ukedata og median, minimum og maksimum",
+   "url": "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk/HentOffentligData",
+   "retrieved": "2026-12-31"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "magasin",
+  "nve",
+  "vannkraft"
+ ]
+}
