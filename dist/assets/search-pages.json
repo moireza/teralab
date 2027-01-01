@@ -323,7 +323,7 @@
     },
     "/notes/eia-hormuz-ror-uke53/": {
       "sha256": "baf533afc28d2fc393827aeb5b1106a0ec7d6609fa03076dd52b18456169ab1a",
-      "modified": "2026-12-31T18:40:36+00:00"
+      "modified": "2027-01-01T06:16:39+00:00"
     },
     "/notes/eia-kjernekraft-oppgradering-uke52/": {
       "sha256": "ee066758cb0543dba718296e117ca47137393f85541bb9a6c43f3ba9ca06a381",
@@ -351,7 +351,7 @@
     },
     "/notes/": {
       "sha256": "e17a7430184b4ba1785bb77a8d831ed83d83671fc98e2328836b2cd354f1c0be",
-      "modified": "2026-12-31T18:40:36+00:00"
+      "modified": "2027-01-01T06:16:39+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "065e632c62d1ded491f6585de3dfedfa6ceb852058b9a7947f6afeb307d386a7",
@@ -363,7 +363,7 @@
     },
     "/notes/nve-magasin-2026-uke53/": {
       "sha256": "53e3400b71dfaa60943827286a78eebd368440cf5d64d8e536edc11bbcbcb0f9",
-      "modified": "2026-12-31T18:40:36+00:00"
+      "modified": "2027-01-01T06:16:39+00:00"
     },
     "/notes/rekordforbruk-tredje-kvartal/": {
       "sha256": "00bcbb781a130c3afb2fcaf9e14544f6fdea61b5286a50f963bdf9c567228331",
@@ -410,12 +410,12 @@
       "modified": "2026-12-31T18:35:34+00:00"
     },
     "/updates/": {
-      "sha256": "be494b56f8f4300cee8d3b8ef3d1d652ec6df3ed34ede04c14e29cb176430cc6",
-      "modified": "2026-12-31T18:35:34+00:00"
+      "sha256": "7d92b98b7dba3f2a3eb34045cb61eabb2a8f42fd70e6c6b61270784395652d00",
+      "modified": "2027-01-01T06:16:39+00:00"
     },
     "/weather/forward/": {
-      "sha256": "502bd397e320d33e3df8f11ea35c1c157800fccc52c5ff5dc812a7753010e33e",
-      "modified": "2026-12-31T18:35:34+00:00"
+      "sha256": "d36d20dedc4f4d8d25ff064aa9ef5998b6bb8ed783d002208ca300429769f8aa",
+      "modified": "2027-01-01T06:16:39+00:00"
     },
     "/weather/": {
       "sha256": "4001ee6eb0dee32370639265fbbe90198bcd95c1b1cf1f6697adbb45c1a1a95c",
