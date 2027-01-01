@@ -1,0 +1,20 @@
+{
+ "date": "2027-01-01",
+ "slug": "owid-strom-per-innbygger-uke53",
+ "title": "Strøm per innbygger: Norge langt over EU, USA og Kina",
+ "text": "Stakkars kraftfattige Norge\n(Kilde: Our World in Data, Ember)",
+ "image": "chart.png",
+ "alt": "Linjediagram fra Our World in Data: kraftproduksjon per person i kilowattimer, 1900 til 2025. Norge ligger rundt 28 600 kWh i 2025, USA rundt 13 000, Kina 7 500, EU 6 200, Tyskland 6 000 og verden 3 900. Datakilde: Ember (2026) og andre kilder, CC BY.",
+ "sources": [
+  {
+   "name": "Our World in Data: Electricity generation per person (data: Ember 2026 and other sources, CC BY)",
+   "url": "https://ourworldindata.org/grapher/per-capita-electricity-generation",
+   "retrieved": "2027-01-01"
+  }
+ ],
+ "linkedin_url": null,
+ "tags": [
+  "kraftbalanse",
+  "europa"
+ ]
+}
