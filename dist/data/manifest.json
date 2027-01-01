@@ -1533,8 +1533,8 @@
     },
     {
       "path": "/data/index.html",
-      "bytes": 83190,
-      "sha256": "e1860b00c4c03d846296686c6af777e400a7c0b67ac360ec333ee322cffa7e07"
+      "bytes": 83279,
+      "sha256": "5f2d352635adcc54a1e5077f031fef5c64ba42d17669ed1584c69080472ca0be"
     },
     {
       "path": "/data/individual-months.json",
@@ -1978,8 +1978,8 @@
     },
     {
       "path": "/data/model-lab-method.md",
-      "bytes": 22645,
-      "sha256": "30ee807ffb4ccd9c1a5930f67141ea25519c090b66da9c6c4fff45a2360ff31d"
+      "bytes": 23507,
+      "sha256": "2385a98bedab83e88203192140c3e1aa95209349dd99fe8819bc65a079ebbe17"
     },
     {
       "path": "/data/model-lab-months-v1.json",
@@ -2558,8 +2558,8 @@
     },
     {
       "path": "/data/research-backtest.csv",
-      "bytes": 156285,
-      "sha256": "94913f71a243f809236ca392fec6bd128ff289403fcee1c1c3843e06fcc2a523"
+      "bytes": 173009,
+      "sha256": "426e3d1b9641e644e8bfae211d976073776d87f533b38aad25060bf74706346c"
     },
     {
       "path": "/data/research-literature.json",
@@ -2568,8 +2568,8 @@
     },
     {
       "path": "/data/research-scorecard.json",
-      "bytes": 19632,
-      "sha256": "15315f33843dacb23e0f047b3e46ca9f0bc91c2ec050591bcf70d572e1ce9d65"
+      "bytes": 20068,
+      "sha256": "a44d015dd3897f8165ba02c67e1d3047c6f595f4d7105cc8717e2eceaa0cd4b8"
     },
     {
       "path": "/data/reservoir-ablation-daily.csv",

@@ -10,12 +10,13 @@ import gzip
 from zoneinfo import ZoneInfo
 
 import numpy as np
+from scipy.special import ndtr, ndtri
 from sklearn.linear_model import Lasso, LassoLarsIC, QuantileRegressor
 from sklearn.preprocessing import SplineTransformer
 
 ZONES = ("NO1", "NO2", "NO3", "NO4", "NO5")
-VERSION = "research-models-v1"
-POINT = ("lear", "scar", "factor", "gam")
+VERSION = "research-models-v2"
+POINT = ("lear", "scar", "factor", "gam", "vst")
 QRA_MEMBERS = ("lear", "scar", "factor")  # fixed, so a model added later leaves the interval history unchanged
 DAY = timedelta(days=1)
 KNOWN = 3  # days from the newest local outcome known at issue to delivery
@@ -28,6 +29,7 @@ FACTOR_WINDOW, FACTORS = 1826, 5  # Raviv et al. (2015): five years, five factor
 QRA_WINDOW, QRA_MINIMUM = 182, 91  # Nowotarski and Weron (2018): 182-day rolling window
 GAM_KNOTS = 8
 GAM_PENALTIES = tuple(10.0 ** k for k in range(-2, 5))
+VST_WINDOW = 730  # Uniejewski et al. (2018): a 730-day rolling calibration window
 
 
 def load(daily_path, intervals_path):
@@ -202,6 +204,46 @@ def gam(prices, anchor, hourly, zone, target):
     return float(np.sinh(QuantileRegressor(quantile=0.5, alpha=0, solver="highs").fit(effects, y).predict(np.array([current]))[0]))
 
 
+def n_pit(sample):
+    """The N-PIT of Uniejewski et al. (2018): the inverse standard normal cdf of the empirical cdf of the sample,
+    and its inverse, an empirical quantile. The plotting position k/(n+1) keeps both finite and mutually inverse."""
+    ordered = np.sort(sample)
+    n = len(ordered)
+
+    def forward(x):
+        return ndtri(np.clip(np.searchsorted(ordered, x, side="right"), 1, n) / (n + 1))
+
+    return forward, lambda y: np.quantile(ordered, ndtr(y), method="weibull")
+
+
+def vst(prices, anchor, hourly, zone, target):
+    """The expert_DoW,nl autoregression estimated by OLS on N-PIT-transformed prices, on a 730-day rolling window
+    (Uniejewski, Weron and Ziel 2018). Each price series is transformed with its own empirical cdf over the window."""
+    last = target - KNOWN * DAY
+    days = [d for d in (last - i * DAY for i in reversed(range(VST_WINDOW)))
+            if all(d - k * DAY in prices for k in (0, 3, 4, 7)) and d - DAY in hourly]
+    if len(days) < 0.95 * VST_WINDOW:
+        raise ValueError(f"The price archives are incomplete before {target}")
+
+    def raw(day):  # KeyError: an input day is missing
+        curve = hourly[day - DAY]
+        return [prices[day - 3 * DAY][zone], prices[day - 4 * DAY][zone], prices[day - 7 * DAY][zone], min(curve), max(curve), curve[-1]]
+
+    def weekday(day):
+        return np.eye(7)[day.weekday()]
+
+    y_raw, x_raw = np.array([prices[d][zone] for d in days]), np.array([raw(d) for d in days])
+    forward, inverse = n_pit(y_raw)
+    inputs = [n_pit(x_raw[:, j])[0] for j in range(x_raw.shape[1])]
+
+    def row(values, day):
+        return np.concatenate([[f(v) for f, v in zip(inputs, values)], weekday(day)])
+
+    # The seven weekday indicators span the intercept, so it is left out.
+    weights = np.linalg.lstsq(np.array([row(x, d) for x, d in zip(x_raw, days)]), forward(y_raw), rcond=None)[0]
+    return float(inverse(row(raw(target), target) @ weights))
+
+
 def point(prices, anchor, hourly, target):
     """{zone: {model: forecast}} from inputs cut off at what was public at issue."""
     prices = {d: p for d, p in prices.items() if d <= target - KNOWN * DAY}
@@ -212,7 +254,7 @@ def point(prices, anchor, hourly, target):
     for zone in ZONES:
         out[zone] = {"lear": lear(prices, anchor, zone, target), "scar": scar(prices, anchor, zone, target),
                      "factor": no2 if zone == "NO2" else no2 + area_gap(prices, zone, target),
-                     "gam": gam(prices, anchor, hourly, zone, target)}
+                     "gam": gam(prices, anchor, hourly, zone, target), "vst": vst(prices, anchor, hourly, zone, target)}
         if not all(np.isfinite(v) for v in out[zone].values()):
             raise ValueError(f"Non-finite research forecast for {zone} {target}")
     return out
@@ -229,6 +271,9 @@ def qra(history, current, quantiles=(0.1, 0.5, 0.9)):
 def demo():
     line = np.arange(40.0)
     assert np.allclose(hp_trend(line, 1000.0), line)
+    forward, inverse = n_pit(np.array([3.0, -1.0, 7.0, 5.0]))
+    assert np.allclose(inverse(forward(np.array([-1.0, 3.0, 5.0, 7.0]))), [-1.0, 3.0, 5.0, 7.0])
+    assert np.isfinite(forward(np.array([-50.0, 50.0]))).all() and forward(np.array([5.0])) > 0 > forward(np.array([3.0]))
     rng = np.random.default_rng(171)
     start = date(2020, 1, 1)
     days = [start + i * DAY for i in range(2200)]

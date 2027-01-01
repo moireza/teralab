@@ -10,13 +10,14 @@ from research.regional.combination_rules import MODELS
 
 PATH = "/forecasts/research-models/"
 ZONES = ("NO1", "NO2", "NO3", "NO4", "NO5")
-NAMES = {**KNOWN_NAMES, "lear": "LASSO-autoregresjon", "scar": "Sesongkomponent", "factor": "Timeprisfaktorer", "gam": "Additiv modell"}
+NAMES = {**KNOWN_NAMES, "lear": "LASSO-autoregresjon", "scar": "Sesongkomponent", "factor": "Timeprisfaktorer", "gam": "Additiv modell", "vst": "Normalisert autoregresjon"}
 BAND = "Kvantilsnitt"
 METHODS = [
     ("LASSO-autoregresjon", "Regresjon med automatisk variabelutvalg på prisene i alle fem områdene. Snitt av fire kalibreringsvinduer fra 8 uker til 4 år.", 0),
     ("Sesongkomponent", "Prisen deles i en langsom sesongkomponent, som holdes på siste verdi, og et kortsiktig avvik som følger en autoregresjon.", 1),
     ("Timeprisfaktorer", "Fem faktorer fra de 24 timeprisene i NO2 gir døgnprisen. De andre områdene legger til sin egen prisforskjell mot NO2.", 2),
     ("Additiv modell", "Glatte effekter av årstid, siste lokale pris og siste NO2-auksjon, pluss ukedagstype. Prognosen er medianen fra en kvantilregresjon på effektene.", 3),
+    ("Normalisert autoregresjon", "Prisene gjøres om til normalfordelte verdier med sin egen empiriske fordeling de siste 730 døgnene, og en enkel autoregresjon med ukedager prognoserer dem.", 5),
     (BAND, "P10, median og P90 fra en kvantilregresjon på de tre første punktprognosene de siste 182 døgnene.", 4),
 ]
 SOURCES = [
@@ -25,6 +26,7 @@ SOURCES = [
     ("Raviv mfl. (2015), Energy Economics", "https://doi.org/10.1016/j.eneco.2015.05.014"),
     ("Gaillard mfl. (2016), International Journal of Forecasting", "https://doi.org/10.1016/j.ijforecast.2015.12.001"),
     ("Nowotarski og Weron (2015), Computational Statistics", "https://doi.org/10.1007/s00180-014-0523-0"),
+    ("Uniejewski mfl. (2018), IEEE Transactions on Power Systems", "https://doi.org/10.1109/TPWRS.2017.2734563"),
 ]
 
 
@@ -157,7 +159,7 @@ def research_models_page(individual):
                + disclosure("Mot de sju modellene", results_table(study["historical"], NAMES)
                             + '<p class="hint">' + e(span(study["historical"])) + '. Den historiske testperioden til de sju modellene. '
                             + e(NAMES[leader]) + ' har ' + e(gain_sentence(study["pairedHistorical"], NAMES)) + '.</p>'))
-    parts = [head("Forskningsmodeller.", "Fire statistiske prismodeller og et prisintervall for NO1 til NO5, estimert på nytt hver dag."),
+    parts = [head("Forskningsmodeller.", "Fem statistiske prismodeller og et prisintervall for NO1 til NO5, estimert på nytt hver dag."),
              card("Resultater", results, span(period) + " · Fem prisområder · Tilbakeregnet", anchor="results")]
     if band:
         parts.append(card("Prisintervall", table(["Innenfor P10–P90", "Bredde · EUR/MWh", "MAE for medianen", "Områdedøgn"],
