@@ -351,7 +351,7 @@
     },
     "/notes/": {
       "sha256": "05c767624e8a2dfaf7193e37677ade011c8005b450d03d3dd5d35fcb34d8bb84",
-      "modified": "2027-01-01T18:55:36+00:00"
+      "modified": "2027-01-01T18:56:22+00:00"
     },
     "/notes/magasinet-no2-rekordlavt/": {
       "sha256": "065e632c62d1ded491f6585de3dfedfa6ceb852058b9a7947f6afeb307d386a7",
@@ -363,11 +363,11 @@
     },
     "/notes/nve-magasin-2026-uke53/": {
       "sha256": "307754b337ef70674cb1c739db7f93b1661066dcbe3d08405c0c1f89af840177",
-      "modified": "2027-01-01T18:55:36+00:00"
+      "modified": "2027-01-01T18:56:22+00:00"
     },
     "/notes/owid-strom-per-innbygger-uke53/": {
       "sha256": "088478ab6fd207457a630813396ea2b3d9d2832d31e379cb516277025efd0d0c",
-      "modified": "2027-01-01T18:55:36+00:00"
+      "modified": "2027-01-01T18:56:22+00:00"
     },
     "/notes/rekordforbruk-tredje-kvartal/": {
       "sha256": "00bcbb781a130c3afb2fcaf9e14544f6fdea61b5286a50f963bdf9c567228331",
