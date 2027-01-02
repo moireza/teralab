@@ -1,10 +1,10 @@
 {
   "dataset": "Five-area Norwegian daily day-ahead settlement reference",
-  "status": "current",
-  "checkedAt": "2027-01-01T18:35:52Z",
-  "lastSuccessfulSourceCheckAt": "2027-01-01T18:35:54Z",
+  "status": "partial",
+  "checkedAt": "2027-01-02T06:39:39Z",
+  "lastSuccessfulSourceCheckAt": "2027-01-02T06:39:40Z",
   "lastCompleteVerificationAt": "2027-01-01T18:35:52Z",
-  "requestedThrough": "2026-12-31",
+  "requestedThrough": "2027-01-01",
   "firstCompleteDay": "2021-11-01",
   "lastCompleteDay": "2026-12-31",
   "completeDays": 1887,
@@ -18,24 +18,40 @@
   ],
   "timezone": "Europe/Oslo",
   "revisionDays": 15,
-  "verifiedDaysThisRun": 15,
+  "verifiedDaysThisRun": 14,
   "addedDates": [],
   "revisedDates": [],
-  "incompleteSourceDays": [],
-  "unpublishedDates": [],
+  "incompleteSourceDays": [
+    {
+      "date": "2027-01-01",
+      "retainedPrior": false,
+      "absentNativeIntervalsByArea": {
+        "NO1": 96,
+        "NO2": 96,
+        "NO3": 96,
+        "NO4": 96,
+        "NO5": 96
+      }
+    }
+  ],
+  "unpublishedDates": [
+    "2027-01-01"
+  ],
   "providerErrors": [],
   "requests": [
     {
-      "from": "2026-12-17",
-      "stopExclusive": "2027-01-01",
-      "observedAt": "2027-01-01T18:35:54Z",
-      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-16T23%3A00%3A00.000Z&end=2026-12-31T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
-      "sourceSha256": "e92d5a82cc796a6ad13fbd4e9961c3b0057ef7b39525c87b756bab9085168194",
+      "from": "2026-12-18",
+      "stopExclusive": "2027-01-02",
+      "observedAt": "2027-01-02T06:39:40Z",
+      "source": "https://api.opendata.esett.com/EXP14/Prices?start=2026-12-17T23%3A00%3A00.000Z&end=2027-01-01T23%3A00%3A00.000Z&mba=10YNO_1________2&mba=10YNO_2________T&mba=10YNO_3________J&mba=10YNO_4________9&mba=10Y1001A1001A48H",
+      "sourceSha256": "46be60f9eb46c87f4a0264770da74b0cbc0f5dd841baecff7f098fb090fd8317",
       "sourceAreaRows": 7200,
-      "usableAreaRows": 7200,
+      "usableAreaRows": 6720,
       "expectedAreaRows": 7200,
-      "allExpected": true,
-      "invalid": {}
+      "allExpected": false,
+      "invalid": {
+        "null input": 480
+      }
     }
   ],
   "seed": {

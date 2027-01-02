@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "type": "research_forecast",
+  "modelVersion": "research-models-v2",
+  "retrospective": false,
+  "origin": "2027-01-02T06:47:37.692752+00:00",
+  "target": "2027-01-03",
+  "auctionCutoff": "2027-01-02T12:00:00+01:00",
+  "unit": "EUR/MWh",
+  "zones": {
+    "NO1": {
+      "lear": 148.3109,
+      "scar": 146.0634,
+      "factor": 165.0717,
+      "gam": 131.2014,
+      "vst": 135.5707,
+      "qra_p10": 141.5619,
+      "qra_p50": 160.7385,
+      "qra_p90": 180.1328
+    },
+    "NO2": {
+      "lear": 143.994,
+      "scar": 134.8806,
+      "factor": 153.882,
+      "gam": 142.5293,
+      "vst": 131.7029,
+      "qra_p10": 129.1588,
+      "qra_p50": 157.1042,
+      "qra_p90": 178.0236
+    },
+    "NO3": {
+      "lear": 113.4231,
+      "scar": 124.3952,
+      "factor": 152.4026,
+      "gam": 106.7124,
+      "vst": 119.6862,
+      "qra_p10": 97.0604,
+      "qra_p50": 121.6325,
+      "qra_p90": 170.8499
+    },
+    "NO4": {
+      "lear": 27.7191,
+      "scar": 26.7193,
+      "factor": 60.9929,
+      "gam": 27.2712,
+      "vst": 25.0947,
+      "qra_p10": 14.0734,
+      "qra_p50": 23.2205,
+      "qra_p90": 51.0596
+    },
+    "NO5": {
+      "lear": 149.3085,
+      "scar": 148.7131,
+      "factor": 167.583,
+      "gam": 135.8943,
+      "vst": 140.0526,
+      "qra_p10": 137.9529,
+      "qra_p50": 164.745,
+      "qra_p90": 183.2025
+    }
+  },
+  "actual": null,
+  "inputs": {
+    "localPricesThrough": "2026-12-31",
+    "repeatedDays": 0,
+    "filledDays": {},
+    "no2AuctionThrough": "2027-01-02",
+    "sha256": {
+      "regional-daily-latest.csv": "acf6277ae917c9b3d2cfb93fe911bba69d96845d87d65f518e2392a1a068ca77",
+      "spot-intervals.csv.gz": "a7afee0b069c27de74fa19d3e5b93f8901fe5fa5e534c4b0cbf6ab8d658b4b45",
+      "research-backtest.csv": "a689db0148f34211cb9594b2be83c9ebe394e0e398b746c2195a918d6dc0a167"
+    }
+  },
+  "codeSha256": {
+    "research_models.py": "21ad45019a9b52b640f39b9bc4f25d3c9a720f0cafbe48c54a7da9cff8275bf8",
+    "research_ledger.py": "529162a560eb51b702c19becdd3be09d828414cf230b3d2aa669b430fc79aa7b"
+  }
+}
